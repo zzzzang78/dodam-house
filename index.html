@@ -4104,7 +4104,7 @@ function saveLocal(){if(SESSION&&!isDemo())LS.set(profKey(),JSON.stringify(pack(
 let syncT=null,syncing=false,dirty=false,syncState='';
 let lastSig=null;
 // 별·코인·구입·배지·편지가 바뀌면 중요한 변경 → 바로 저장, 그 밖의 사소한 변경(가구 위치 등)은 2분 모아서 저장
-function sigOf(){const st=S.stars||{};return[Object.values(st).reduce((a,b)=>a+(+b||0),0),S.coins||0,(S.owned||[]).length,(S.badges||[]).length,(S.mail||[]).length,S.nick||''].join('|');}
+function sigOf(){const st=S.stars||{};return[Object.values(st).reduce((a,b)=>a+(+b||0),0),S.coins||0,(S.owned||[]).length,(S.badges||[]).length,(S.mail||[]).length,S.nick||'',JSON.stringify(S.avatar||{})].join('|');}
 function save(){S.rev=(S.rev||0)+1;S.ts=Date.now();saveLocal();renderHeader();
   const cur=sigOf(),urgent=lastSig!==null&&cur!==lastSig;lastSig=cur;
   if(isOnline()){dirty=true;clearTimeout(syncT);syncT=setTimeout(syncNow,(urgent?3000+Math.random()*6000:120000+Math.random()*60000));if(!syncing)setSync('pending');}}
