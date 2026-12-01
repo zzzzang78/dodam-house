@@ -3224,7 +3224,7 @@ function clientMission(body,d,next){
       <div class="cm-cards">${MISSION_CLIENTS.map(c=>`<button class="cm-card" data-c="${c.id}"><span class="em">${c.emoji}</span><b>${c.name}</b><small>${c.tag}</small><span class="bd">💰 ${c.budget}만 원 · 방 ${(c.W/100).toFixed(1)}×${(c.H/100).toFixed(1)}m</span></button>`).join('')}</div>
       ${S.teacher?'<div style="text-align:center;margin-top:14px"><button class="btn purple small" id="cm-skip">👩‍🏫 미션 건너뛰기</button></div>':''}</div>`;
     $$('.cm-card',body).forEach(b=>b.onclick=()=>{M.client=b.dataset.c;M.sel=[];M.tries=0;save();work();});
-    const sk=$('#cm-skip');if(sk)sk.onclick=()=>{M.done=true;M.skipped=true;save();next();};
+    const sk=$('#cm-skip');if(sk)sk.onclick=()=>{M.done=true;M.skipped=true;M.t=true;save();next();};
     say('안녕! 먼저 도와줄 의뢰인을 골라 봐요. 누구의 사연이 가장 마음에 들어?');
   };
   const work=()=>{
@@ -3265,7 +3265,8 @@ function clientMission(body,d,next){
 }
 RENDER.s6=(body)=>{
   if(!S.s6||!S.s6.room)S.s6=defaultS6();const d=S.s6;let ed=null;
-  if(!d.mission&&((d.items&&d.items.length)||(d.rooms&&d.rooms.some(r=>r.items&&r.items.length))||(d.step&&d.step>1)))d.mission={done:true,skipped:true};
+  if(d.mission&&d.mission.skipped&&!d.mission.t&&!((S.stars||{}).s6>0))d.mission=null; /* 예전에 자동으로 건너뛴 학생도 미션을 하게 */
+  if(!d.mission&&(S.stars||{}).s6>0)d.mission={done:true,skipped:true,t:true}; /* 이미 스테이지 6을 클리어한 학생은 그대로 */
   if(!(d.mission&&d.mission.done)){cleanup=null;clientMission(body,d,()=>RENDER.s6(body));return;}
   if(!d.rooms||!d.rooms.length){d.rooms=[{name:d.space||'내 방',room:d.room,items:d.items||[],before:d.before||null}];d.cur=0;d.home=d.home||'my';}
   if(!d.plan&&d.rooms.length>1&&HOMES[d.home]&&HOMES[d.home].plan&&HOMES[d.home].plan.length===d.rooms.length)d.plan=HOMES[d.home].plan.map(q=>q.slice());
