@@ -845,7 +845,7 @@ async function fbEnsureTeacher(a,pw){
 }
 async function fbRoom(a,code){
   code=String(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{3,8}$/.test(code))return null;
-  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?10:Number(r.noteWait)}:null;
+  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait)}:null;
 }
 const fbPub=(sid,x)=>({sid:String(sid),cls:String(x.cls||''),nick:String(x.nick||''),xp:Number(x.xp)||0,coins:Number(x.coins)||0,stars:(x.stars||[]).concat([0,0,0,0,0,0,0,0]).slice(0,8),badges:Number(x.badges)||0,last:Number(x.last)||0,bonus:Number(x.bonus)||0,avatar:x.avatar||null,hasPin:!!x.hasPin});
 async function fbBoardMap(a,code){const b=await a.get('rooms/'+code+'/board/main');return(b&&b.m)||{};}
@@ -875,7 +875,7 @@ const FB_API={
   listRooms:async(b,a)=>{
     await fbEnsureTeacher(a,b.pw);
     const rs=await a.list('rooms');
-    const rooms=await Promise.all(rs.map(async r=>({code:r.id,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?10:Number(r.noteWait),created:r.created||0,count:Object.keys(await fbBoardMap(a,r.id)).length})));
+    const rooms=await Promise.all(rs.map(async r=>({code:r.id,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait),created:r.created||0,count:Object.keys(await fbBoardMap(a,r.id)).length})));
     rooms.sort((x,y)=>y.created-x.created);
     return{ok:true,rooms};
   },
@@ -1064,7 +1064,7 @@ async function rooms(){
     catch(e){toast('❌ '+e.message,'bad');}};
   const list=async()=>{try{const r=await adminApi({action:'listRooms'});T.rooms=r.rooms;setConn(true);
       $('#r-list').innerHTML=r.rooms.length?r.rooms.slice().reverse().map(x=>`<div class="room ${x.open?'':'closed'}"><div class="code-big">${x.code}</div><b>${esc(x.name)}</b><div class="hint">${x.classes.map(c=>c+'반').join(', ')} · 학생 ${x.count}명 · ${x.open?'<span class="ok">열림</span>':'<span class="bad">닫힘</span>'}</div>
-        <div class="row" style="margin-top:8px"><button class="btn small" data-see="${x.code}">📊 현황 보기</button><button class="btn small ghost" data-big="${x.code}" data-n="${esc(x.name)}">🔍 코드 크게</button><label class="nw" title="학생이 개념노트 한 쪽에서 '다음'을 누르기 전에 기다리는 시간">📖 읽기 <select data-nw="${x.code}">${[0,5,10,15,20,30].map(v=>`<option value="${v}" ${v===(x.noteWait==null?10:x.noteWait)?'selected':''}>${v?v+'초':'없음'}</option>`).join('')}</select></label><button class="btn small ${x.open?'red':'green'}" data-open="${x.code}" data-v="${x.open?0:1}">${x.open?'🔒 닫기':'🔓 열기'}</button><button class="btn small ghost" data-del="${x.code}" data-n="${esc(x.name)}" data-c="${x.count}" title="방 삭제">🗑 삭제</button></div></div>`).join(''):'<p class="hint">아직 방이 없어요. 위에서 만들어 보세요.</p>';
+        <div class="row" style="margin-top:8px"><button class="btn small" data-see="${x.code}">📊 현황 보기</button><button class="btn small ghost" data-big="${x.code}" data-n="${esc(x.name)}">🔍 코드 크게</button><label class="nw" title="학생이 개념노트 한 쪽에서 '다음'을 누르기 전에 기다리는 시간">📖 읽기 <select data-nw="${x.code}">${[0,5,10,15,20,30].map(v=>`<option value="${v}" ${v===(x.noteWait==null?5:x.noteWait)?'selected':''}>${v?v+'초':'없음'}</option>`).join('')}</select></label><button class="btn small ${x.open?'red':'green'}" data-open="${x.code}" data-v="${x.open?0:1}">${x.open?'🔒 닫기':'🔓 열기'}</button><button class="btn small ghost" data-del="${x.code}" data-n="${esc(x.name)}" data-c="${x.count}" title="방 삭제">🗑 삭제</button></div></div>`).join(''):'<p class="hint">아직 방이 없어요. 위에서 만들어 보세요.</p>';
       $$('[data-see]').forEach(b=>b.onclick=()=>{T.room=b.dataset.see;LS.set('dodam-t-room',T.room);tab('status');});
       $$('[data-big]').forEach(b=>b.onclick=()=>modal(`<div style="text-align:center"><p style="font-size:22px">${b.dataset.n}</p><div style="font-size:120px;font-weight:900;letter-spacing:16px;color:var(--accent)">${b.dataset.big}</div><p class="hint">학생 파일을 열고 이 방 코드를 입력하세요</p></div>`,true));
       $$('[data-del]').forEach(b=>b.onclick=()=>{const code=b.dataset.del;

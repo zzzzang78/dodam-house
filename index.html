@@ -1632,7 +1632,7 @@ async function fbEnsureTeacher(a,pw){
 }
 async function fbRoom(a,code){
   code=String(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{3,8}$/.test(code))return null;
-  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?10:Number(r.noteWait)}:null;
+  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait)}:null;
 }
 const fbPub=(sid,x)=>({sid:String(sid),cls:String(x.cls||''),nick:String(x.nick||''),xp:Number(x.xp)||0,coins:Number(x.coins)||0,stars:(x.stars||[]).concat([0,0,0,0,0,0,0,0]).slice(0,8),badges:Number(x.badges)||0,last:Number(x.last)||0,bonus:Number(x.bonus)||0,avatar:x.avatar||null,hasPin:!!x.hasPin});
 async function fbBoardMap(a,code){const b=await a.get('rooms/'+code+'/board/main');return(b&&b.m)||{};}
@@ -1662,7 +1662,7 @@ const FB_API={
   listRooms:async(b,a)=>{
     await fbEnsureTeacher(a,b.pw);
     const rs=await a.list('rooms');
-    const rooms=await Promise.all(rs.map(async r=>({code:r.id,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?10:Number(r.noteWait),created:r.created||0,count:Object.keys(await fbBoardMap(a,r.id)).length})));
+    const rooms=await Promise.all(rs.map(async r=>({code:r.id,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait),created:r.created||0,count:Object.keys(await fbBoardMap(a,r.id)).length})));
     rooms.sort((x,y)=>y.created-x.created);
     return{ok:true,rooms};
   },
@@ -1836,7 +1836,7 @@ function modal(html,{wide=false,closable=true}={}){
   const bg=document.createElement('div');bg.className='modal-bg';bg.id='modal';
   bg.innerHTML=`<div class="modal ${wide?'wide':''}">${closable?'<button class="mclose" aria-label="닫기">✕</button>':''}${html}</div>`;
   document.body.appendChild(bg);
-  if(closable){bg.querySelector('.mclose').onclick=closeModal;bg.addEventListener('pointerdown',e=>{if(e.target===bg)closeModal();});}
+  if(closable){bg.querySelector('.mclose').onclick=()=>{if(bg.dataset.lock!=='1')closeModal();};bg.addEventListener('pointerdown',e=>{if(e.target===bg&&bg.dataset.lock!=='1')closeModal();});}
   return bg.querySelector('.modal');
 }
 function closeModal(){const m=$('#modal');if(m)m.remove();}
@@ -1937,7 +1937,19 @@ function go(id){
   if(!(id==='s6'&&S.s6&&S.s6.seen)){showConcept(st);}
   if(id==='s6'&&S.s6){S.s6.seen=true;save();}
 }
-const NOTE_SEEN=new Set();let NOTE_WAIT=10;
+const NOTE_SEEN=new Set();let NOTE_WAIT=5;
+/* 개념노트: 처음 보는 쪽은 NOTE_WAIT초 동안 '다음'과 ✕가 잠겨요 (선생님·이미 읽은 쪽은 제외) */
+function noteLock(m,key){
+  const bg=m.parentNode,nx=m.querySelector('#n-next');
+  if(!(NOTE_WAIT>0)||S.teacher||NOTE_SEEN.has(key)||!nx)return;
+  let left=NOTE_WAIT;const lab=nx.textContent,x=m.querySelector('.mclose');
+  const dots=m.querySelector('.dots');if(dots)dots.style.pointerEvents='none';bg.dataset.lock='1';nx.disabled=true;if(x){x.disabled=true;x.style.visibility='hidden';}
+  const tick=()=>{if(!document.body.contains(nx))return;
+    if(left<=0){bg.dataset.lock='0';if(dots)dots.style.pointerEvents='';nx.disabled=false;nx.textContent=lab;if(x){x.disabled=false;x.style.visibility='';}NOTE_SEEN.add(key);return;}
+    nx.textContent='⏳ 읽어 봐요 '+left+'초';left--;setTimeout(tick,1000);};
+  tick();
+}
+
 function showConcept(st,startPage=0){
   const pages=NOTES[st.id]||[];let p=startPage;
   const draw=()=>{
@@ -1949,10 +1961,7 @@ function showConcept(st,startPage=0){
       <button class="btn ${last?'green':''}" id="n-next">${last?'실습 시작 ▶':'다음 ▶'}</button></div></div>`,{wide:true});
     $('#n-prev').onclick=()=>{if(p>0){p--;draw();}};
     $('#n-next').onclick=()=>{if(last)closeModal();else{p++;draw();}};
-    /* 처음 보는 쪽은 NOTE_WAIT초 동안 '다음'이 잠겨요 (선생님·이미 읽은 쪽은 제외) */
-    const key=st.id+':'+p,nx=$('#n-next');
-    if(NOTE_WAIT>0&&!S.teacher&&!NOTE_SEEN.has(key)&&nx){let left=NOTE_WAIT;const lab=nx.textContent;nx.disabled=true;
-      const tick=()=>{if(!document.body.contains(nx)){return;}if(left<=0){nx.disabled=false;nx.textContent=lab;NOTE_SEEN.add(key);return;}nx.textContent='⏳ 읽어 봐요 '+left+'초';left--;setTimeout(tick,1000);};tick();}
+    noteLock(m,st.id+':'+p);
     $$('.dots i',m).forEach(d=>d.onclick=()=>{p=+d.dataset.p;draw();});
   };
   if(pages.length)draw();
@@ -3975,7 +3984,7 @@ function exTopic(t){
     const m=modal(`<div class="note"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">${EXG[t.grp].ico} ${EXG[t.grp].name} · ${t.icon} ${t.title}</div><h2>${pg.t}</h2></div></div><div class="note-body">${pg.h}</div>
       <div class="note-nav"><button class="btn ghost" id="n-prev" ${p===0?'disabled':''}>◀ 이전</button><div class="dots">${t.pages.map((_,i)=>`<i class="${i===p?'on':''}" data-p="${i}"></i>`).join('')}<span>${p+1} / ${t.pages.length}</span></div><button class="btn ${last?'green':''}" id="n-next">${last?'직접 해 보기 ▶':'다음 ▶'}</button></div></div>`,{wide:true});
     $('#n-prev').onclick=()=>{if(p>0){p--;page();}};$('#n-next').onclick=()=>{if(last){if(t.act)EXACT[t.act](t,w=>exFinish(t,w));else exQuiz(t);}else{p++;page();}};
-    $$('.dots i',m).forEach(d=>d.onclick=()=>{p=+d.dataset.p;page();});};
+    $$('.dots i',m).forEach(d=>d.onclick=()=>{p=+d.dataset.p;page();});noteLock(m,'ex:'+t.id+':'+p);};
   page();
 }
 function exQuiz(t){
