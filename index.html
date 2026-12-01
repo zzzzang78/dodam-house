@@ -1901,7 +1901,7 @@ function quiz(host,{questions,onDone,title}){
         $('.q-exp',host).innerHTML=`✅ ${q.exp}<div><button class="btn small" id="q-next">${i+1<questions.length?'다음 문제 ▶':'완료 ▶'}</button></div>`;
         say('정답이에요! 🎉','good');
         $('#q-next',host).onclick=()=>{i++;if(i<questions.length)show();else onDone(errors);};
-      }else{if(!tried)errors++;tried=true;b.classList.add('wrong');b.disabled=true;say('아쉬워요! 다른 답을 골라 볼까요?','bad');}
+      }else{if(!tried)errors++;tried=true;b.classList.add('wrong');b.disabled=true;say('아쉬워요! 다른 답을 골라 볼까요?','bad');const qe=$('.q-exp',host);if(qe&&!$('#q-note',host)&&NOTES[current]){qe.innerHTML+=`<div><button class="btn ghost small" id="q-note">📒 개념노트 보기</button></div>`;$('#q-note',host).onclick=()=>showConcept(STAGES.find(x=>x.id===current));}}
     });
     $('#q-solve',host).onclick=()=>{const b=host.querySelector(`.q-opt[data-k="${q.a}"]`);if(b&&!b.disabled)b.click();};
   };
@@ -1936,6 +1936,7 @@ function go(id){
   if(!(id==='s6'&&S.s6&&S.s6.seen)){showConcept(st);}
   if(id==='s6'&&S.s6){S.s6.seen=true;save();}
 }
+const NOTE_SEEN=new Set();let NOTE_WAIT=6;
 function showConcept(st,startPage=0){
   const pages=NOTES[st.id]||[];let p=startPage;
   const draw=()=>{
@@ -1947,6 +1948,10 @@ function showConcept(st,startPage=0){
       <button class="btn ${last?'green':''}" id="n-next">${last?'실습 시작 ▶':'다음 ▶'}</button></div></div>`,{wide:true});
     $('#n-prev').onclick=()=>{if(p>0){p--;draw();}};
     $('#n-next').onclick=()=>{if(last)closeModal();else{p++;draw();}};
+    /* 처음 보는 쪽은 NOTE_WAIT초 동안 '다음'이 잠겨요 (선생님·이미 읽은 쪽은 제외) */
+    const key=st.id+':'+p,nx=$('#n-next');
+    if(NOTE_WAIT>0&&!S.teacher&&!NOTE_SEEN.has(key)&&nx){let left=NOTE_WAIT;const lab=nx.textContent;nx.disabled=true;
+      const tick=()=>{if(!document.body.contains(nx)){return;}if(left<=0){nx.disabled=false;nx.textContent=lab;NOTE_SEEN.add(key);return;}nx.textContent='⏳ 읽어 봐요 '+left+'초';left--;setTimeout(tick,1000);};tick();}
     $$('.dots i',m).forEach(d=>d.onclick=()=>{p=+d.dataset.p;draw();});
   };
   if(pages.length)draw();
@@ -1981,8 +1986,8 @@ function finishStage(id,stars,extra=''){
     ${reward}${isGuest()&&serverURL()?'<div class="f-tip">💡 수업이 끝나기 전에 <b>🏆 랭킹 등록</b>을 눌러야 반 점수에 들어가요!</div>':''}${extra?`<div class="f-extra">${extra}</div>`:''}
     <div class="f-sum">💡 <b>핵심 정리</b><br>${SUMMARY[id]}</div>
     ${nb?`<div class="f-badge"><span>${nb.icon}</span> 새 배지 획득! <b>${nb.name}</b></div>`:(stars<need?`<div class="f-tip">별 ${need}개를 받으면 배지 ${BADGES[id].icon} <b>${josa(BADGES[id].name,'을/를')}</b> 얻어요!</div>`:'')}
-    <div class="m-actions"><button class="btn ghost" id="f-retry">↺ 다시 하기</button><button class="btn ghost" id="f-map">🗺 지도로</button>${next?`<button class="btn" id="f-next">다음: ${next.title} ▶</button>`:''}</div></div>`);
-  $('#f-retry').onclick=()=>go(id);$('#f-map').onclick=()=>go('map');if(next)$('#f-next').onclick=()=>go(next.id);
+    <div class="m-actions">${stars<3&&id!=='bonus'?`<button class="btn blue" id="f-note">📒 개념노트 보고 다시 도전</button>`:''}<button class="btn ghost" id="f-retry">↺ 다시 하기</button><button class="btn ghost" id="f-map">🗺 지도로</button>${next?`<button class="btn" id="f-next">다음: ${next.title} ▶</button>`:''}</div></div>`);
+  $('#f-retry').onclick=()=>go(id);if($('#f-note'))$('#f-note').onclick=()=>{go(id);setTimeout(()=>{if(!document.querySelector('.modal .note'))showConcept(STAGES[idx]);},60);};$('#f-map').onclick=()=>go('map');if(next)$('#f-next').onclick=()=>go(next.id);
   confetti();
 }
 function fitHouse(){
