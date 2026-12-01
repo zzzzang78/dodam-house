@@ -3266,20 +3266,21 @@ function clientMission(body,d,next){
 RENDER.s6=(body)=>{
   if(!S.s6||!S.s6.room)S.s6=defaultS6();const d=S.s6;let ed=null;
   if(!d.mission&&((d.items&&d.items.length)||(d.rooms&&d.rooms.some(r=>r.items&&r.items.length))||(d.step&&d.step>1)))d.mission={done:true,skipped:true};
-  if(!(d.mission&&d.mission.done)&&!S.teacher){cleanup=null;clientMission(body,d,()=>RENDER.s6(body));return;}
+  if(!(d.mission&&d.mission.done)){cleanup=null;clientMission(body,d,()=>RENDER.s6(body));return;}
   if(!d.rooms||!d.rooms.length){d.rooms=[{name:d.space||'내 방',room:d.room,items:d.items||[],before:d.before||null}];d.cur=0;d.home=d.home||'my';}
   if(!d.plan&&d.rooms.length>1&&HOMES[d.home]&&HOMES[d.home].plan&&HOMES[d.home].plan.length===d.rooms.length)d.plan=HOMES[d.home].plan.map(q=>q.slice());
   if(d.cur==null||!d.rooms[d.cur])d.cur=0;
   ['room','items','before'].forEach(k=>Object.defineProperty(d,k,{get(){return d.rooms[d.cur][k];},set(v){d.rooms[d.cur][k]=v;},enumerable:true,configurable:true}));
   if(!d.name&&isOnline())d.name=`${SESSION.cls}반 ${SESSION.sid} ${S.nick||''}`.trim();d.items=(d.items||[]).filter(i=>FURN[i.type]);if(!FCAT[d.cat])d.cat='store';
   cleanup=()=>{if(ed)ed.destroy();save();};
-  body.innerHTML=`<div class="studio"><div class="panel steps">${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div class="step-tabs">${[1,2,3,4,5].map(n=>`<button class="stab" data-step="${n}">${n}단계</button>`).join('')}</div><div class="step-body" id="sb"></div>
+  body.innerHTML=`<div class="studio"><div class="panel steps"><button class="btn purple small t-only" id="cm-redo" style="margin-bottom:6px">🧩 의뢰인 미션 보기</button>${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div class="step-tabs">${[1,2,3,4,5].map(n=>`<button class="stab" data-step="${n}">${n}단계</button>`).join('')}</div><div class="step-body" id="sb"></div>
     <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div></div>
     <div class="center" style="display:flex;flex-direction:column;min-height:0"><div id="rtabs"></div><div id="ed-host" style="display:flex;flex-direction:column;min-height:0;flex:1"></div></div><div class="panel" id="s6r"></div></div>`;
   ed=createEditor($('#ed-host'),{room:d.room,items:d.items,onCommit:it=>{d.items=it;save();try{rtabs();}catch(e){}const eh=$('#ed-host');if(eh){eh.classList.remove('popd');void eh.offsetWidth;eh.classList.add('popd');}},onChange:an=>{const box=$('#s6r');if(!box)return;box.innerHTML=warnPanelHTML(an,d.room,d.items)+`<div class="tips" style="margin-top:10px"><b>🌟 나의 주거 공간 구성 꿀팁</b><br>· 비워요: 쓸모없는 물건 비우기<br>· 조명을 활용해요: 분위기 만들기<br>· 공간을 구분해요: 커튼·가구로 구분<br>· 위치를 바꿔요: 나만의 공간 만들기<br>· 소품을 활용해요: 좋아하는 물건으로</div>`;if(ed)bindWarnClicks(box,an,ed);}});
   d.items=ed.items;
   const setStep=n=>{d.step=n;save();$$('.stab').forEach(b=>{b.classList.toggle('on',+b.dataset.step===n);});$('#st-prev').disabled=n===1;T$('#st-next',n===5?'🎴 결과 카드':'다음 ▶');STEP[n]();};
   $$('.stab').forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
+  $('#cm-redo').onclick=()=>{if(cleanup){cleanup();cleanup=null;}d.mission={client:null,sel:[],done:false,why:'',tries:0};save();RENDER.s6(body);};
   $('#st-prev').onclick=()=>setStep(Math.max(1,d.step-1));
   $('#st-next').onclick=()=>{if(d.step<5)setStep(d.step+1);else makeCard();};
   const sb=()=>$('#sb');
