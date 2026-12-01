@@ -1632,7 +1632,7 @@ async function fbEnsureTeacher(a,pw){
 }
 async function fbRoom(a,code){
   code=String(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{3,8}$/.test(code))return null;
-  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false}:null;
+  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?10:Number(r.noteWait)}:null;
 }
 const fbPub=(sid,x)=>({sid:String(sid),cls:String(x.cls||''),nick:String(x.nick||''),xp:Number(x.xp)||0,coins:Number(x.coins)||0,stars:(x.stars||[]).concat([0,0,0,0,0,0,0,0]).slice(0,8),badges:Number(x.badges)||0,last:Number(x.last)||0,bonus:Number(x.bonus)||0,avatar:x.avatar||null,hasPin:!!x.hasPin});
 async function fbBoardMap(a,code){const b=await a.get('rooms/'+code+'/board/main');return(b&&b.m)||{};}
@@ -1662,7 +1662,7 @@ const FB_API={
   listRooms:async(b,a)=>{
     await fbEnsureTeacher(a,b.pw);
     const rs=await a.list('rooms');
-    const rooms=await Promise.all(rs.map(async r=>({code:r.id,name:r.name,classes:r.classes||[],open:r.open!==false,created:r.created||0,count:Object.keys(await fbBoardMap(a,r.id)).length})));
+    const rooms=await Promise.all(rs.map(async r=>({code:r.id,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?10:Number(r.noteWait),created:r.created||0,count:Object.keys(await fbBoardMap(a,r.id)).length})));
     rooms.sort((x,y)=>y.created-x.created);
     return{ok:true,rooms};
   },
@@ -1677,12 +1677,13 @@ const FB_API={
     await a.del('rooms/'+code);
     return{ok:true,removed:stu.length};
   },
+  setNoteWait:async(b,a)=>{await fbEnsureTeacher(a,b.pw);if(!(await fbRoom(a,b.code)))throw new Error('방이 없어요.');const v=Math.max(0,Math.min(60,Math.round(Number(b.sec))));if(!isFinite(v))throw new Error('초를 숫자로 넣어 주세요.');await a.update('rooms/'+String(b.code).toUpperCase(),{noteWait:v});return{ok:true,sec:v};},
   setOpen:async(b,a)=>{await fbEnsureTeacher(a,b.pw);if(!(await fbRoom(a,b.code)))throw new Error('방이 없어요.');await a.update('rooms/'+String(b.code).toUpperCase(),{open:!!b.open});return{ok:true};},
   join:async(b,a)=>{
     const r=await fbRoom(a,b.code);
     if(!r)return{ok:false,err:'방 코드를 찾을 수 없어요. 선생님께 다시 확인해 주세요.'};
     if(!r.open)return{ok:false,err:'이 방은 지금 닫혀 있어요.'};
-    return{ok:true,room:{code:r.code,name:r.name,classes:r.classes}};
+    return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait}};
   },
   login:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');if(!r.open)throw new Error('이 방은 지금 닫혀 있어요.');
@@ -1697,12 +1698,12 @@ const FB_API={
       if(ex.ph&&ex.ph!==ph)throw new Error('비밀번호가 틀렸어요. 잊어버렸다면 선생님께 초기화를 부탁하세요.');
       const up={last:now};if(!ex.ph)up.ph=ph;await a.update(path,up);
       await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{last:now,hasPin:true}}},true);
-      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state)},room:{code:r.code,name:r.name,classes:r.classes}};
+      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state)},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait}};
     }
     const nick=String(b.nick||'').trim();if(!nick)return{ok:false,need:'nick'};if(nick.length>10)throw new Error('닉네임은 10글자 이하로 써 주세요.');
     await a.set(path,{cls,nick,ph,bonus:0,created:now,last:now,state:''});
     await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls,nick,xp:0,coins:0,stars:[0,0,0,0,0,0,0,0],badges:0,last:now,bonus:0,avatar:null,hasPin:true}}},true);
-    return{ok:true,isNew:true,student:{nick,cls,bonus:0,state:null},room:{code:r.code,name:r.name,classes:r.classes}};
+    return{ok:true,isNew:true,student:{nick,cls,bonus:0,state:null},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait}};
   },
   save:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -1715,7 +1716,7 @@ const FB_API={
     const nick=String(st.nick||ex.nick).slice(0,10),xp=fbXp(st),coins=Math.max(0,Math.min(99999,Number(st.coins)||0)),now=Date.now(),bonus=Number(ex.bonus)||0;
     await a.update(path,{nick,last:now,state:json});
     await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,hasPin:true}}},true);
-    return{ok:true,bonus};
+    return{ok:true,bonus,noteWait:r.noteWait};
   },
   board:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -1936,7 +1937,7 @@ function go(id){
   if(!(id==='s6'&&S.s6&&S.s6.seen)){showConcept(st);}
   if(id==='s6'&&S.s6){S.s6.seen=true;save();}
 }
-const NOTE_SEEN=new Set();let NOTE_WAIT=6;
+const NOTE_SEEN=new Set();let NOTE_WAIT=10;
 function showConcept(st,startPage=0){
   const pages=NOTES[st.id]||[];let p=startPage;
   const draw=()=>{
@@ -4118,7 +4119,7 @@ function setSync(st,msg){syncState=st;const el=$('#sync');if(!el)return;el.class
   el.textContent=st==='ok'?'☁️ 저장됨':st==='pending'?'✏️ 곧 저장돼요':st==='saving'?'⏳ 저장 중':st==='err'?'⚠️ 저장 실패(다시 시도 중)':st==='local'?'💾 이 노트북에만 저장 중':st==='demo'?'👀 체험 중 · 저장 안 돼요':'';}
 async function syncNow(){
   if(!isOnline()||syncing||!dirty)return;syncing=true;setSync('saving');
-  try{const r=await api({action:'save',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,state:pack()});if(!r.ok)throw new Error(r.err||'저장 실패');dirty=false;setSync('ok');applyBonus(r.bonus);}
+  try{const r=await api({action:'save',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,state:pack()});if(!r.ok)throw new Error(r.err||'저장 실패');dirty=false;setSync('ok');if(r.noteWait!=null)NOTE_WAIT=+r.noteWait;applyBonus(r.bonus);}
   catch(e){setSync('err',e.message);clearTimeout(syncT);syncT=setTimeout(syncNow,15000+Math.random()*20000);}
   finally{syncing=false;}
 }
@@ -4207,7 +4208,7 @@ function pinModal(k){
   $('#pm-no').onclick=closeModal;$('#pm-forget').onclick=()=>{forget(k.room,k.sid);renderLogin();};
   const ok=async()=>{if(!/^\d{4}$/.test(pin.value)){T$('#pm-m','비밀번호 4자리를 써 주세요.');return;}T$('#pm-m','⏳ 들어가는 중…');
     try{const r=await api({action:'login',code:k.room,cls:k.cls,sid:k.sid,pin:pin.value});if(!r.ok){T$('#pm-m','❌ '+(r.err||'다시 해 주세요'));return;}
-      closeModal();startOnline({room:k.room,roomName:r.room.name,classes:r.room.classes,cls:k.cls,sid:k.sid,pin:pin.value},r.student,null);}
+      closeModal();startOnline({room:k.room,roomName:r.room.name,noteWait:r.room.noteWait,classes:r.room.classes,cls:k.cls,sid:k.sid,pin:pin.value},r.student,null);}
     catch(e){T$('#pm-m','❌ '+e.message);}};
   $('#pm-ok').onclick=ok;pin.onkeydown=e=>{if(e.key==='Enter')ok();};
 }
@@ -4241,7 +4242,7 @@ function accountModal(purpose){
         if(!r.ok){m('❌ '+r.err);return;}
         LS.set('dodam-v2-last',JSON.stringify({room:room.code,cls,sid}));
         const guest=reg?pack():null,gkey=reg?profKey():null;
-        closeModal();startOnline({room:room.code,roomName:room.name,classes:room.classes,cls,sid,pin},r.student,guest,r.isNew);
+        closeModal();startOnline({room:room.code,roomName:room.name,classes:room.classes,noteWait:room.noteWait,cls,sid,pin},r.student,guest,r.isNew);
         if(gkey)LS.del(gkey);
       }catch(e){m('❌ '+e.message);}finally{const b=$('#ac-go');if(b)b.disabled=false;}
     };
@@ -4250,7 +4251,7 @@ function accountModal(purpose){
   if(last.room&&codeIn.value.length===6)setTimeout(join,50);
 }
 function startOnline(sess,student,guest,isNew){
-  sess.mode='online';SESSION=sess;SSS.set('dodam-v2-sess',JSON.stringify(sess));
+  sess.mode='online';SESSION=sess;if(sess.noteWait!=null)NOTE_WAIT=+sess.noteWait;SSS.set('dodam-v2-sess',JSON.stringify(sess));
   let local=null;try{local=JSON.parse(LS.get(profKey())||'null');}catch(e){}
   const remote=student&&student.state;
   let base=blankState();
