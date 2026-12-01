@@ -4439,9 +4439,12 @@ function renderPeers(){
 function toggleTeacher(){
   if(S.teacher){S.teacher=false;renderHeader();toast('선생님 모드를 껐어요.');if(current!=='map')go(current);return;}
   if(!serverURL()){S.teacher=true;renderHeader();toast('선생님 모드: 정답 보기 버튼이 나타나요.');if(current!=='map')go(current);return;}
-  modal(`<h2 style="margin-top:0">👩‍🏫 선생님 모드</h2><p class="hint">정답 보기 버튼이 나타나요. 학생 기록(별·코인)은 쌓이지 않아요.</p><input id="tp" type="password" placeholder="교사 비밀번호" style="width:100%;padding:9px;border:2px solid var(--line);border-radius:9px"><div class="lg-msg" id="tp-m"></div><div class="m-actions"><button class="btn ghost" id="tp-no">취소</button><button class="btn purple" id="tp-ok">켜기</button></div>`);
+  const TPW='dodam-t-pw';let saved=null;try{saved=localStorage.getItem(TPW);}catch(e){}
+  const enter=(pw,viaModal)=>api({action:'adminCheck',pw}).then(r=>{if(!r.ok)throw new Error(r.err||'확인 실패');if(viaModal)closeModal();S.teacher=true;renderHeader();toast('선생님 모드를 켰어요.');if(current!=='map')go(current);}); 
+  if(saved){enter(saved,false).catch(()=>{try{localStorage.removeItem(TPW);}catch(e){}toast('저장된 비밀번호가 맞지 않아 지웠어요. 다시 입력해 주세요.','bad');toggleTeacher();});return;}
+  modal(`<h2 style="margin-top:0">👩‍🏫 선생님 모드</h2><p class="hint">정답 보기 버튼이 나타나요. 학생 기록(별·코인)은 쌓이지 않아요.</p><input id="tp" type="password" placeholder="교사 비밀번호" style="width:100%;padding:9px;border:2px solid var(--line);border-radius:9px"><label class="hint" style="display:block;margin-top:6px"><input type="checkbox" id="tp-rem"> 이 컴퓨터에서 기억하기 (내 노트북에서만 켜 주세요)</label><div class="lg-msg" id="tp-m"></div><div class="m-actions"><button class="btn ghost" id="tp-no">취소</button><button class="btn purple" id="tp-ok">켜기</button></div>`);
   $('#tp-no').onclick=closeModal;
-  const ok=async()=>{T$('#tp-m','⏳ 확인 중…');try{const r=await api({action:'adminCheck',pw:$('#tp').value});if(!r.ok){T$('#tp-m','❌ '+r.err);return;}closeModal();S.teacher=true;renderHeader();toast('선생님 모드를 켰어요.');if(current!=='map')go(current);}catch(e){T$('#tp-m','❌ '+e.message);}};
+  const ok=async()=>{T$('#tp-m','⏳ 확인 중…');try{const r=await api({action:'adminCheck',pw:$('#tp').value});if(!r.ok){T$('#tp-m','❌ '+r.err);return;}if($('#tp-rem')&&$('#tp-rem').checked){try{localStorage.setItem('dodam-t-pw',$('#tp').value);}catch(e){}}closeModal();S.teacher=true;renderHeader();toast('선생님 모드를 켰어요.');if(current!=='map')go(current);}catch(e){T$('#tp-m','❌ '+e.message);}};
   $('#tp-ok').onclick=ok;$('#tp').onkeydown=e=>{if(e.key==='Enter')ok();};
 }
 /* ---------- 시작 ---------- */
