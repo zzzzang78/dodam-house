@@ -2126,7 +2126,7 @@ RENDER.s2=(body)=>{
     const pct=clamp((badScore-m.score)/(badScore-opt),0,1);$('#s2-gbar').style.width=(pct*100)+'%';
     const st=starsOf(m.score);
     $('#s2-gtxt').innerHTML=`동선 줄이기 목표 ${Math.round(pct*100)}% · ${st?'★'.repeat(st)+'☆'.repeat(3-st):'아직 별이 없어요'}`;
-    $('#s2-next').disabled=st<1;
+    $('#s2-next').disabled=st<3;$('#s2-next').title=st<3?'동선 줄이기 목표 100%(★★★)를 달성하면 열려요':'';if(st<3)T$('#s2-gtxt',$('#s2-gtxt').textContent+' · ★★★이 되면 다음으로 갈 수 있어요');
     $('#s2-rules').innerHTML=flowChecks(lay,BEST).map(c=>`<li class="${c.ok?'ok':'no'}">${c.ok?'✅':'❌'} ${c.t}${c.ok?'':`<small>${c.why}</small>`}</li>`).join('');
     return m;
   };
