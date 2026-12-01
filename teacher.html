@@ -584,7 +584,46 @@ function makeWordGrid(N=10){
   return null;
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={xpOf,FURN,zoningRules,SOLUTION,BAD_LAYOUT,computeRoutes,bestLayout,flowChecks,analyze,mission4Room,MISSION4_START,MISSION4_SOLUTION,makeWordGrid,makeRoom,josa,ADJ};
+
+/* ===== 의뢰인 사연 미션 (스테이지 6 시작 전) ===== */
+const MISSION_CLIENTS=[
+ {id:'minjun',emoji:'🧑‍🎓',name:'민준',tag:'좁은 방 · 공부+게임',W:300,H:320,budget:75,occ:40,
+  story:'중2 민준이는 3×3.2m 방을 혼자 써요. 시험 기간엔 책상에 오래 앉아 있고, 쉬는 날엔 게임을 좋아해요. 옷도 책도 점점 늘어서 방이 답답해졌어요. 용돈과 세뱃돈을 모아 <b>75만 원</b>으로 가구를 새로 사려고 해요.',
+  pool:['bed','qbed','murphy','stbed','desk','wdesk','gdesk','wfdesk','chair','gchair','hanger','wardrobe','builtin','bookshelf','shelf3','drawer','tv','treadmill'],
+  conds:[
+   {t:'잠잘 곳(침대류) <b>1개</b>',f:(S,F)=>cnt(S,F,f=>f.g==='침대')===1},
+   {t:'공부: 책상 <b>1개</b> + 의자 <b>1개</b>',f:(S,F)=>cnt(S,F,f=>f.g==='책상·테이블')===1&&cnt(S,F,f=>f.g==='의자')===1},
+   {t:'옷 수납: 옷장·행거 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='옷장·행거')>=1},
+   {t:'책·물건 수납: 책장 또는 서랍·수납장 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='책장·선반'||f.g==='서랍·수납장')>=1},
+   {t:'취미 가구(운동·게임 등)는 <b>1개까지만</b> (방이 좁아요)',f:(S,F)=>cnt(S,F,f=>f.cat==='hobby')<=1}]},
+ {id:'seoyeon',emoji:'👧',name:'서연네 남매',tag:'함께 쓰는 방 · 어린 동생',W:320,H:340,budget:90,occ:55,
+  story:'중2 서연이와 <b>5살 동생</b>이 한 방을 함께 써요. 둘 다 편하게 자고, 서연이는 숙제할 책상이 꼭 필요해요. 동생은 아직 어려서 넘어지거나 떨어지면 크게 다칠 수 있어요. 가구 예산은 <b>90만 원</b>이에요.',
+  pool:['bed','lowbed','stbed','bunk','fmat','murphy','qbed','desk','wdesk','ftable','chair','hchair','stoolc','hanger','wardrobe','wardrobe3','drawer','shelf3','bookshelf','rug'],
+  conds:[
+   {t:'두 명이 잘 수 있게 침대류 <b>2개</b>',f:(S,F)=>cnt(S,F,f=>f.g==='침대')===2},
+   {t:'<b>안전</b>: 5살 동생이 있으니 <b>2층(벙커) 침대는 고르지 않기</b>',f:(S,F)=>!S.includes('bunk')},
+   {t:'공부: 책상 <b>1개 이상</b>, 의자 <b>2개</b> (같이 앉을 수 있게)',f:(S,F)=>cnt(S,F,f=>f.g==='책상·테이블')>=1&&cnt(S,F,f=>f.g==='의자')===2},
+   {t:'옷장·행거 <b>1개 이상</b>과 책장 또는 서랍장 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='옷장·행거')>=1&&cnt(S,F,f=>f.g==='책장·선반'||f.g==='서랍·수납장')>=1}]},
+ {id:'halmoni',emoji:'👵',name:'할머니',tag:'안전 · 넓은 동선',W:300,H:300,budget:70,occ:45,
+  story:'함께 살게 된 <b>할머니</b>의 방을 꾸며 드려요. 무릎이 불편해서 <b>일어나고 앉기 쉬워야</b> 하고, 바닥에 걸려 넘어지면 위험해요. 밤에도 편하게 다닐 수 있게 방이 넓게 비어 있어야 해요. 예산은 <b>70만 원</b>이에요.',
+  pool:['bed','sbed','daybed','lowbed','fmat','stbed','armchair','recliner','sofa','beanbag','floorchair','drawer','ldrawer','cabinet','hanger','wardrobe','rug','ovalrug','lamp','flamp','plant'],
+  conds:[
+   {t:'잠자리: 침대 <b>1개</b>, 단 <b>너무 낮은 침대·바닥 매트는 안 돼요</b> (일어나기 힘들어요)',f:(S,F)=>cnt(S,F,f=>f.g==='침대')===1&&!S.includes('lowbed')&&!S.includes('fmat')},
+   {t:'앉을 곳: <b>소파·의자 1개</b> (빈백·좌식 의자는 일어나기 힘들어서 제외)',f:(S,F)=>cnt(S,F,f=>f.g==='소파·의자')===1&&!S.includes('beanbag')&&!S.includes('floorchair')},
+   {t:'수납: 옷장 <b>1개 이상</b> + 서랍·수납장 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='옷장·행거')>=1&&cnt(S,F,f=>f.g==='서랍·수납장')>=1},
+   {t:'밤에 다니기 쉽게 <b>조명 1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='조명')>=1},
+   {t:'<b>안전</b>: 걸려 넘어질 수 있는 <b>러그는 놓지 않기</b>',f:(S,F)=>cnt(S,F,f=>f.g==='러그')===0}]}
+];
+function cnt(S,F,pred){return S.filter(k=>F[k]&&pred(F[k])).length;}
+function missionEval(c,sel,F=FURN){
+  const cost=sel.reduce((a,k)=>a+(F[k]?F[k].p:0),0);
+  const area=sel.reduce((a,k)=>a+(F[k]?F[k].w*F[k].h:0),0),pct=Math.round(area/(c.W*c.H)*100);
+  const rows=[{t:`예산 <b>${c.budget}만 원 이하</b>`,ok:cost<=c.budget,now:`지금 ${cost}만 원`},{t:`가구가 차지하는 바닥 <b>${c.occ}% 이하</b> (그래야 움직일 공간이 남아요)`,ok:pct<=c.occ,now:`지금 ${pct}%`}];
+  c.conds.forEach(k=>rows.push({t:k.t,ok:!!k.f(sel,F),now:''}));
+  return{rows,cost,pct,ok:rows.every(r=>r.ok)};
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={MISSION_CLIENTS,missionEval,xpOf,FURN,zoningRules,SOLUTION,BAD_LAYOUT,computeRoutes,bestLayout,flowChecks,analyze,mission4Room,MISSION4_START,MISSION4_SOLUTION,makeWordGrid,makeRoom,josa,ADJ};
 
 /* ===================== 코인 상점 ===================== */
 const ACCS={crown:{e:'👑',n:'왕관',p:120,pos:'top'},tophat:{e:'🎩',n:'신사 모자',p:60,pos:'top'},cap:{e:'🧢',n:'캡 모자',p:40,pos:'top'},ribbon:{e:'🎀',n:'리본',p:40,pos:'top'},flower:{e:'🌸',n:'꽃핀',p:30,pos:'top'},star:{e:'⭐',n:'반짝 별',p:80,pos:'top'},glasses:{e:'🕶️',n:'선글라스',p:50,pos:'face'},grad:{e:'🎓',n:'학사모',p:100,pos:'top'}};
@@ -1148,7 +1187,7 @@ function showWork(s){
   const m=modal(`<h2>🏠 「${esc(d.roomName||'이름 없는 방')}」 <span class="hint">${esc(s.cls)}반 ${esc(s.sid)} ${esc(s.nick)}</span></h2>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="hint">바꾼 후</div><div id="w-after"></div>${hasBefore(d)?'<div class="hint" style="margin-top:6px">바꾸기 전</div><div id="w-before"></div>':''}</div>
    <div style="line-height:1.6"><div class="q">이름의 뜻</div>${esc(d.roomMeaning||'-')}<div class="q">꾸미고 싶은 공간 · 크기</div>${esc(d.space||'')} · ${d.room.W}×${d.room.H}cm · 가구 ${d.rooms&&d.rooms.length>1?d.rooms.reduce((a,r)=>a+r.items.length,0)+'개 (방 '+d.rooms.length+'개)':(d.items||[]).length+'개'} · 배치 경고 ${(d.rooms&&d.rooms.length>1?d.rooms:[d]).reduce((a,r)=>a+analyze(r.room,(r.items||[]).filter(i=>FURN[i.type])).warnings.length,0)}개
-   <div class="q">가장 중요한 조건</div>${esc(d.cond||'-')}${d.why?`<div class="q">🤔 고민한 가구와 이유</div>${esc(d.why)}`:''}<div class="q">좋은 점</div>${esc(d.good||'-')}<div class="q">보완할 점</div>${esc(d.bad||'-')}<div class="q">스스로 평가</div>동선 고려: ${esc(d.ev1||'-')} · 형태·조건 표현: ${esc(d.ev2||'-')}</div></div>`,true);
+   <div class="q">가장 중요한 조건</div>${esc(d.cond||'-')}${d.why?`<div class="q">🤔 고민한 가구와 이유</div>${esc(d.why)}`:''}${d.mission&&d.mission.done&&!d.mission.skipped?`<div class="q">🧩 의뢰인 미션: ${esc((MISSION_CLIENTS.find(c=>c.id===d.mission.client)||{}).name||'')}</div>${esc(d.mission.why||'')}`:''}<div class="q">좋은 점</div>${esc(d.good||'-')}<div class="q">보완할 점</div>${esc(d.bad||'-')}<div class="q">스스로 평가</div>동선 고려: ${esc(d.ev1||'-')} · 형태·조건 표현: ${esc(d.ev2||'-')}</div></div>`,true);
   $('#w-after',m).appendChild(planThumb(d,520,380));if(hasBefore(d))$('#w-before',m).appendChild(planThumbBefore(d,520,300));
   $$('canvas',m).forEach(c=>{c.style.width='100%';c.style.border='1px solid #e3dff0';c.style.borderRadius='10px';});
 }

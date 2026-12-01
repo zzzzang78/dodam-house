@@ -725,6 +725,22 @@ html,body{background:#fbf6e6}
  .stage-body{overflow-y:auto}
  .stage-head{flex-wrap:wrap;gap:6px;padding:6px 10px}
 }
+
+/* 의뢰인 사연 미션 */
+.cm-wrap{max-width:900px;margin:0 auto;padding:10px}.cm-head{text-align:center}.cm-head h2{margin:6px 0 4px}.cm-badge{background:#ffe9b8;border-radius:999px;padding:4px 14px;font-weight:700;color:#a8661c}
+.cm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.cm-card{background:#fff;border:3px solid #ffd98a;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;transition:transform .15s}.cm-card:hover{transform:translateY(-4px);border-color:#ff9f43}
+.cm-card .em{font-size:44px}.cm-card b{font-size:20px}.cm-card small{color:#7a6f6b}.cm-card .bd{margin-top:6px;background:#fff6dc;border-radius:999px;padding:3px 10px;font-size:13px}
+.cm-work{display:grid;grid-template-columns:300px 1fr 280px;gap:10px;height:100%;min-height:500px}.cm-work>*{min-width:0;overflow:auto}
+.cm-who{display:flex;align-items:center;gap:10px}.cm-who .em{font-size:40px}.cm-who small{display:block;color:#7a6f6b}.cm-story{font-size:14.5px;line-height:1.6;background:#fff9ec;border-radius:12px;padding:10px}
+.cm-rules{list-style:none;padding:0;margin:6px 0 10px}.cm-rules li{padding:6px 8px;border-radius:8px;margin-bottom:5px;font-size:13.5px;background:#f6f1ea}.cm-rules li.ok{background:#e4f5e8}.cm-rules small{color:#7a6f6b}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cm-item{background:#fff;border:2.5px solid #e0d8cf;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;cursor:pointer;text-align:center}.cm-item.on{border-color:#43b581;background:#effaf3;box-shadow:0 0 0 3px #c9eed8}
+.cm-item .ic{font-size:28px}.cm-item b{font-size:14px}.cm-item .pr{font-size:13px;color:#a8661c}.cm-item small{font-size:11.5px;color:#7a6f6b;line-height:1.35}.cm-item .pc{margin-top:2px}
+.cm-bar{display:grid;grid-template-columns:70px 1fr 74px;align-items:center;gap:6px;font-size:13px;margin-bottom:6px}.cm-bar>div{height:12px;background:#eee;border-radius:999px;overflow:hidden}.cm-bar i{display:block;height:100%}
+.cm-chosen{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.cm-chosen span{background:#eef6ff;border-radius:999px;padding:2px 9px;font-size:12.5px}
+.cm-why-l{display:block;margin-top:8px;font-weight:700;font-size:13.5px}#cm-why{width:100%;min-height:70px;border:2px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;font-size:14px;resize:vertical;box-sizing:border-box}
+@media (max-width:900px){.cm-work{grid-template-columns:1fr;height:auto}}
 </style>
 </head>
 <body>
@@ -1257,7 +1273,46 @@ function makeWordGrid(N=10){
   return null;
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={xpOf,FURN,zoningRules,SOLUTION,BAD_LAYOUT,computeRoutes,bestLayout,flowChecks,analyze,mission4Room,MISSION4_START,MISSION4_SOLUTION,makeWordGrid,makeRoom,josa,ADJ};
+
+/* ===== 의뢰인 사연 미션 (스테이지 6 시작 전) ===== */
+const MISSION_CLIENTS=[
+ {id:'minjun',emoji:'🧑‍🎓',name:'민준',tag:'좁은 방 · 공부+게임',W:300,H:320,budget:75,occ:40,
+  story:'중2 민준이는 3×3.2m 방을 혼자 써요. 시험 기간엔 책상에 오래 앉아 있고, 쉬는 날엔 게임을 좋아해요. 옷도 책도 점점 늘어서 방이 답답해졌어요. 용돈과 세뱃돈을 모아 <b>75만 원</b>으로 가구를 새로 사려고 해요.',
+  pool:['bed','qbed','murphy','stbed','desk','wdesk','gdesk','wfdesk','chair','gchair','hanger','wardrobe','builtin','bookshelf','shelf3','drawer','tv','treadmill'],
+  conds:[
+   {t:'잠잘 곳(침대류) <b>1개</b>',f:(S,F)=>cnt(S,F,f=>f.g==='침대')===1},
+   {t:'공부: 책상 <b>1개</b> + 의자 <b>1개</b>',f:(S,F)=>cnt(S,F,f=>f.g==='책상·테이블')===1&&cnt(S,F,f=>f.g==='의자')===1},
+   {t:'옷 수납: 옷장·행거 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='옷장·행거')>=1},
+   {t:'책·물건 수납: 책장 또는 서랍·수납장 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='책장·선반'||f.g==='서랍·수납장')>=1},
+   {t:'취미 가구(운동·게임 등)는 <b>1개까지만</b> (방이 좁아요)',f:(S,F)=>cnt(S,F,f=>f.cat==='hobby')<=1}]},
+ {id:'seoyeon',emoji:'👧',name:'서연네 남매',tag:'함께 쓰는 방 · 어린 동생',W:320,H:340,budget:90,occ:55,
+  story:'중2 서연이와 <b>5살 동생</b>이 한 방을 함께 써요. 둘 다 편하게 자고, 서연이는 숙제할 책상이 꼭 필요해요. 동생은 아직 어려서 넘어지거나 떨어지면 크게 다칠 수 있어요. 가구 예산은 <b>90만 원</b>이에요.',
+  pool:['bed','lowbed','stbed','bunk','fmat','murphy','qbed','desk','wdesk','ftable','chair','hchair','stoolc','hanger','wardrobe','wardrobe3','drawer','shelf3','bookshelf','rug'],
+  conds:[
+   {t:'두 명이 잘 수 있게 침대류 <b>2개</b>',f:(S,F)=>cnt(S,F,f=>f.g==='침대')===2},
+   {t:'<b>안전</b>: 5살 동생이 있으니 <b>2층(벙커) 침대는 고르지 않기</b>',f:(S,F)=>!S.includes('bunk')},
+   {t:'공부: 책상 <b>1개 이상</b>, 의자 <b>2개</b> (같이 앉을 수 있게)',f:(S,F)=>cnt(S,F,f=>f.g==='책상·테이블')>=1&&cnt(S,F,f=>f.g==='의자')===2},
+   {t:'옷장·행거 <b>1개 이상</b>과 책장 또는 서랍장 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='옷장·행거')>=1&&cnt(S,F,f=>f.g==='책장·선반'||f.g==='서랍·수납장')>=1}]},
+ {id:'halmoni',emoji:'👵',name:'할머니',tag:'안전 · 넓은 동선',W:300,H:300,budget:70,occ:45,
+  story:'함께 살게 된 <b>할머니</b>의 방을 꾸며 드려요. 무릎이 불편해서 <b>일어나고 앉기 쉬워야</b> 하고, 바닥에 걸려 넘어지면 위험해요. 밤에도 편하게 다닐 수 있게 방이 넓게 비어 있어야 해요. 예산은 <b>70만 원</b>이에요.',
+  pool:['bed','sbed','daybed','lowbed','fmat','stbed','armchair','recliner','sofa','beanbag','floorchair','drawer','ldrawer','cabinet','hanger','wardrobe','rug','ovalrug','lamp','flamp','plant'],
+  conds:[
+   {t:'잠자리: 침대 <b>1개</b>, 단 <b>너무 낮은 침대·바닥 매트는 안 돼요</b> (일어나기 힘들어요)',f:(S,F)=>cnt(S,F,f=>f.g==='침대')===1&&!S.includes('lowbed')&&!S.includes('fmat')},
+   {t:'앉을 곳: <b>소파·의자 1개</b> (빈백·좌식 의자는 일어나기 힘들어서 제외)',f:(S,F)=>cnt(S,F,f=>f.g==='소파·의자')===1&&!S.includes('beanbag')&&!S.includes('floorchair')},
+   {t:'수납: 옷장 <b>1개 이상</b> + 서랍·수납장 <b>1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='옷장·행거')>=1&&cnt(S,F,f=>f.g==='서랍·수납장')>=1},
+   {t:'밤에 다니기 쉽게 <b>조명 1개 이상</b>',f:(S,F)=>cnt(S,F,f=>f.g==='조명')>=1},
+   {t:'<b>안전</b>: 걸려 넘어질 수 있는 <b>러그는 놓지 않기</b>',f:(S,F)=>cnt(S,F,f=>f.g==='러그')===0}]}
+];
+function cnt(S,F,pred){return S.filter(k=>F[k]&&pred(F[k])).length;}
+function missionEval(c,sel,F=FURN){
+  const cost=sel.reduce((a,k)=>a+(F[k]?F[k].p:0),0);
+  const area=sel.reduce((a,k)=>a+(F[k]?F[k].w*F[k].h:0),0),pct=Math.round(area/(c.W*c.H)*100);
+  const rows=[{t:`예산 <b>${c.budget}만 원 이하</b>`,ok:cost<=c.budget,now:`지금 ${cost}만 원`},{t:`가구가 차지하는 바닥 <b>${c.occ}% 이하</b> (그래야 움직일 공간이 남아요)`,ok:pct<=c.occ,now:`지금 ${pct}%`}];
+  c.conds.forEach(k=>rows.push({t:k.t,ok:!!k.f(sel,F),now:''}));
+  return{rows,cost,pct,ok:rows.every(r=>r.ok)};
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={MISSION_CLIENTS,missionEval,xpOf,FURN,zoningRules,SOLUTION,BAD_LAYOUT,computeRoutes,bestLayout,flowChecks,analyze,mission4Room,MISSION4_START,MISSION4_SOLUTION,makeWordGrid,makeRoom,josa,ADJ};
 
 /* ===================== 코인 상점 ===================== */
 const ACCS={crown:{e:'👑',n:'왕관',p:120,pos:'top'},tophat:{e:'🎩',n:'신사 모자',p:60,pos:'top'},cap:{e:'🧢',n:'캡 모자',p:40,pos:'top'},ribbon:{e:'🎀',n:'리본',p:40,pos:'top'},flower:{e:'🌸',n:'꽃핀',p:30,pos:'top'},star:{e:'⭐',n:'반짝 별',p:80,pos:'top'},glasses:{e:'🕶️',n:'선글라스',p:50,pos:'face'},grad:{e:'🎓',n:'학사모',p:100,pos:'top'}};
@@ -3158,8 +3213,60 @@ const HOMES={
 };
 const roomCat=n=>/화장실/.test(n)?'bath':/주방|원룸/.test(n)?'kit':/거실|현관/.test(n)?'living':'store';
 function defaultS6(){return{step:1,name:'',space:'내 방',room:makeRoom(330,360,'bottom','top'),items:[],mood:null,cond:'',good:'',bad:'',ev1:'',ev2:'',roomName:'',roomMeaning:'',before:null,cat:'store',seen:false};}
+
+/* ===== 스테이지 6 시작 전: 의뢰인 사연 미션 (조건을 읽고 가구를 골라 문제 해결) ===== */
+function clientMission(body,d,next){
+  const M=d.mission=d.mission||{client:null,sel:[],done:false,why:'',tries:0};
+  const C=()=>MISSION_CLIENTS.find(c=>c.id===M.client);
+  const pick=()=>{
+    body.innerHTML=`<div class="cm-wrap"><div class="cm-head"><span class="cm-badge">🧩 의뢰인 사연 미션</span><h2>내 방을 꾸미기 전에, 진짜 문제를 먼저 해결해 봐요!</h2>
+      <p>가구 디자이너에게 의뢰가 들어왔어요. 의뢰인의 <b>사연과 조건</b>을 읽고, <b>예산 안에서 꼭 필요한 가구</b>를 골라 모든 조건을 만족시켜 주세요.<br>정답은 하나가 아니에요. 왜 그렇게 골랐는지 이유가 중요해요!</p></div>
+      <div class="cm-cards">${MISSION_CLIENTS.map(c=>`<button class="cm-card" data-c="${c.id}"><span class="em">${c.emoji}</span><b>${c.name}</b><small>${c.tag}</small><span class="bd">💰 ${c.budget}만 원 · 방 ${(c.W/100).toFixed(1)}×${(c.H/100).toFixed(1)}m</span></button>`).join('')}</div>
+      ${S.teacher?'<div style="text-align:center;margin-top:14px"><button class="btn purple small" id="cm-skip">👩‍🏫 미션 건너뛰기</button></div>':''}</div>`;
+    $$('.cm-card',body).forEach(b=>b.onclick=()=>{M.client=b.dataset.c;M.sel=[];M.tries=0;save();work();});
+    const sk=$('#cm-skip');if(sk)sk.onclick=()=>{M.done=true;M.skipped=true;save();next();};
+    say('안녕! 먼저 도와줄 의뢰인을 골라 봐요. 누구의 사연이 가장 마음에 들어?');
+  };
+  const work=()=>{
+    const c=C();if(!c){pick();return;}
+    body.innerHTML=`<div class="cm-work">
+      <div class="panel cm-left"><div class="cm-who"><span class="em">${c.emoji}</span><div><b>${c.name}</b><small>${c.tag}</small></div></div>
+        <p class="cm-story">${c.story}</p><div class="sec-title">✅ 모두 만족시켜요</div><ul class="cm-rules" id="cm-rules"></ul>
+        <button class="btn ghost small" id="cm-back">← 다른 의뢰인 고르기</button></div>
+      <div class="panel cm-mid"><div class="sec-title">🛒 가구 고르기 <small style="font-weight:400;color:var(--muted)">눌러서 담고 빼요 · 카드를 꼭 읽어 보세요</small></div><div class="cm-grid" id="cm-grid"></div></div>
+      <div class="panel cm-right"><div class="sec-title">🧾 내가 고른 구성</div><div id="cm-sum"></div>
+        <label class="cm-why-l">🤔 이렇게 고른 이유 (한두 문장)</label><textarea id="cm-why" maxlength="120" placeholder="예) 방이 좁아서 머피 침대를 골랐지만 예산 때문에 …">${esc(M.why||'')}</textarea>
+        <button class="btn green" id="cm-go" style="width:100%;margin-top:8px" disabled>✅ 이 구성으로 제안하기</button></div></div>`;
+    const grid=$('#cm-grid');
+    grid.innerHTML=c.pool.map(k=>{const f=FURN[k],pc=PC[k];return `<button class="cm-item" data-k="${k}"><span class="ic">${f.icon||'🪑'}</span><b>${f.name}</b><span class="pr">💰 ${f.p}만 원</span><small>${f.w}×${f.h}cm</small><small class="pc">${pc?`＋ ${pc[0]}<br>－ ${pc[1]}`:esc(f.d||'')}</small></button>`;}).join('');
+    const draw=()=>{
+      const ev=missionEval(c,M.sel);
+      $$('.cm-item',grid).forEach(b=>b.classList.toggle('on',M.sel.includes(b.dataset.k)));
+      $('#cm-rules').innerHTML=ev.rows.map(r=>`<li class="${r.ok?'ok':'no'}">${r.ok?'✅':'⬜'} ${r.t}${r.now?` <small>(${r.now})</small>`:''}</li>`).join('');
+      const bars=`<div class="cm-bar"><span>💰 예산</span><div><i style="width:${Math.min(100,ev.cost/c.budget*100)}%;background:${ev.cost>c.budget?'#e57373':'#81c784'}"></i></div><b>${ev.cost}/${c.budget}만</b></div>
+        <div class="cm-bar"><span>📐 바닥 차지</span><div><i style="width:${Math.min(100,ev.pct/c.occ*100)}%;background:${ev.pct>c.occ?'#e57373':'#64b5f6'}"></i></div><b>${ev.pct}%/${c.occ}%</b></div>`;
+      $('#cm-sum').innerHTML=bars+(M.sel.length?`<div class="cm-chosen">${M.sel.map(k=>`<span>${FURN[k].icon||''} ${FURN[k].name}</span>`).join('')}</div>`:'<p class="hint">왼쪽 카드를 눌러 가구를 담아 봐요.</p>');
+      const why=$('#cm-why').value.trim();$('#cm-go').disabled=!(ev.ok&&why.length>=10);
+      $('#cm-go').title=!ev.ok?'모든 조건(✅)을 먼저 만족시켜요':why.length<10?'이유를 10글자 이상 써 주세요':'';
+    };
+    $$('.cm-item',grid).forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=M.sel.indexOf(k);if(i>=0)M.sel.splice(i,1);else M.sel.push(k);M.tries++;save();draw();
+      const ev=missionEval(c,M.sel);if(ev.ok)say('모든 조건을 만족했어요! 이제 왜 그렇게 골랐는지 이유를 써 봐요. ✍️','good');});
+    $('#cm-why').oninput=()=>{M.why=$('#cm-why').value;draw();};$('#cm-why').onchange=save;
+    $('#cm-back').onclick=()=>{M.client=null;save();pick();};
+    $('#cm-go').onclick=()=>{const ev=missionEval(c,M.sel);if(!ev.ok)return;M.done=true;M.final={cost:ev.cost,pct:ev.pct,sel:M.sel.slice()};save();
+      modal(`<div style="text-align:center"><div style="font-size:48px">${c.emoji}</div><h2 style="margin:4px 0">${c.name}의 의뢰 해결! 🎉</h2><p>예산 ${ev.cost}/${c.budget}만 원 · 바닥 ${ev.pct}% 사용<br>${M.sel.map(k=>FURN[k].icon+' '+FURN[k].name).join(' · ')}</p>
+        <div class="f-sum">🤔 <b>내가 고른 이유</b><br>${esc(M.why)}</div><p class="hint">이제 배운 점을 살려 <b>내 방</b>을 직접 꾸며 봐요. 예산·크기·안전을 생각하는 습관이 그대로 쓰여요!</p>
+        <div class="m-actions"><button class="btn" id="cm-next">내 방 꾸미러 가기 ▶</button></div></div>`,{closable:false});
+      $('#cm-next').onclick=()=>{closeModal();next();};confetti();};
+    draw();
+    say(`${c.name}의 조건을 하나씩 읽어 봐요. 왼쪽 체크리스트가 모두 ✅가 되도록 가구를 골라 주세요!`);
+  };
+  if(M.client)work();else pick();
+}
 RENDER.s6=(body)=>{
   if(!S.s6||!S.s6.room)S.s6=defaultS6();const d=S.s6;let ed=null;
+  if(!d.mission&&((d.items&&d.items.length)||(d.rooms&&d.rooms.some(r=>r.items&&r.items.length))||(d.step&&d.step>1)))d.mission={done:true,skipped:true};
+  if(!(d.mission&&d.mission.done)&&!S.teacher){cleanup=null;clientMission(body,d,()=>RENDER.s6(body));return;}
   if(!d.rooms||!d.rooms.length){d.rooms=[{name:d.space||'내 방',room:d.room,items:d.items||[],before:d.before||null}];d.cur=0;d.home=d.home||'my';}
   if(!d.plan&&d.rooms.length>1&&HOMES[d.home]&&HOMES[d.home].plan&&HOMES[d.home].plan.length===d.rooms.length)d.plan=HOMES[d.home].plan.map(q=>q.slice());
   if(d.cur==null||!d.rooms[d.cur])d.cur=0;
@@ -3326,7 +3433,7 @@ RENDER.s6=(body)=>{
       <div class="m-actions">${EMBED?'':`<a class="btn blue" id="rc-dl" download="${esc((d.name||'내방')+'_결과카드')}.png" href="${url}">⬇ PNG로 저장</a><button class="btn ghost" id="rc-print">🖨 인쇄하기</button>`}<button class="btn ghost" id="rc-edit">✏️ 더 고치기</button><button class="btn green" id="rc-done">완료하고 별 받기 ★</button></div>`,{wide:true});
     if($('#rc-print'))$('#rc-print').onclick=()=>{const pa=$('#print-area');pa.innerHTML=`<img src="${url}">`;document.body.classList.add('printing');setTimeout(()=>{try{window.print();}catch(e){}document.body.classList.remove('printing');},100);};
     $('#rc-edit').onclick=closeModal;
-    $('#rc-done').onclick=()=>finishStage('s6',stars,`배치 경고 ${an.warnings.length}개 · 글쓰기 ${filled?'모두 완료':'일부 빈칸'}`);
+    $('#rc-done').onclick=()=>finishStage('s6',stars,`배치 경고 ${an.warnings.length}개 · 글쓰기 ${filled?'모두 완료':'일부 빈칸'}${d.mission&&d.mission.done&&!d.mission.skipped?' · 의뢰인 미션 해결':''}`);
   }
   setStep(d.step||1);
 };
