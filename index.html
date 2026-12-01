@@ -4237,12 +4237,26 @@ let SESSION=null;           // 게스트: {mode:'guest',gid}  ·  등록: {mode:
 const isOnline=()=>!!(SESSION&&SESSION.mode==='online');
 const isDemo=()=>!!(SESSION&&SESSION.mode==='demo');
 const isGuest=()=>!!(SESSION&&SESSION.mode==='guest');
+const CONTENT_V=1,CV_RESET=['s2','s3','s4','s5','s6'];
 function blankState(){return{v:2,nick:'',stars:{},badges:[],coins:0,avatar:{roof:'#ffa88a',body:'#fff0c4',acc:''},owned:[],explore:{},mail:[],bonusClaimed:0,s6:null,s0:null,rev:0,ts:0,teacher:false};}
 let S=blankState();
 const profKey=()=>!SESSION?'dodam-v2-x':SESSION.mode==='online'?'dodam-v2-p:'+SESSION.room+':'+SESSION.sid:'dodam-v2-g:'+SESSION.gid;
 function pack(){const o={...S};delete o.teacher;return o;}
 function saveLocal(){if(SESSION&&!isDemo())LS.set(profKey(),JSON.stringify(pack()));}
 let syncT=null,syncing=false,dirty=false,syncState='';
+
+/* 새 문제가 추가된 스테이지는 이미 깬 학생도 다시 도전하게 해요 (별·배지를 비워요. 코인은 그대로) */
+let cvDirty=false;
+function applyContentVersion(){
+  if(S.cv>=CONTENT_V)return;
+  const had=CV_RESET.filter(id=>(S.stars||{})[id]>0);
+  if(had.length){had.forEach(id=>{S.stars[id]=0;});S.badges=(S.badges||[]).filter(b=>!had.includes(b));
+    if(S.s6&&S.s6.mission&&had.includes('s6'))S.s6.mission=null;
+    S.rev=(S.rev||0)+1;cvDirty=true;
+    const names=had.map(id=>{const st=STAGES.find(x=>x.id===id);return st?stLabel(st):id;}).join(' · ');
+    setTimeout(()=>{try{modal(`<div style="text-align:center"><div style="font-size:44px">🆕</div><h2 style="margin:4px 0">새 문제가 추가됐어요!</h2><p>더 깊이 생각해 보는 문제가 생겨서<br><b>${names}</b>를<br>다시 도전해야 해요.<br><small style="color:#7a6f6b">코인과 꾸민 방은 그대로예요. 별과 배지만 다시 모아 봐요!</small></p><div class="m-actions"><button class="btn" id="cv-ok">알겠어요! 도전하러 가기</button></div></div>`);$('#cv-ok').onclick=closeModal;}catch(e){}},900);}
+  S.cv=CONTENT_V;
+}
 let lastSig=null;
 // 별·코인·구입·배지·편지가 바뀌면 중요한 변경 → 바로 저장, 그 밖의 사소한 변경(가구 위치 등)은 2분 모아서 저장
 function sigOf(){const st=S.stars||{};return[Object.values(st).reduce((a,b)=>a+(+b||0),0),S.coins||0,(S.owned||[]).length,(S.badges||[]).length,(S.mail||[]).length,S.nick||'',JSON.stringify(S.avatar||{})].join('|');}
@@ -4330,7 +4344,7 @@ function startGuest(gid){
   gid=gid||('g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   SESSION={mode:'guest',gid};SSS.set('dodam-v2-sess',JSON.stringify(SESSION));
   let st=null;try{st=JSON.parse(LS.get(profKey())||'null');}catch(e){}
-  S={...blankState(),...(st||{})};S.teacher=false;
+  S={...blankState(),...(st||{})};S.teacher=false;if(!st)S.cv=CONTENT_V;else applyContentVersion();
   document.body.classList.remove('login-mode');saveLocal();renderHeader();go('map');
   if(!st&&serverURL())setTimeout(()=>toast('수업이 끝나기 전에 위쪽 <b>🏆 랭킹 등록</b>을 꼭 눌러 주세요!','good'),500);
 }
@@ -4395,8 +4409,9 @@ function startOnline(sess,student,guest,isNew){
   S=guest?mergeStates(base,guest):base;S.teacher=false;
   if(student&&student.nick)S.nick=student.nick;if(!S.avatar)S.avatar=blankState().avatar;if(!S.owned)S.owned=[];
   if(guest){S.rev=Math.max(S.rev||0,(remote&&remote.rev)||0)+1;}
+  if(!remote&&!local)S.cv=CONTENT_V;else applyContentVersion();
   document.body.classList.remove('login-mode');saveLocal();remember();renderHeader();
-  dirty=!!guest||!remote||(local&&(local.rev||0)>(remote.rev||0));lastSig=sigOf();if(dirty)syncNow();else setSync('ok');
+  dirty=!!guest||!remote||(local&&(local.rev||0)>(remote.rev||0));lastSig=sigOf();if(cvDirty){dirty=true;cvDirty=false;}if(dirty)syncNow();else setSync('ok');
   if(student)applyBonus(student.bonus);
   go('map');
   if(guest)setTimeout(()=>{modal(`<div style="text-align:center">${dodamSVG(80,S.avatar)}<h2>🏆 랭킹 등록 완료!</h2><p style="font-size:18px"><b>${esc(S.nick)}</b> (${esc(sess.cls)}반 ${esc(sess.sid)})<br>${remote?`예전 기록 ⭐${before} XP와 합쳐서 `:''}지금 <b>⭐ ${xpOf(S)} XP · 💰 ${S.coins}</b></p><p class="hint">이제부터는 자동으로 저장돼요. 다음 시간엔 시작 화면에서 <b>내 이름</b>을 누르거나 <b>학번으로 이어 하기</b>를 하면 돼요.<br>(바로 시작하기로 해도, 끝날 때 다시 등록하면 기록이 합쳐져요)</p><div class="m-actions" style="justify-content:center"><button class="btn" id="rg-ok">좋아요!</button><button class="btn ghost" id="rg-bd">🏆 반 순위 보기</button></div></div>`);$('#rg-ok').onclick=closeModal;$('#rg-bd').onclick=()=>go('board');confetti();},300);
