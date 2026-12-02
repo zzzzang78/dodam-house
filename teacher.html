@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dodam-build" content="1796173249">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -636,6 +637,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
+const BUILD_ID=1796173249;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1448,6 +1450,29 @@ $$('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#chpw').onclick=()=>{modal(`<h2 style="margin-top:0">🔑 교사 비밀번호 바꾸기</h2><p class="hint">새 비밀번호는 6글자 이상이에요. 바꾸면 다음 로그인부터 새 비밀번호를 써요.</p><input type="password" id="pw-cur" placeholder="현재 비밀번호" style="width:100%;margin:6px 0" autocomplete="current-password"><input type="password" id="pw-new" placeholder="새 비밀번호 (6글자 이상)" style="width:100%;margin:6px 0" autocomplete="new-password"><input type="password" id="pw-new2" placeholder="새 비밀번호 한 번 더" style="width:100%;margin:6px 0" autocomplete="new-password"><div id="pw-msg" class="hint" style="color:#d9534f;min-height:18px"></div><div class="m-actions"><button class="btn ghost" id="pw-no">취소</button><button class="btn purple" id="pw-ok">바꾸기</button></div>`);$('#pw-no').onclick=closeModal;$('#pw-ok').onclick=async()=>{const m=$('#pw-msg'),c=$('#pw-cur').value,n=$('#pw-new').value;if(!c||!n){m.textContent='모두 입력해 주세요.';return;}if(n!==$('#pw-new2').value){m.textContent='새 비밀번호가 서로 달라요.';return;}if(n.length<6){m.textContent='6글자 이상으로 해 주세요.';return;}try{$('#pw-ok').disabled=true;await api({action:'changePw',cur:c,nw:n});T.pw=n;if(LS.get('dodam-t-pw'))LS.set('dodam-t-pw',n);closeModal();toast('비밀번호를 바꿨어요. 다음부터 새 비밀번호를 써요.');}catch(e){m.textContent=e.message||'바꾸지 못했어요.';$('#pw-ok').disabled=false;}};};
 $('#logout').onclick=()=>{LS.del('dodam-t-pw');T.pw='';T.rooms=[];lock();};
 if(fbCfg()&&T.pw){showApp(false);adminApi({action:'adminCheck'}).then(enter).catch(()=>{T.pw='';LS.del('dodam-t-pw');lock();});}else lock();
+
+/* ===== 새 버전 알림: 선생님이 새로 올리면 켜 둔 화면에도 '새로고침' 띠가 떠요 ===== */
+(function(){
+  if(location.protocol==='file:'||typeof BUILD_ID==='undefined')return;
+  let shown=false,last=0;
+  async function check(){
+    if(shown||Date.now()-last<60000)return;last=Date.now();
+    try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;const t=await r.text();
+      const m=/<meta name="dodam-build" content="(\d+)"/.exec(t);if(m&&m[1]!==String(BUILD_ID))show();}catch(e){}
+  }
+  function show(){
+    shown=true;const d=document.createElement('div');
+    d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#3b82c4;color:#fff;padding:10px 14px 10px 18px;border-radius:999px;box-shadow:0 6px 20px #0003;display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700';
+    d.innerHTML='✨ 새 버전이 나왔어요! <button style="border:0;border-radius:999px;padding:7px 14px;font:inherit;background:#fff;color:#3b82c4;cursor:pointer">지금 새로고침</button>';
+    d.querySelector('button').onclick=async()=>{d.querySelector('button').textContent='저장하는 중…';
+      try{if(typeof isOnline==='function'&&isOnline()&&typeof dirty!=='undefined'&&dirty&&typeof syncNow==='function')await syncNow();}catch(e){}
+      try{if(typeof dirty!=='undefined')dirty=false;}catch(e){}
+      location.reload();};
+    document.body.appendChild(d);
+  }
+  setTimeout(check,8000);setInterval(check,180000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+})();
 
 </script>
 </body>
