@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796173249">
+<meta name="dodam-build" content="1796173378">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1327,7 +1327,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796173249;
+const BUILD_ID=1796173378;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -4803,12 +4803,21 @@ function toggleTeacher(){
   const ok=async()=>{T$('#tp-m','⏳ 확인 중…');try{const r=await api({action:'adminCheck',pw:$('#tp').value});if(!r.ok){T$('#tp-m','❌ '+r.err);return;}if($('#tp-rem')&&$('#tp-rem').checked){try{localStorage.setItem('dodam-t-pw',$('#tp').value);}catch(e){}}closeModal();S.teacher=true;renderHeader();toast('선생님 모드를 켰어요.');if(current!=='map')go(current);}catch(e){T$('#tp-m','❌ '+e.message);}};
   $('#tp-ok').onclick=ok;$('#tp').onkeydown=e=>{if(e.key==='Enter')ok();};
 }
+function teacherMenu(){
+  modal(`<h2 style="margin-top:0">👩‍🏫 선생님</h2><div style="display:grid;gap:10px;margin-top:10px">
+    <button class="btn" id="tm-page" style="font-size:17px;padding:14px">📊 선생님 페이지 열기<br><small style="font-weight:500;opacity:.85">반별 진행 상황·학생 작품 보기 (새 탭)</small></button>
+    <button class="btn ghost" id="tm-mode" style="font-size:17px;padding:14px">${S.teacher?'🔒 정답 보기 모드 끄기':'🔑 정답 보기 모드 켜기'}<br><small style="font-weight:500;opacity:.85">이 화면에서 정답 보기 버튼이 나타나요</small></button>
+  </div><div class="m-actions"><button class="btn ghost" id="tm-no">닫기</button></div>`);
+  $('#tm-no').onclick=closeModal;
+  $('#tm-page').onclick=()=>{closeModal();const w=window.open('teacher.html','_blank');if(!w)location.href='teacher.html';};
+  $('#tm-mode').onclick=()=>{closeModal();setTimeout(toggleTeacher,50);};
+}
 /* ---------- 시작 ---------- */
 function init(){
   $('#logo').onclick=()=>SESSION&&go('map');$('#btn-map').onclick=()=>SESSION&&go('map');
   $('#btn-shop').onclick=()=>SESSION&&go('shop');$('#btn-board').onclick=()=>SESSION&&go('board');$('#btn-peers').onclick=()=>SESSION&&go('peers');
   $('#btn-register').onclick=()=>accountModal('register');
-  $('#btn-logout').onclick=logout;$('#btn-teacher').onclick=toggleTeacher;
+  $('#btn-logout').onclick=logout;$('#btn-teacher').onclick=teacherMenu;
   $('#btn-keys').onclick=()=>modal(`<h2 style="margin-top:0">⌨ 단축키 안내</h2><div class="kbd">
     <span><kbd>R</kbd> 또는 더블클릭</span><span>선택한 가구 90° 회전</span><span><kbd>Delete</kbd> / <kbd>Backspace</kbd></span><span>선택한 가구 삭제</span>
     <span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>실행 취소</span><span><kbd>Ctrl</kbd>+<kbd>Y</kbd></span><span>다시 실행</span><span><kbd>Ctrl</kbd>+<kbd>D</kbd></span><span>복제</span>
