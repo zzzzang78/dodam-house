@@ -1599,6 +1599,90 @@ ${bgSVG(g('bg'))}${chimSVG(g('chim'),roof)}${g('neck')==='cape'?capeSVG():''}
 ${decoSVG(g('deco'))}${roofSVG(g('shape'),roof)}${faceSVG(g('face'))}${neckSVG(g('neck'),body)}${petSVG(g('pet'))}${holdSVG(g('hold'))}
 ${acc?(acc.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${acc.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${acc.e}</text>`):''}${fxSVG(g('fx'))}</svg>`;};
 
+/* ===== 도담이 꾸미기 확장 2: 게임 상점 느낌 아이템 (날개·후광·마법진·빛의 검·슬라임 등) + 희귀 아이템 반짝임 ===== */
+const WINGS={none:['없음',0],fairy:['요정 날개',50],bat:['박쥐 날개',50],angel:['천사 날개',100],devil:['꼬마 악마 날개',100],dragon:['드래곤 날개',200],rainbow:['무지개 빛 날개',200]};
+AV_DEF.wing='none';AV_TABLES.wing=WINGS;
+Object.assign(FXS,{halo:['천사 링',100],thunder:['번쩍 번개',100],magic:['발밑 마법진',200],fire:['불꽃 오라',200]});
+Object.assign(PETS,{slime:['말랑 슬라임',50],ghost:['꼬마 유령',100],robot:['꼬마 로봇',100],dragon:['아기 드래곤',200]});
+Object.assign(HOLDS,{woodsword:['나무 검',50],pickaxe:['곡괭이',50],wand:['마법 지팡이',100],lightsword:['빛의 검',200]});
+
+const _petSVG2=petSVG,_fxSVG2=fxSVG,_holdSVG2=holdSVG;
+const EYE2='#3d2a2a';
+petSVG=function(k){
+  const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="1" fill="${EYE2}"/>`;let b='';
+  switch(k){
+    case 'slime':b=`<path d="M46.5 61 Q46 50 55 47 Q64 50 63.5 61 Z" fill="#7bd88f" stroke="#4caf6a" stroke-width=".8"><animate attributeName="d" values="M46.5 61 Q46 50 55 47 Q64 50 63.5 61 Z;M45.5 61 Q45 52 55 49.5 Q65 52 64.5 61 Z;M46.5 61 Q46 50 55 47 Q64 50 63.5 61 Z" dur="1.2s" repeatCount="indefinite"/></path><ellipse cx="51.5" cy="51.5" rx="1.6" ry="1" fill="#fff" opacity=".8"/>${eye(52.6,55.5)}${eye(57.4,55.5)}<path d="M54 57.5 Q55 58.6 56 57.5" stroke="${EYE2}" stroke-width=".8" fill="none"/>`;break;
+    case 'ghost':b=`<path d="M48 60 L48 52 Q48 44.5 55 44.5 Q62 44.5 62 52 L62 60 L59.6 58 L57.2 60 L54.8 58 L52.4 60 L50.2 58 Z" fill="#fff" stroke="#d6e2ee" stroke-width=".8" opacity=".95"/>${eye(52.6,51.5)}${eye(57.4,51.5)}<ellipse cx="55" cy="54.6" rx="1.2" ry="1.4" fill="${EYE2}"/><circle cx="50.6" cy="54" r="1.1" fill="#ffb3c1" opacity=".8"/><circle cx="59.4" cy="54" r="1.1" fill="#ffb3c1" opacity=".8"/>`;break;
+    case 'robot':b=`<path d="M55 46 V42.5" stroke="#90a4ae" stroke-width="1"/><circle cx="55" cy="42" r="1.4" fill="#ef5350"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></circle><rect x="48" y="46" width="14" height="11" rx="3" fill="#b0bec5" stroke="#78909c" stroke-width=".8"/><rect x="50" y="48.5" width="10" height="5" rx="2" fill="#263238"/><circle cx="52.6" cy="51" r="1" fill="#4dd0e1"/><circle cx="57.4" cy="51" r="1" fill="#4dd0e1"/><rect x="50.5" y="57" width="9" height="4" rx="1.5" fill="#90a4ae"/>`;break;
+    case 'dragon':b=`<path d="M47.5 50 L45 46.5 L49.5 48 Z M62.5 50 L65 46.5 L60.5 48 Z" fill="#2e7d32"/><path d="M49.5 47.5 L48.6 43.5 L51.6 46.4 Z M60.5 47.5 L61.4 43.5 L58.4 46.4 Z" fill="#ffe082"/><circle cx="55" cy="53.5" r="7.2" fill="#66bb6a" stroke="#388e3c" stroke-width=".8"/><ellipse cx="55" cy="57" rx="4" ry="3" fill="#dcedc8"/>${eye(52.3,52)}${eye(57.7,52)}<circle cx="53.8" cy="55" r=".5" fill="#2e7d32"/><circle cx="56.2" cy="55" r=".5" fill="#2e7d32"/><path d="M61 59 Q65 60 64 56" stroke="#388e3c" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;break;
+    default:return _petSVG2(k);
+  }
+  return `<g>${b}<animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="1.7s" repeatCount="indefinite"/></g>`;
+};
+const starP2=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -4 L1.2 -1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2 -1.2Z" fill="${c}"/>`;
+const twinkle=(x,y,s,c,beg,dur=1.8)=>`<g opacity="0">${starP2(x,y,s,c)}<animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${beg}s" repeatCount="indefinite"/></g>`;
+fxSVG=function(k){
+  switch(k){
+    case 'halo':return `<g><ellipse cx="32" cy="-1.5" rx="10" ry="3" fill="none" stroke="#fff3b0" stroke-width="4" opacity=".6"/><ellipse cx="32" cy="-1.5" rx="10" ry="3" fill="none" stroke="#ffc83d" stroke-width="1.8"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" dur="2s" repeatCount="indefinite"/></g>`;
+    case 'thunder':{const bolt=(x,beg)=>`<path d="M${x} 2 L${x-4} 13 L${x} 13 L${x-3} 24 L${x+5} 10 L${x+1} 10 L${x+3} 2 Z" fill="#ffeb3b" stroke="#f9a825" stroke-width=".7" opacity="0"><animate attributeName="opacity" values="0;1;0;1;0;0" keyTimes="0;.08;.16;.24;.32;1" dur="2.4s" begin="${beg}s" repeatCount="indefinite"/></path>`;return bolt(8,0)+bolt(57,1.2);}
+    case 'magic':case 'fire':return '';
+    default:return _fxSVG2(k);
+  }
+};
+/* 몸 뒤에 그리는 효과 */
+function fxBackSVG(k){
+  if(k==='magic')return `<g><ellipse cx="32" cy="60" rx="27" ry="5.5" fill="#b388ff" opacity=".25"/><ellipse cx="32" cy="60" rx="27" ry="5.5" fill="none" stroke="#9c6cff" stroke-width="1.3" stroke-dasharray="4 2.5"><animate attributeName="stroke-dashoffset" values="0;-26" dur="2s" repeatCount="indefinite"/></ellipse><ellipse cx="32" cy="60" rx="19" ry="3.6" fill="none" stroke="#e1bee7" stroke-width=".9" stroke-dasharray="2 2"><animate attributeName="stroke-dashoffset" values="0;16" dur="1.6s" repeatCount="indefinite"/></ellipse>${[[8,0],[56,.7],[20,1.3],[46,.4]].map(([x,b])=>`<circle cx="${x}" cy="60" r="1.2" fill="#d1b3ff"><animate attributeName="cy" values="60;34" dur="1.8s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.8s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
+  if(k==='fire')return `<g><path d="M7 63 Q2 42 13 26 Q14 35 19 31 Q21 14 32 5 Q36 18 42 22 Q47 14 51 25 Q62 42 57 63 Z" fill="#ff7043" opacity=".55"><animate attributeName="d" values="M7 63 Q2 42 13 26 Q14 35 19 31 Q21 14 32 5 Q36 18 42 22 Q47 14 51 25 Q62 42 57 63 Z;M7 63 Q3 44 12 28 Q15 36 20 33 Q23 16 31 8 Q37 20 43 24 Q49 17 52 27 Q61 44 57 63 Z;M7 63 Q2 42 13 26 Q14 35 19 31 Q21 14 32 5 Q36 18 42 22 Q47 14 51 25 Q62 42 57 63 Z" dur=".9s" repeatCount="indefinite"/></path><path d="M10 63 Q7 46 16 34 Q18 40 22 37 Q25 24 32 15 Q37 26 41 29 Q46 24 48 33 Q57 46 54 63 Z" fill="#ffca28" opacity=".55"><animate attributeName="opacity" values=".55;.3;.55" dur=".7s" repeatCount="indefinite"/></path></g>`;
+  return '';
+}
+holdSVG=function(k){
+  switch(k){
+    case 'woodsword':return `<path d="M59.6 27 L62.4 27 L62.4 44 L59.6 44 Z" fill="#e0b47a" stroke="#a87943" stroke-width=".6"/><path d="M59.6 27 L61 24 L62.4 27 Z" fill="#e0b47a" stroke="#a87943" stroke-width=".6"/><rect x="57" y="44" width="8" height="2" rx="1" fill="#8d6e63"/><rect x="60.2" y="46" width="1.6" height="6" rx=".8" fill="#6d4c41"/>`;
+    case 'pickaxe':return `<path d="M56 52 L61 33" stroke="#8d6e63" stroke-width="1.8" stroke-linecap="round"/><path d="M54.5 34 Q60.5 28.5 64 33.5" stroke="#90a4ae" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    case 'wand':return `<path d="M57 52 L61 34" stroke="#5d4037" stroke-width="1.6" stroke-linecap="round"/><g>${starP2(61.5,31,1.15,'#ffd54f')}<animateTransform attributeName="transform" type="rotate" values="0 61.5 31;360 61.5 31" dur="4s" repeatCount="indefinite"/></g>${twinkle(57,26,.5,'#fff59d',0,1.4)}${twinkle(64,36,.45,'#fff59d',.7,1.4)}`;
+    case 'lightsword':return `<rect x="58.6" y="15" width="4.8" height="30" rx="2.4" fill="#4fc3f7" opacity=".35"><animate attributeName="opacity" values=".35;.6;.35" dur="1.2s" repeatCount="indefinite"/></rect><rect x="59.8" y="16" width="2.4" height="28" rx="1.2" fill="#e1f5fe"/><rect x="59.4" y="44" width="3.2" height="8" rx="1" fill="#607d8b"/><rect x="59" y="45.5" width="4" height="1.2" fill="#37474f"/>`;
+    default:return _holdSVG2(k);
+  }
+};
+/* 날개 (몸 뒤) */
+function wingSVG(k){
+  if(!k||k==='none')return '';
+  const feather=(f,s)=>`<path d="M15 38 C6 28 -1 30 0 36 C1 39 3 40 5 40 C1 42 1 46 5 47 C3 49 5 53 10 51 C13 50 14 46 15 44 Z" fill="${f}" stroke="${s}" stroke-width=".9"/><path d="M13 39 Q7 35 3 36 M13 42 Q7 41 4 43.5 M13 45 Q9 46 7 49" stroke="${s}" stroke-width=".6" fill="none"/>`;
+  const pointy=(f,s)=>`<path d="M15 37 L2 27 L4 35 L-1 37 L4 41.5 L0 47 L8 45.5 L9 52 L15 45 Z" fill="${f}" stroke="${s}" stroke-width=".9" stroke-linejoin="round"/><path d="M14 39 L4 35 M14 41.5 L4 41.5 M14 43 L8 45.5" stroke="${s}" stroke-width=".6"/>`;
+  let L='',dur='1.3s';
+  switch(k){
+    case 'fairy':L=`<ellipse cx="7" cy="34" rx="7.5" ry="4.5" transform="rotate(-25 7 34)" fill="#b2ebf2" opacity=".75" stroke="#80deea" stroke-width=".8"/><ellipse cx="8" cy="45" rx="5.5" ry="3.3" transform="rotate(20 8 45)" fill="#e1bee7" opacity=".75" stroke="#ce93d8" stroke-width=".8"/>`;dur='.5s';break;
+    case 'bat':L=pointy('#546e7a','#37474f');dur='.8s';break;
+    case 'angel':L=feather('#ffffff','#b0bec5');break;
+    case 'devil':L=pointy('#e53935','#8e1d1d');dur='1s';break;
+    case 'dragon':L=pointy('#43a047','#1b5e20')+`<path d="M15 37 L2 27" stroke="#ffd54f" stroke-width="1.2"/>`;dur='1.6s';break;
+    case 'rainbow':L=`<defs><linearGradient id="dodamRbW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".3" stop-color="#ffd54f"/><stop offset=".55" stop-color="#a5d6a7"/><stop offset=".8" stop-color="#81d4fa"/><stop offset="1" stop-color="#ce93d8"/></linearGradient></defs>`+feather('url(#dodamRbW)','#fff');dur='1.5s';break;
+    default:return '';
+  }
+  const side=`<g transform="translate(16 38) rotate(-30) scale(1.35) translate(-15 -42)"><g>${L}<animateTransform attributeName="transform" type="rotate" values="0 15 41;-13 15 41;0 15 41" dur="${dur}" repeatCount="indefinite"/></g></g>`;
+  return `<g>${side}</g><g transform="translate(64 0) scale(-1 1)">${side}</g>`;
+}
+/* 입고 있는 것 중 가장 높은 등급 */
+function avTopTier(av){
+  let top=0;const g=k=>av[k]||AV_DEF[k];
+  const P=(k,v)=>{if(!v||v==='none')return 0;if(k==='acc')return ACCS[v]?ACCS[v].p:0;if(k==='roof')return(ROOFS[v]||[0,0])[1];if(k==='body')return(BODIES[v]||[0,0])[1];return((AV_TABLES[k]||{})[v]||[0,0])[1];};
+  ['roof','body','acc',...Object.keys(AV_TABLES)].forEach(k=>{top=Math.max(top,P(k,k==='roof'||k==='body'||k==='acc'?av[k]:g(k))||0);});
+  return top;
+}
+function rareAuraBack(t){return t>=200?`<rect x="8" y="24" width="48" height="39" rx="17" fill="none" stroke="#ffd54f" stroke-width="3" opacity=".5"><animate attributeName="opacity" values=".15;.65;.15" dur="2s" repeatCount="indefinite"/></rect>`:'';}
+function rareAuraFront(t){
+  if(t>=200)return [[5,8,0],[59,2,.45],[3,50,.9],[61,40,1.35]].map(([x,y,b])=>twinkle(x,y,.9,'#ffc83d',b)).join('');
+  if(t>=100)return twinkle(5,10,.7,'#b39ddb',0,2.2)+twinkle(60,44,.7,'#b39ddb',1.1,2.2);
+  return '';
+}
+dodamSVG=function(size=52,av){av=av||{};const roof=av.roof||'#ffa88a',body=av.body||'#fff0c4',acc=ACCS[av.acc];
+const g=k=>av[k]||AV_DEF[k];const tt=avTopTier(av);
+return `<svg class="dodam" width="${size}" height="${size}" viewBox="0 -6 64 70" aria-hidden="true" style="flex:0 0 auto${g('wing')&&g('wing')!=='none'?';overflow:visible':''}">
+${bgSVG(g('bg'))}${fxBackSVG(g('fx'))}${rareAuraBack(tt)}${chimSVG(g('chim'),roof)}${wingSVG(g('wing'))}${g('neck')==='cape'?capeSVG():''}
+<rect x="10" y="26" width="44" height="35" rx="15" fill="${body}" stroke="${shade(body,-0.12)}" stroke-width="2"/>
+${decoSVG(g('deco'))}${roofSVG(g('shape'),roof)}${faceSVG(g('face'))}${neckSVG(g('neck'),body)}${petSVG(g('pet'))}${holdSVG(g('hold'))}
+${acc?(acc.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${acc.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${acc.e}</text>`):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
+
 /* ===== 상점 확장: 4단계 가격 · 특별 가구 · 방 테마 ===== */
 const TIERS={20:['일반','#8fa8bf'],50:['고급','#4fb58a'],100:['레어','#8f6df0'],200:['전설','#f0a020']};
 const tierP=p=>p<=0?0:p<=40?20:p<=75?50:p<=130?100:200;
@@ -4569,10 +4653,10 @@ function buyPrompt(id,price,label,after){
 /* ---------- 상점 ---------- */
 function renderShop(){
   let tab='avatar',sub='color',fsub='all',tsub='set',pv={};
-  const SUBS=[['color','🎨 색'],['face','😊 표정'],['roof','🏠 지붕·굴뚝'],['acc','🎩 액세서리'],['outfit','🧣 옷·소품'],['friend','🐥 친구·반짝'],['scene','🌈 배경·장식']];
+  const SUBS=[['color','🎨 색'],['face','😊 표정'],['roof','🏠 지붕·굴뚝'],['acc','🎩 액세서리'],['outfit','🪽 옷·날개'],['friend','🐥 친구·반짝'],['scene','🌈 배경·장식']];
   const PRICE=(key,v)=>key==='acc'?(ACCS[v]?ACCS[v].p:0):key==='roof'?(ROOFS[v]||[0,0])[1]:key==='body'?(BODIES[v]||[0,0])[1]:((AV_TABLES[key]||{})[v]||[0,0])[1];
   const NAME=(key,v)=>key==='acc'?(ACCS[v]?ACCS[v].e+' '+ACCS[v].n:'없음'):key==='roof'?(ROOFS[v]||['색'])[0]+' 지붕':key==='body'?(BODIES[v]||['색'])[0]+' 몸':((AV_TABLES[key]||{})[v]||[v])[0];
-  const KEYN={roof:'지붕 색',body:'몸 색',face:'표정',shape:'지붕 모양',chim:'굴뚝',acc:'액세서리',pet:'친구',fx:'효과',bg:'배경',deco:'장식',neck:'목 장식',hold:'손 소품'};
+  const KEYN={roof:'지붕 색',body:'몸 색',face:'표정',shape:'지붕 모양',chim:'굴뚝',acc:'액세서리',pet:'친구',fx:'효과',bg:'배경',deco:'장식',neck:'목 장식',hold:'손 소품',wing:'날개'};
   const cur=(av,k)=>av[k]||AV_DEF[k]||'';
   const draw=()=>{
     const av=S.avatar,view={...av,...pv};
@@ -4587,7 +4671,7 @@ function renderShop(){
         :sub==='face'?rowT('😊 표정','face',FACES)
         :sub==='roof'?rowT('🏠 지붕 모양','shape',SHAPES)+rowT('💨 굴뚝','chim',CHIMS)
         :sub==='acc'?rowA()
-        :sub==='outfit'?rowT('🧣 목 장식','neck',NECKS)+rowT('🎈 손에 든 것','hold',HOLDS)
+        :sub==='outfit'?rowT('🧣 목 장식','neck',NECKS)+rowT('🎈 손에 든 것','hold',HOLDS)+rowT('🪽 날개','wing',WINGS)
         :sub==='friend'?rowT('🐥 반려 친구','pet',PETS)+rowT('✨ 반짝 효과','fx',FXS)
         :rowT('🌈 배경','bg',BGS)+rowT('🌷 주변 장식','deco',DECOS);
       items=`<div class="cat-tabs sub-tabs">${SUBS.map(([k,t])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${t}</button>`).join('')}</div><p class="hint" style="margin:2px 0 8px">👆 카드를 누르면 도담이가 <b>미리 입어봐요</b>. 마음에 들면 입기·구입을 눌러요!</p>`+items;
@@ -4625,7 +4709,7 @@ function renderShop(){
       const can=(S.coins||0)>=total;
       modal(`<div style="text-align:center"><h2 style="margin:0 0 8px">🛒 한꺼번에 구입할까요?</h2><div style="margin:8px 0;line-height:1.8">${unowned.map(([k,v])=>`<div><b>${NAME(k,v)}</b> <span class="hint">💰 ${PRICE(k,v)}</span></div>`).join('')}</div><div style="font-size:18px">합계 <b>💰 ${total}</b> · 내 코인 <b>💰 ${S.coins||0}</b></div>${can?'':`<p class="hint">코인이 ${total-(S.coins||0)}개 부족해요.</p>`}<div class="m-actions"><button class="btn ghost" id="b-no">취소</button><button class="btn" id="b-yes" ${can?'':'disabled'}>구입하고 입기</button></div></div>`);
       $('#b-no').onclick=closeModal;
-      $('#b-yes').onclick=()=>{if((S.coins||0)<total)return;S.coins-=total;S.owned=(S.owned||[]).concat(unowned.map(([k,v])=>k+':'+v));closeModal();toast('🎉 구입 완료!','good');confetti();equip();};
+      $('#b-yes').onclick=()=>{if((S.coins||0)<total)return;S.coins-=total;S.owned=(S.owned||[]).concat(unowned.map(([k,v])=>k+':'+v));closeModal();toast('🎉 구입 완료!','good');confetti();equip();const top=unowned.map(([k,v])=>[PRICE(k,v),k,v]).sort((x,y)=>y[0]-x[0])[0];if(top&&top[0]>=100&&typeof rareReveal==='function')setTimeout(()=>rareReveal(NAME(top[1],top[2]),top[0],top[1]+':'+top[2]),250);};
     };
   };
   draw();
@@ -4762,6 +4846,81 @@ function openMail(){
       S.mail=(S.mail||[]).concat({id:'m'+Date.now().toString(36),ts:Date.now(),cat,txt:txt.slice(0,200)}).slice(-10);save();toast('💌 편지를 보냈어요! 선생님이 읽어 볼 거예요.','good');view();};};
   view();
 }
+
+/* ===== 상점 희귀 등급 연출: 카드 테두리·반짝임 + 레어/전설 획득 연출 ===== */
+(function(){
+  const css=`
+@property --rg{syntax:'<angle>';initial-value:0deg;inherits:false}
+.shop-it{transition:transform .15s}
+.shop-it:has(>.tier.t200){border:3px solid transparent;background:linear-gradient(#fffdf3,#fffdf3) padding-box,conic-gradient(from var(--rg),#ffd54f,#ff8a65,#f06292,#ba68c8,#64b5f6,#81c784,#ffd54f) border-box;animation:rgSpin 3s linear infinite;box-shadow:0 0 14px #ffc10766;overflow:hidden}
+.shop-it:has(>.tier.t200)::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffffaa 50%,transparent 65%);transform:translateX(-130%);animation:rgShine 3.2s ease-in-out infinite;pointer-events:none;border-radius:inherit}
+.shop-it:has(>.tier.t200):hover{transform:translateY(-3px) scale(1.03)}
+.shop-it:has(>.tier.t100){box-shadow:0 0 0 2px #c5b3f5 inset,0 0 10px #9575cd44;animation:rgPulse 2.4s ease-in-out infinite}
+.shop-it:has(>.tier.t100):hover{transform:translateY(-2px)}
+.tier.t200{background:linear-gradient(90deg,#f9a825,#ff7043,#ffd54f,#f9a825);background-size:300% 100%;animation:rgTag 2.4s linear infinite;box-shadow:0 0 8px #ffb300aa;font-weight:800}
+.tier.t200::before{content:'✨ '}.tier.t100::before{content:'💎 '}
+@keyframes rgSpin{to{--rg:360deg}}
+@keyframes rgShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes rgPulse{50%{box-shadow:0 0 0 2px #9575cd inset,0 0 18px #9575cd77}}
+@keyframes rgTag{to{background-position:300% 0}}
+.rr-back{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#140d2ccc;animation:rrFade .25s ease}
+.rr-back.leg{background:radial-gradient(circle,#4a2c00ee,#120a00f2)}
+.rr-rays{position:absolute;width:900px;height:900px;border-radius:50%;background:repeating-conic-gradient(#ffffff22 0 10deg,transparent 10deg 20deg);animation:rrRot 12s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%);opacity:.7}
+.rr-back.rare .rr-rays{background:repeating-conic-gradient(#b39ddb33 0 10deg,transparent 10deg 20deg)}
+.rr-card{position:relative;width:min(340px,86vw);padding:26px 20px 20px;border-radius:28px;text-align:center;background:#fff;animation:rrPop .7s cubic-bezier(.2,1.6,.4,1) both}
+.rr-back.leg .rr-card{border:4px solid transparent;background:linear-gradient(#fffdf3,#fffdf3) padding-box,conic-gradient(from var(--rg),#ffd54f,#ff8a65,#f06292,#ba68c8,#64b5f6,#81c784,#ffd54f) border-box;animation:rrPop .7s cubic-bezier(.2,1.6,.4,1) both,rgSpin 3s linear infinite;box-shadow:0 0 50px #ffc107aa}
+.rr-back.rare .rr-card{border:4px solid #9575cd;box-shadow:0 0 40px #9575cd99}
+.rr-kind{font-size:15px;font-weight:800;letter-spacing:1px;color:#8f6df0}
+.rr-back.leg .rr-kind{color:#e08a00;font-size:17px}
+.rr-title{font-size:27px;font-weight:900;margin:4px 0 10px}
+.rr-back.leg .rr-title{background:linear-gradient(90deg,#f9a825,#ff7043,#ec407a,#f9a825);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rgTag 2.4s linear infinite}
+.rr-thumb{display:flex;justify-content:center;margin:4px auto 8px;animation:rrFloat 2.4s ease-in-out infinite}
+.rr-thumb .em{font-size:90px;line-height:1.1}
+.rr-name{font-size:21px;font-weight:800}
+.rr-hint{color:#7a6f8f;font-size:14px;margin:6px 0 14px}
+.rr-star{position:absolute;font-size:22px;pointer-events:none;animation:rrStar 1.6s ease-out forwards}
+@keyframes rrFade{from{opacity:0}}
+@keyframes rrRot{to{transform:rotate(360deg)}}
+@keyframes rrPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rrFloat{50%{transform:translateY(-6px)}}
+@keyframes rrStar{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.shop-it,.shop-it::after,.tier,.rr-rays,.rr-card,.rr-thumb,.rr-title{animation:none!important}}
+`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+})();
+function rrSound(leg){
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=rrSound.ac||(rrSound.ac=new A());
+    const notes=leg?[523,659,784,1047,1319]:[523,659,784,1047];
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=leg?'triangle':'sine';o.frequency.value=f;
+      const t=ac.currentTime+i*0.11;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+(i===notes.length-1?.9:.3));
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1);});
+  }catch(e){}
+}
+function rareReveal(label,price,id){
+  if(price<100||document.querySelector('.rr-back'))return;
+  const leg=price>=200;let thumb='',name=label;
+  const m=/^([a-z]+):(.+)$/.exec(id||'');
+  if(m&&(m[1]==='roof'||m[1]==='body'||m[1]==='acc'||AV_TABLES[m[1]]))thumb=dodamSVG(150,{...(S.avatar||{}),[m[1]]:m[2]});
+  else if(m&&m[1]==='f'&&typeof FURN!=='undefined'&&FURN[m[2]])thumb=`<div class="em">${FURN[m[2]].icon}</div>`;
+  else thumb=`<div class="em">${leg?'🏆':'💎'}</div>`;
+  const d=document.createElement('div');d.className='rr-back '+(leg?'leg':'rare');
+  d.innerHTML=`<div class="rr-rays"></div><div class="rr-card"><div class="rr-kind">${leg?'✨ LEGENDARY ✨':'💎 RARE 💎'}</div><div class="rr-title">${leg?'전설 아이템 획득!':'레어 아이템 획득!'}</div><div class="rr-thumb">${thumb}</div><div class="rr-name">${name}</div><div class="rr-hint">${leg?'입고 있으면 도담이 주변이 금빛으로 반짝여요!':'입고 있으면 도담이 옆에 보랏빛 별이 반짝여요!'}</div><button class="btn" id="rr-ok">멋져요! 🎉</button></div>`;
+  document.body.appendChild(d);
+  const card=d.querySelector('.rr-card'),em=leg?['⭐','✨','🌟','💛']:['💜','✨','💎'];
+  for(let i=0;i<(leg?18:10);i++){const s=document.createElement('span');s.className='rr-star';s.textContent=em[i%em.length];const a=Math.PI*2*i/(leg?18:10);
+    s.style.left='50%';s.style.top='45%';s.style.setProperty('--dx',Math.cos(a)*(150+Math.random()*60)+'px');s.style.setProperty('--dy',Math.sin(a)*(150+Math.random()*60)+'px');s.style.animationDelay=(.25+Math.random()*.3)+'s';card.appendChild(s);}
+  rrSound(leg);if(leg&&typeof confetti==='function')setTimeout(confetti,350);
+  let ready=false;setTimeout(()=>ready=true,500);
+  const close=()=>{if(!ready)return;d.remove();document.removeEventListener('keydown',kd,true);};
+  const kd=e=>{if(e.key===' '||e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
+  document.addEventListener('keydown',kd,true);
+  d.querySelector('#rr-ok').onclick=close;d.onclick=e=>{if(e.target===d)close();};
+}
+const _buyPromptRR=buyPrompt;
+buyPrompt=function(id,price,label,after){
+  const had=owns(id);
+  _buyPromptRR(id,price,label,()=>{after&&after();if(!had&&owns(id)&&price>=100)setTimeout(()=>rareReveal(label,price,id),250);});
+};
 
 /* ===== 체험하기(데모) 모드: 저장 없이 둘러보기 ===== */
 function startDemo(){
