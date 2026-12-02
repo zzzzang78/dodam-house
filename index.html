@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796174690">
+<meta name="dodam-build" content="1796174895">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1327,7 +1327,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796174690;
+const BUILD_ID=1796174895;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1631,14 +1631,16 @@ fxSVG=function(k){
   switch(k){
     case 'halo':return `<g><ellipse cx="32" cy="-1.5" rx="10" ry="3" fill="none" stroke="#fff3b0" stroke-width="4" opacity=".6"/><ellipse cx="32" cy="-1.5" rx="10" ry="3" fill="none" stroke="#ffc83d" stroke-width="1.8"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" dur="2s" repeatCount="indefinite"/></g>`;
     case 'thunder':{const bolt=(x,beg)=>`<path d="M${x} 2 L${x-4} 13 L${x} 13 L${x-3} 24 L${x+5} 10 L${x+1} 10 L${x+3} 2 Z" fill="#ffeb3b" stroke="#f9a825" stroke-width=".7" opacity="0"><animate attributeName="opacity" values="0;1;0;1;0;0" keyTimes="0;.08;.16;.24;.32;1" dur="2.4s" begin="${beg}s" repeatCount="indefinite"/></path>`;return bolt(8,0)+bolt(57,1.2);}
-    case 'magic':case 'fire':return '';
+    case 'magic':return '';
+    case 'fire':return `<g>${[[8,0,2.2,'#ffca28'],[56,.6,2.6,'#ff7043'],[16,1.1,2,'#ffe082'],[48,.3,2.3,'#ffca28'],[30,1.5,2.5,'#ff8a65']].map(([x,b,d,c])=>`<circle cx="${x}" cy="62" r="1.3" fill="${c}"><animate attributeName="cy" values="62;8" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x+3};${x-2}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
     default:return _fxSVG2(k);
   }
 };
 /* 몸 뒤에 그리는 효과 */
 function fxBackSVG(k){
   if(k==='magic')return `<g><ellipse cx="32" cy="60" rx="27" ry="5.5" fill="#b388ff" opacity=".25"/><ellipse cx="32" cy="60" rx="27" ry="5.5" fill="none" stroke="#9c6cff" stroke-width="1.3" stroke-dasharray="4 2.5"><animate attributeName="stroke-dashoffset" values="0;-26" dur="2s" repeatCount="indefinite"/></ellipse><ellipse cx="32" cy="60" rx="19" ry="3.6" fill="none" stroke="#e1bee7" stroke-width=".9" stroke-dasharray="2 2"><animate attributeName="stroke-dashoffset" values="0;16" dur="1.6s" repeatCount="indefinite"/></ellipse>${[[8,0],[56,.7],[20,1.3],[46,.4]].map(([x,b])=>`<circle cx="${x}" cy="60" r="1.2" fill="#d1b3ff"><animate attributeName="cy" values="60;34" dur="1.8s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.8s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
-  if(k==='fire')return `<g><path d="M7 63 Q2 42 13 26 Q14 35 19 31 Q21 14 32 5 Q36 18 42 22 Q47 14 51 25 Q62 42 57 63 Z" fill="#ff7043" opacity=".55"><animate attributeName="d" values="M7 63 Q2 42 13 26 Q14 35 19 31 Q21 14 32 5 Q36 18 42 22 Q47 14 51 25 Q62 42 57 63 Z;M7 63 Q3 44 12 28 Q15 36 20 33 Q23 16 31 8 Q37 20 43 24 Q49 17 52 27 Q61 44 57 63 Z;M7 63 Q2 42 13 26 Q14 35 19 31 Q21 14 32 5 Q36 18 42 22 Q47 14 51 25 Q62 42 57 63 Z" dur=".9s" repeatCount="indefinite"/></path><path d="M10 63 Q7 46 16 34 Q18 40 22 37 Q25 24 32 15 Q37 26 41 29 Q46 24 48 33 Q57 46 54 63 Z" fill="#ffca28" opacity=".55"><animate attributeName="opacity" values=".55;.3;.55" dur=".7s" repeatCount="indefinite"/></path></g>`;
+  if(k==='fire'){const fl=(c,o,d,sc)=>`<g transform="translate(32 64) scale(${sc}) translate(-32 -64)"><path d="M-2 64 Q-4 40 4 22 Q6 32 10 30 Q10 14 18 4 Q20 16 24 14 Q26 -2 32 -6 Q38 -2 40 14 Q44 16 46 4 Q54 14 54 30 Q58 32 60 22 Q68 40 66 64 Z" fill="${c}" opacity="${o}"><animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;1.03 .94;.98 1.04;1 1" dur="${d}s" repeatCount="indefinite"/></path></g>`;
+    return `<g>${fl('#ff5722',.8,.9,1)}${fl('#ff9800',.85,.7,.86)}${fl('#ffd54f',.85,.6,.68)}</g>`;}
   return '';
 }
 holdSVG=function(k){
