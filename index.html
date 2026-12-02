@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796174421">
+<meta name="dodam-build" content="1796174690">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1327,7 +1327,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796174421;
+const BUILD_ID=1796174690;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1687,9 +1687,10 @@ const HATS={none:['없음',0],sprout:['새싹',20],bunny:['토끼 귀 머리띠'
 const BSHAPES={box:['기본 몸',0],round:['동글동글',20],mochi:['찹쌀떡',50],slim:['키다리',50],pear:['조롱박',50],jelly:['말랑 젤리',100],cloud:['구름 몸',200],heart:['하트 몸',200]};
 const CHEEKC={'#ff9e9e':['기본 볼',0],'#ff6f7d':['사과',20],'#ff8fc8':['딸기',20],'#ffb38a':['복숭아',20],'#c9a7f5':['라벤더',20],'#ffd166':['레몬',20],'#8fd3ff':['하늘',50],'rainbow':['무지개',100]};
 const CHEEKS={oval:['기본 모양',0],none:['없음',0],round:['동그라미',20],big:['왕볼',50],heart:['하트',50],star:['별',50],swirl:['뱅글뱅글',50],lines:['부끄 빗금',50],sparkle:['반짝반짝',100]};
+const RIBBONC={def:['기본 색',0],'#ffffff':['하양',20],'#ff8fb1':['핑크',20],'#ef5350':['빨강',20],'#7ec8f7':['하늘',20],'#b39ddb':['라벤더',20],'#7fd8be':['민트',20],'#ffd54f':['노랑',20],'#4a4040':['까망',50],'gold':['반짝 금색',100],'rainbow':['무지개',200]};
 const OUTLINES={soft:['기본 테두리',0],deep:['조금 진하게',20],brown:['갈색 진하게',50],black:['까만 테두리',50],pink:['핑크 테두리',50],white:['하얀 테두리',50],gold:['황금 테두리',200],rainbow:['무지개 테두리',200]};
-Object.assign(AV_DEF,{hat:'none',bshape:'box',cheekc:'#ff9e9e',cheeks:'oval',outline:'soft'});
-Object.assign(AV_TABLES,{outline:OUTLINES,hat:HATS,bshape:BSHAPES,cheekc:CHEEKC,cheeks:CHEEKS});
+Object.assign(AV_DEF,{rbc:'def',hat:'none',bshape:'box',cheekc:'#ff9e9e',cheeks:'oval',outline:'soft'});
+Object.assign(AV_TABLES,{rbc:RIBBONC,outline:OUTLINES,hat:HATS,bshape:BSHAPES,cheekc:CHEEKC,cheeks:CHEEKS});
 Object.assign(FACES,{shy:['부끄부끄',50],yum:['냠냠',20],bigeye:['초롱초롱',100],cool:['시크',20],cry:['엉엉',50],oops:['오잉',20],kiss:['쪽',50]});
 Object.assign(SHAPES,{cloud:['구름 지붕',100],berry:['딸기 지붕',100],giwa:['기와 지붕',100]});
 Object.assign(BGS,{beach:['해변',50],field:['꽃밭',50],maple:['단풍',50],cloudland:['구름 나라',100],candy:['사탕 나라',100],castle:['동화 성',100],underwater:['바닷속',100],mushvill:['버섯 마을',100],city:['밤의 도시',100],aurora:['오로라',200]});
@@ -1714,6 +1715,7 @@ roofSVG=function(k,roof){
   switch(k){
     case 'cloud':return `<g fill="${roof}"><circle cx="15" cy="23" r="7"/><circle cx="24" cy="15" r="9"/><circle cx="35" cy="12" r="10"/><circle cx="46" cy="18" r="8.5"/><circle cx="52" cy="24" r="6"/><rect x="8" y="20" width="48" height="9" rx="4"/></g><g fill="#fff" opacity=".35"><circle cx="31" cy="9" r="3"/><circle cx="21" cy="13" r="2"/></g>`;
     case 'berry':return `<path d="M32 9 L55 28 L9 28 Z" fill="${roof}" stroke="${roof}" stroke-width="9" ${sw}/><g fill="#fff6b0">${[[24,19],[32,15],[40,19],[18,25],[29,23],[36,24],[46,25]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1" ry="1.5"/>`).join('')}</g><g fill="#5cbf5c"><path d="M32 6 L26 1 L31 3 L32 -2 L33 3 L38 1 Z"/></g>`;
+    case 'bow':{const [f,d,defs]=rbFill('#ffffff');const knot=RBC==='def'?'#ffd166':d;return defs+`<path d="M32 9 L55 28 L9 28 Z" fill="${roof}" stroke="${roof}" stroke-width="9" ${sw}/><g transform="translate(32 6) scale(1.35)"><path d="M0 0 L-9 -6 Q-11 0 -9 6 Z M0 0 L9 -6 Q11 0 9 6 Z" fill="${f}" stroke="${f}" stroke-width="1.5" ${sw}/><circle r="2.6" fill="${knot}"/></g>`;}
     case 'giwa':return `<path d="M3 27 Q11 26 17 19 L32 8 L47 19 Q53 26 61 27 L58 31 L6 31 Z" fill="${roof}" stroke="${shade(roof,-0.18)}" stroke-width="1.4" ${sw}/>${[20,26,32,38,44].map(x=>`<path d="M${x} ${x===32?10:x<32?14+(26-x)*0.6:14+(x-38)*0.6} L${x} 30" stroke="${shade(roof,-0.15)}" stroke-width="1.2"/>`).join('')}<path d="M6 30 L58 30" stroke="${shade(roof,-0.25)}" stroke-width="2.4" stroke-linecap="round"/>`;
     default:return _roofSVG3(k,roof);
   }
@@ -1734,6 +1736,14 @@ bgSVG=function(k){
     default:return _bgSVG3(k);
   }
 };
+/* 리본 색 */
+let RBC='def';
+function rbFill(def){if(RBC==='def')return[def,shade(def,-0.22),''];
+  if(RBC==='gold')return['url(#dodamGoldR)','#e09a00','<defs><linearGradient id="dodamGoldR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#e09a00"/></linearGradient></defs>'];
+  if(RBC==='rainbow')return['url(#dodamRbR)','#ff6f9a','<defs><linearGradient id="dodamRbR" x1="0" x2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".3" stop-color="#ffd54f"/><stop offset=".6" stop-color="#81d4fa"/><stop offset="1" stop-color="#ce93d8"/></linearGradient></defs>'];
+  return[RBC,shade(RBC,RBC==='#4a4040'?0.3:-0.22),''];}
+const _neckSVG3=neckSVG;
+neckSVG=function(k,body){if(k==='bowtie'&&RBC!=='def'){const [f,d,defs]=rbFill('#ef5350');return defs+`<path d="M32 57 L25 53.5 L25 60.5 Z M32 57 L39 53.5 L39 60.5 Z" fill="${f}"/><circle cx="32" cy="57" r="1.8" fill="${d}"/>`;}return _neckSVG3(k,body);};
 /* 몸 모양 */
 function outlineOf(o,body){
   switch(o){case 'deep':return[shade(body,-0.35),2.4,''];case 'brown':return['#7a5c4a',2.6,''];case 'black':return['#3b3433',2.6,''];case 'pink':return['#ff6f9a',2.6,''];case 'white':return['#ffffff',3,''];
@@ -1779,7 +1789,7 @@ function hatSVG(k){
     case 'bear':return `<circle cx="23.5" cy="9" r="5" fill="#a1785c"/><circle cx="23.5" cy="9" r="2.6" fill="#e8c4a0"/><circle cx="40.5" cy="9" r="5" fill="#a1785c"/><circle cx="40.5" cy="9" r="2.6" fill="#e8c4a0"/>`;
     case 'catband':return `<path d="M19 13 L21 1 L29 8 Z M45 13 L43 1 L35 8 Z" fill="#5d4c46" stroke="#5d4c46" stroke-width="1.5" stroke-linejoin="round"/><path d="M21.6 10 L22.4 4.5 L26 8 Z M42.4 10 L41.6 4.5 L38 8 Z" fill="#ffb3c6"/>`;
     case 'horn':return `<path d="M24 10 Q21 3 25 -1 Q25 5 28 8 Z M40 10 Q43 3 39 -1 Q39 5 36 8 Z" fill="#ff7a7a" stroke="#d94f4f" stroke-width=".8"/>`;
-    case 'bigribbon':return `<g transform="translate(32 4)"><path d="M0 0 L-10 -6 Q-13 0 -10 6 Z M0 0 L10 -6 Q13 0 10 6 Z" fill="#ff8fb1" stroke="#ff6f9a" stroke-width="1" stroke-linejoin="round"/><path d="M-7 -2.5 L-3 -.5 M7 -2.5 L3 -.5" stroke="#fff" stroke-width=".8" opacity=".7"/><circle r="2.8" fill="#ff6f9a"/></g>`;
+    case 'bigribbon':{const [f,d,defs]=rbFill('#ff8fb1');return defs+`<g transform="translate(32 4)"><path d="M0 0 L-10 -6 Q-13 0 -10 6 Z M0 0 L10 -6 Q13 0 10 6 Z" fill="${f}" stroke="${d}" stroke-width="1" stroke-linejoin="round"/><path d="M-7 -2.5 L-3 -.5 M7 -2.5 L3 -.5" stroke="#fff" stroke-width=".8" opacity=".7"/><circle r="2.8" fill="${d}"/></g>`;}
     case 'beret':return `<g transform="rotate(-12 31 5)"><ellipse cx="31" cy="5" rx="13" ry="5" fill="#e53935"/><ellipse cx="31" cy="4" rx="10" ry="2.6" fill="#ef5350" opacity=".7"/><path d="M31 0 L31 -2.5" stroke="#b71c1c" stroke-width="1.6" stroke-linecap="round"/></g>`;
     case 'straw':return `<ellipse cx="32" cy="8" rx="17" ry="4" fill="#f3d27a" stroke="#d9b45a" stroke-width="1"/><path d="M23 8 Q23 -1 32 -1 Q41 -1 41 8 Z" fill="#f6dc8c" stroke="#d9b45a" stroke-width="1"/><rect x="23" y="4.5" width="18" height="2.6" fill="#ef5350"/>`;
     case 'frog':return `<circle cx="25" cy="7" r="5" fill="#7bd88f" stroke="#4caf6a" stroke-width="1"/><circle cx="39" cy="7" r="5" fill="#7bd88f" stroke="#4caf6a" stroke-width="1"/><circle cx="25" cy="6.6" r="2.8" fill="#fff"/><circle cx="39" cy="6.6" r="2.8" fill="#fff"/><circle cx="25.5" cy="6.8" r="1.5" fill="${EYE}"/><circle cx="39.5" cy="6.8" r="1.5" fill="${EYE}"/>`;
@@ -1792,8 +1802,27 @@ function hatSVG(k){
     default:return '';
   }
 }
+/* 액세서리: 이모지 대신 도담이 그림체 */
+function accSVG(k){
+  switch(k){
+    case 'crown':return `<path d="M24 8.5 L24.5 0 L28.5 4 L32 -2.5 L35.5 4 L39.5 0 L40 8.5 Z" fill="#ffc83d" stroke="#e0a020" stroke-width="1" stroke-linejoin="round"/><circle cx="32" cy="6" r="1.4" fill="#e53935"/><circle cx="27" cy="6.4" r="1" fill="#42a5f5"/><circle cx="37" cy="6.4" r="1" fill="#66bb6a"/>`;
+    case 'tophat':return `<ellipse cx="32" cy="8" rx="11" ry="2.6" fill="#3b3433"/><rect x="25" y="-5" width="14" height="13" rx="1.6" fill="#4a4040"/><rect x="25" y="3.4" width="14" height="2.4" fill="#ef5350"/>`;
+    case 'cap':return `<path d="M22 8.5 Q22 -1 32 -1 Q42 -1 42 8.5 Z" fill="#42a5f5"/><path d="M40 8 Q48 6.5 51 9 Q46 10.5 40 10 Z" fill="#1e88e5"/><circle cx="32" cy="-1" r="1.4" fill="#1e88e5"/><path d="M32 -1 L32 8" stroke="#1e88e5" stroke-width=".8"/>`;
+    case 'ribbon':{const [f,d,defs]=rbFill('#ff6f9a');return defs+`<g transform="translate(42 12) rotate(18)"><path d="M0 0 L-6 -4 Q-7.5 0 -6 4 Z M0 0 L6 -4 Q7.5 0 6 4 Z" fill="${f}" stroke="${d}" stroke-width=".8" stroke-linejoin="round"/><circle r="1.8" fill="${d}"/></g>`;}
+    case 'flower':return `<g transform="translate(42 13)">${[0,72,144,216,288].map(a=>`<circle cx="${2.6*Math.cos(a*Math.PI/180)}" cy="${2.6*Math.sin(a*Math.PI/180)}" r="2.3" fill="#ffb3c6"/>`).join('')}<circle r="1.7" fill="#ffd54f"/></g>`;
+    case 'star':return `<g>${starP2(32,-1,1.3,'#ffd54f')}<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="1.8s" repeatCount="indefinite"/></g>${twinkle(24,-3,.4,'#fff59d',0,1.4)}${twinkle(40,0,.4,'#fff59d',.7,1.4)}`;
+    case 'glasses':return `<g fill="#ffffff" fill-opacity=".18" stroke="#6d4c41" stroke-width="1.6"><circle cx="24" cy="41" r="5.4"/><circle cx="40" cy="41" r="5.4"/></g><path d="M29.4 40.4 Q32 38.8 34.6 40.4" stroke="#6d4c41" stroke-width="1.4" fill="none"/>`;
+    case 'grad':return `<path d="M25 5 L25 9 Q32 11 39 9 L39 5 Z" fill="#3b3433"/><path d="M17 4 L32 -2 L47 4 L32 9 Z" fill="#4a4040"/><path d="M32 3.5 L44 6 L44 12" stroke="#ffc83d" stroke-width="1" fill="none"/><circle cx="44" cy="12.5" r="1.3" fill="#ffc83d"/>`;
+    case 'clover':return `<g transform="translate(42 11)"><path d="M0 0 L2 6" stroke="#4caf6a" stroke-width="1"/>${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 0 C-3 -1 -3 -4.5 0 -3.4 C3 -4.5 3 -1 0 0Z" fill="#66bb6a"/>`).join('')}</g>`;
+    case 'headphone':return `<path d="M13 22 Q12 -5 32 -5 Q52 -5 51 22" stroke="#ff8fb1" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="8" y="17" width="7" height="12" rx="3.5" fill="#ff6f9a"/><rect x="49" y="17" width="7" height="12" rx="3.5" fill="#ff6f9a"/><circle cx="11.5" cy="23" r="1.6" fill="#fff" opacity=".6"/>`;
+    case 'butterfly':return `<g transform="translate(44 6)"><g><path d="M0 0 Q-6 -6 -6 -1 Q-6 2 0 0 Q-5 5 -2 5 Q0 4 0 0Z" fill="#ce93d8"/><path d="M0 0 Q6 -6 6 -1 Q6 2 0 0 Q5 5 2 5 Q0 4 0 0Z" fill="#b39ddb"/><animateTransform attributeName="transform" type="scale" values="1 1;.45 1;1 1" dur=".5s" repeatCount="indefinite"/></g><path d="M0 -2 L0 3" stroke="#5d4037" stroke-width="1"/><animateTransform attributeName="transform" type="translate" values="44 6;46 3;44 6" dur="2.4s" repeatCount="indefinite"/></g>`;
+    case 'pumpkin':return `<path d="M32 -3.5 Q33 -6 35 -6" stroke="#5cae4e" stroke-width="1.4" fill="none"/><ellipse cx="32" cy="3" rx="9.5" ry="6.5" fill="#ff9800" stroke="#e67e00" stroke-width=".8"/><path d="M28 -2.5 Q26 3 28 9 M36 -2.5 Q38 3 36 9 M32 -3.5 L32 9.5" stroke="#e67e00" stroke-width=".8" fill="none"/>`;
+    case 'rainbow':return ['#ff8a80','#ffd54f','#81d4fa'].map((c,i)=>`<path d="M${14+i*2.6} 9 A${18-i*2.6} ${14-i*2.4} 0 0 1 ${50-i*2.6} 9" stroke="${c}" stroke-width="2.4" fill="none"/>`).join('')+`<circle cx="15" cy="9" r="2.6" fill="#fff"/><circle cx="49" cy="9" r="2.6" fill="#fff"/>`;
+    default:{const a=ACCS[k];if(!a)return '';return a.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${a.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${a.e}</text>`;}
+  }
+}
 dodamSVG=function(size=52,av){av=av||{};const roof=av.roof||'#ffa88a',body=av.body||'#fff0c4',acc=ACCS[av.acc];
-const g=k=>av[k]||AV_DEF[k];const tt=avTopTier(av);
+const g=k=>av[k]||AV_DEF[k];const tt=avTopTier(av);RBC=g('rbc');
 let face=faceSVG(g('face'));const cs=g('cheeks'),cc=g('cheekc');
 const bodyTint=body.toLowerCase()!=='#fff0c4';
 if(bodyTint&&cs==='oval'&&cc==='#ff9e9e'){face=face.split(cheek).join(`<ellipse cx="18.5" cy="48" rx="3.8" ry="2.4" fill="#ff5f73" opacity=".75"/><ellipse cx="45.5" cy="48" rx="3.8" ry="2.4" fill="#ff5f73" opacity=".75"/>`);}
@@ -1802,7 +1831,7 @@ return `<svg class="dodam" width="${size}" height="${size}" viewBox="0 -6 64 70"
 ${bgSVG(g('bg'))}${fxBackSVG(g('fx'))}${rareAuraBack(tt)}${chimSVG(g('chim'),roof)}${wingSVG(g('wing'))}${g('neck')==='cape'?capeSVG():''}
 ${(()=>{const o=g('outline'),r=bodyShapeSVG(g('bshape'),body,o);const d=outlineOf(o,body)[2];return g('bshape')==='cloud'?r:d+r;})()}
 ${decoSVG(g('deco'))}${roofSVG(g('shape'),roof)}${hatSVG(g('hat'))}${face}${neckSVG(g('neck'),body)}${petSVG(g('pet'))}${holdSVG(g('hold'))}
-${acc?(acc.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${acc.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${acc.e}</text>`):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
+${acc?accSVG(av.acc):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
 /* 인기 예상 귀여운 아이템 → 전설(200) */
 [[SHAPES,'cat'],[HATS,'bunny'],[HATS,'catband'],[HATS,'flowercrown'],[HATS,'bigribbon'],[HATS,'chick'],[CHEEKS,'heart'],[CHEEKS,'sparkle'],[FACES,'bigeye'],[FACES,'love'],[BGS,'candy'],[BGS,'castle'],[BGS,'sakura'],[WINGS,'fairy'],[PETS,'cat'],[PETS,'bunny'],[HOLDS,'hballoon']].forEach(([t,k])=>{if(t[k])t[k][1]=200;});
 
@@ -4779,7 +4808,7 @@ function renderShop(){
   const SUBS=[['color','🎨 색'],['face','😊 표정'],['roof','🏠 지붕·굴뚝'],['acc','🎩 액세서리'],['hat','🎀 모자·몸'],['cheek','💗 볼터치'],['outfit','🪽 옷·날개'],['friend','🐥 친구·반짝'],['scene','🌈 배경·장식']];
   const PRICE=(key,v)=>key==='acc'?(ACCS[v]?ACCS[v].p:0):key==='roof'?(ROOFS[v]||[0,0])[1]:key==='body'?(BODIES[v]||[0,0])[1]:((AV_TABLES[key]||{})[v]||[0,0])[1];
   const NAME=(key,v)=>key==='acc'?(ACCS[v]?ACCS[v].e+' '+ACCS[v].n:'없음'):key==='roof'?(ROOFS[v]||['색'])[0]+' 지붕':key==='body'?(BODIES[v]||['색'])[0]+' 몸':((AV_TABLES[key]||{})[v]||[v])[0];
-  const KEYN={roof:'지붕 색',body:'몸 색',face:'표정',shape:'지붕 모양',chim:'굴뚝',acc:'액세서리',pet:'친구',fx:'효과',bg:'배경',deco:'장식',neck:'목 장식',hold:'손 소품',wing:'날개',hat:'모자',bshape:'몸 모양',cheekc:'볼터치 색',cheeks:'볼터치 모양',outline:'몸 테두리'};
+  const KEYN={roof:'지붕 색',body:'몸 색',face:'표정',shape:'지붕 모양',chim:'굴뚝',acc:'액세서리',pet:'친구',fx:'효과',bg:'배경',deco:'장식',neck:'목 장식',hold:'손 소품',wing:'날개',hat:'모자',bshape:'몸 모양',cheekc:'볼터치 색',cheeks:'볼터치 모양',outline:'몸 테두리',rbc:'리본 색'};
   const cur=(av,k)=>av[k]||AV_DEF[k]||'';
   const draw=()=>{
     const av=S.avatar,view={...av,...pv};
@@ -4789,10 +4818,10 @@ function renderShop(){
         return`<div class="shop-it ${eq?'eq':''} ${sel?'sel':''}" data-pv="${key}" data-v="${v}">${tierTag(p)}${thumb}<b>${nm}</b>${eq?'<span class="tag">사용 중</span>':own?`<button class="btn small" data-eq="${key}" data-v="${v}">입기</button>`:`<button class="btn small blue" data-buy="${id}" data-p="${p}" data-n="${nm}" data-k="${key}" data-v="${v}">💰 ${p}</button>`}</div>`;};
       const rowT=(title,key,map)=>`<div class="sec-title">${title}</div><div class="shop-grid">${Object.entries(map).map(([v,[n,p]])=>card(key,v,n,p,`<div class="th">${dodamSVG(64,{...av,[key]:v})}</div>`)).join('')}</div>`;
       const rowC=(title,key,map)=>`<div class="sec-title">${title}</div><div class="shop-grid">${Object.entries(map).map(([v,[n,p]])=>card(key,v,n,p,`<div class="sw-big" style="background:${v}"></div>`)).join('')}</div>`;
-      const rowA=()=>`<div class="sec-title">🎩 액세서리</div><div class="shop-grid">${card('acc','','없음',0,'<div class="em">🚫</div>')}${Object.entries(ACCS).map(([k,a])=>card('acc',k,a.n,a.p,`<div class="em">${a.e}</div>`)).join('')}</div>`;
+      const rowA=()=>`<div class="sec-title">🎩 액세서리</div><div class="shop-grid">${card('acc','','없음',0,`<div class="th">${dodamSVG(64,{...av,acc:''})}</div>`)}${Object.entries(ACCS).map(([k,a])=>card('acc',k,a.n,a.p,`<div class="th">${dodamSVG(64,{...av,acc:k})}</div>`)).join('')}</div>`;
       items=sub==='color'?rowC('🏠 지붕 색','roof',ROOFS)+rowC('🎨 몸 색','body',BODIES)
         :sub==='face'?rowT('😊 표정','face',FACES)
-        :sub==='roof'?rowT('🏠 지붕 모양','shape',SHAPES)+rowT('💨 굴뚝','chim',CHIMS)
+        :sub==='roof'?rowT('🏠 지붕 모양','shape',SHAPES)+`<div class="sec-title">🎀 리본 색 <small class="hint">리본 지붕·왕리본·나비넥타이 색이 바뀌어요</small></div><div class="shop-grid">${Object.entries(RIBBONC).map(([v,[n,p]])=>card('rbc',v,n,p,`<div class="th">${dodamSVG(64,{...av,rbc:v,shape:['bow'].includes(av.shape)||av.hat==='bigribbon'||av.neck==='bowtie'?av.shape:'bow'})}</div>`)).join('')}</div>`+rowT('💨 굴뚝','chim',CHIMS)
         :sub==='acc'?rowA()
         :sub==='hat'?rowT('🎀 모자·머리띠','hat',HATS)+rowT('🫧 몸 모양','bshape',BSHAPES)+rowT('✏️ 몸 테두리','outline',OUTLINES):sub==='cheek'?rowT('💗 볼터치 모양','cheeks',CHEEKS)+rowT('🎨 볼터치 색','cheekc',CHEEKC):sub==='outfit'?rowT('🧣 목 장식','neck',NECKS)+rowT('🎈 손에 든 것','hold',HOLDS)+rowT('🪽 날개','wing',WINGS)
         :sub==='friend'?rowT('🐥 반려 친구','pet',PETS)+rowT('✨ 반짝 효과','fx',FXS)
@@ -4815,7 +4844,7 @@ function renderShop(){
     }
     const chg=Object.entries(pv).filter(([k,v])=>cur(av,k)!==v),unowned=chg.filter(([k,v])=>PRICE(k,v)&&!owns(k+':'+v)),total=unowned.reduce((s,[k,v])=>s+PRICE(k,v),0);
     const pvBox=chg.length?`<div class="pv-box">👀 미리 입어보는 중: <b>${chg.map(([k,v])=>NAME(k,v)).join(' · ')}</b><div class="row" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn small ${unowned.length?'blue':''}" id="pv-go">${unowned.length?`🛒 모두 사서 입기 💰 ${total}`:'👗 이대로 입기'}</button><button class="btn small ghost" id="pv-reset">↩ 원래대로</button></div></div>`:'';
-    $('#screen').innerHTML=`<div class="shop-page"><div class="shop-head"><div class="pv-stage">${dodamSVG(150,view)}</div><div><h2>🛒 도담이 상점</h2><div class="shop-coins">내 코인 <b>💰 ${fmtC(S.coins)}</b></div>${pvBox}<p class="hint">💰 코인 얻는 법: 미션을 <b>처음</b> 할 때 정답·발견·콤보마다 · 스테이지 클리어 · 별을 더 받을 때 · 배지 · 선생님의 칭찬 코인</p></div></div>
+    $('#screen').innerHTML=`<div class="shop-page"><div class="shop-head"><div class="pv-stage">${dodamSVG(150,view)}</div><div><h2>🛒 도담이 상점</h2><div class="shop-coins">내 코인 <b>💰 ${fmtC(S.coins)}</b> <button class="btn ghost small" id="av-reset" style="margin-left:10px;vertical-align:middle">🔄 처음 모습으로</button></div>${pvBox}<p class="hint">💰 코인 얻는 법: 미션을 <b>처음</b> 할 때 정답·발견·콤보마다 · 스테이지 클리어 · 별을 더 받을 때 · 배지 · 선생님의 칭찬 코인</p></div></div>
       <div class="cat-tabs shop-tabs"><button data-t="avatar" class="${tab==='avatar'?'on':''}">🏠 도담이 꾸미기</button><button data-t="furn" class="${tab==='furn'?'on':''}">✨ 특별 가구</button><button data-t="theme" class="${tab==='theme'?'on':''}">🎨 방 테마</button></div>
       <div class="panel">${items}</div><div style="text-align:center;margin-top:10px"><button class="btn ghost" onclick="go('map')">🗺 지도로 돌아가기</button></div></div>`;
     $$('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
@@ -4824,6 +4853,8 @@ function renderShop(){
     $$('[data-tsub]').forEach(b=>b.onclick=()=>{tsub=b.dataset.tsub;draw();});
     $$('[data-pv]').forEach(c=>c.onclick=e=>{if(e.target.closest('button'))return;const k=c.dataset.pv,v=c.dataset.v;if(pv[k]===v)delete pv[k];else pv[k]=v;draw();});
     $$('[data-eq]').forEach(b=>b.onclick=()=>{S.avatar={...S.avatar,[b.dataset.eq]:b.dataset.v};delete pv[b.dataset.eq];save();draw();});
+    {const rs=$('#av-reset');if(rs)rs.onclick=()=>{modal(`<div style="text-align:center"><h2 style="margin:0 0 8px">🔄 처음 모습으로 돌릴까요?</h2><div style="display:flex;justify-content:center;gap:18px;align-items:center;margin:8px 0">${dodamSVG(90,S.avatar)}<span style="font-size:28px">➜</span>${dodamSVG(90,{})}</div><p class="hint">입고 있던 것만 벗어요. <b>산 아이템은 그대로</b> 남아서 언제든 다시 입을 수 있어요.</p><div class="m-actions"><button class="btn ghost" id="rs-no">취소</button><button class="btn" id="rs-yes">처음 모습으로</button></div></div>`);
+      $('#rs-no').onclick=closeModal;$('#rs-yes').onclick=()=>{S.avatar={roof:'#ffa88a',body:'#fff0c4',acc:''};pv={};save();closeModal();toast('🔄 처음 모습으로 돌아왔어요!','good');draw();};};}
     $$('[data-buy]').forEach(b=>b.onclick=()=>buyPrompt(b.dataset.buy,+b.dataset.p,b.dataset.n,()=>{if(b.dataset.k){S.avatar={...S.avatar,[b.dataset.k]:b.dataset.v};delete pv[b.dataset.k];}const m=/^set:(.+)$/.exec(b.dataset.buy);if(m&&WSETS[m[1]])S.owned=(S.owned||[]).concat(ownIds(WSETS[m[1]]).filter(i=>!owns(i)));save();draw();}));
     if($('#pv-reset'))$('#pv-reset').onclick=()=>{pv={};draw();};
     if($('#pv-go'))$('#pv-go').onclick=()=>{
