@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796174244">
+<meta name="dodam-build" content="1796174421">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -637,7 +637,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796174244;
+const BUILD_ID=1796174421;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -997,8 +997,9 @@ const HATS={none:['없음',0],sprout:['새싹',20],bunny:['토끼 귀 머리띠'
 const BSHAPES={box:['기본 몸',0],round:['동글동글',20],mochi:['찹쌀떡',50],slim:['키다리',50],pear:['조롱박',50],jelly:['말랑 젤리',100],cloud:['구름 몸',200],heart:['하트 몸',200]};
 const CHEEKC={'#ff9e9e':['기본 볼',0],'#ff6f7d':['사과',20],'#ff8fc8':['딸기',20],'#ffb38a':['복숭아',20],'#c9a7f5':['라벤더',20],'#ffd166':['레몬',20],'#8fd3ff':['하늘',50],'rainbow':['무지개',100]};
 const CHEEKS={oval:['기본 모양',0],none:['없음',0],round:['동그라미',20],big:['왕볼',50],heart:['하트',50],star:['별',50],swirl:['뱅글뱅글',50],lines:['부끄 빗금',50],sparkle:['반짝반짝',100]};
-Object.assign(AV_DEF,{hat:'none',bshape:'box',cheekc:'#ff9e9e',cheeks:'oval'});
-Object.assign(AV_TABLES,{hat:HATS,bshape:BSHAPES,cheekc:CHEEKC,cheeks:CHEEKS});
+const OUTLINES={soft:['기본 테두리',0],deep:['조금 진하게',20],brown:['갈색 진하게',50],black:['까만 테두리',50],pink:['핑크 테두리',50],white:['하얀 테두리',50],gold:['황금 테두리',200],rainbow:['무지개 테두리',200]};
+Object.assign(AV_DEF,{hat:'none',bshape:'box',cheekc:'#ff9e9e',cheeks:'oval',outline:'soft'});
+Object.assign(AV_TABLES,{outline:OUTLINES,hat:HATS,bshape:BSHAPES,cheekc:CHEEKC,cheeks:CHEEKS});
 Object.assign(FACES,{shy:['부끄부끄',50],yum:['냠냠',20],bigeye:['초롱초롱',100],cool:['시크',20],cry:['엉엉',50],oops:['오잉',20],kiss:['쪽',50]});
 Object.assign(SHAPES,{cloud:['구름 지붕',100],berry:['딸기 지붕',100],giwa:['기와 지붕',100]});
 Object.assign(BGS,{beach:['해변',50],field:['꽃밭',50],maple:['단풍',50],cloudland:['구름 나라',100],candy:['사탕 나라',100],castle:['동화 성',100],underwater:['바닷속',100],mushvill:['버섯 마을',100],city:['밤의 도시',100],aurora:['오로라',200]});
@@ -1044,15 +1045,21 @@ bgSVG=function(k){
   }
 };
 /* 몸 모양 */
-function bodyShapeSVG(k,body){
-  const st=shade(body,-0.12),A=`fill="${body}" stroke="${st}" stroke-width="2"`;
+function outlineOf(o,body){
+  switch(o){case 'deep':return[shade(body,-0.35),2.4,''];case 'brown':return['#7a5c4a',2.6,''];case 'black':return['#3b3433',2.6,''];case 'pink':return['#ff6f9a',2.6,''];case 'white':return['#ffffff',3,''];
+    case 'gold':return['url(#dodamGoldO)',3,'<defs><linearGradient id="dodamGoldO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#e09a00"/></linearGradient></defs>'];
+    case 'rainbow':return['url(#dodamRbO)',3,'<defs><linearGradient id="dodamRbO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".25" stop-color="#ffd54f"/><stop offset=".5" stop-color="#a5d6a7"/><stop offset=".75" stop-color="#81d4fa"/><stop offset="1" stop-color="#ce93d8"/></linearGradient></defs>'];
+    default:return[shade(body,-0.12),2,''];}
+}
+function bodyShapeSVG(k,body,o){
+  const [st,sw,defs]=outlineOf(o,body),A=`fill="${body}" stroke="${st}" stroke-width="${sw}"`;
   switch(k){
     case 'round':return `<ellipse cx="32" cy="45" rx="27" ry="18.5" ${A}/>`;
     case 'mochi':return `<rect x="4" y="31" width="56" height="30" rx="15" ${A}/><ellipse cx="18" cy="35" rx="4" ry="2" fill="#fff" opacity=".5"/>`;
     case 'slim':return `<rect x="14.5" y="22" width="35" height="42" rx="12" ${A}/>`;
     case 'pear':return `<path d="M22 27 Q32 22 42 27 Q62 42 57 55 Q53 63 32 63 Q11 63 7 55 Q2 42 22 27 Z" ${A}/>`;
     case 'jelly':return `<rect x="10" y="26" width="44" height="35" rx="15" ${A}><animate attributeName="height" values="35;32;35" dur="1.4s" repeatCount="indefinite"/><animate attributeName="y" values="26;29;26" dur="1.4s" repeatCount="indefinite"/><animate attributeName="x" values="10;8;10" dur="1.4s" repeatCount="indefinite"/><animate attributeName="width" values="44;48;44" dur="1.4s" repeatCount="indefinite"/></rect><ellipse cx="19" cy="33" rx="3.5" ry="2" fill="#fff" opacity=".6"/>`;
-    case 'cloud':{const C=[[15,42,9],[49,42,9],[20,55,8],[44,55,8],[32,57,8]];return `<g stroke="${st}" stroke-width="2" fill="${body}">${C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<rect x="10" y="26" width="44" height="33" rx="15"/></g><g fill="${body}">${C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-1}"/>`).join('')}<rect x="11" y="27" width="42" height="31" rx="14"/></g>`;}
+    case 'cloud':{const C=[[15,42,9],[49,42,9],[20,55,8],[44,55,8],[32,57,8]];return defs+`<g stroke="${st}" stroke-width="${sw}" fill="${body}">${C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<rect x="10" y="26" width="44" height="33" rx="15"/></g><g fill="${body}">${C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-1}"/>`).join('')}<rect x="11" y="27" width="42" height="31" rx="14"/></g>`;}
     case 'heart':return `<path d="M32 62 C10 50 3 38 9 29 C15 21 28 23 32 30 C36 23 49 21 55 29 C61 38 54 50 32 62 Z" ${A}/>`;
     default:return `<rect x="10" y="26" width="44" height="35" rx="15" ${A}/>`;
   }
@@ -1103,7 +1110,7 @@ if(bodyTint&&cs==='oval'&&cc==='#ff9e9e'){face=face.split(cheek).join(`<ellipse 
 else if(!(cs==='oval'&&cc==='#ff9e9e')){const had=face.indexOf(cheek)>=0||g('face')==='puff';face=face.split(cheek).join('');if(had)face+=cheekSVG(cs,cc);}
 return `<svg class="dodam" width="${size}" height="${size}" viewBox="0 -6 64 70" aria-hidden="true" style="flex:0 0 auto${g('wing')&&g('wing')!=='none'?';overflow:visible':''}">
 ${bgSVG(g('bg'))}${fxBackSVG(g('fx'))}${rareAuraBack(tt)}${chimSVG(g('chim'),roof)}${wingSVG(g('wing'))}${g('neck')==='cape'?capeSVG():''}
-${bodyShapeSVG(g('bshape'),body)}
+${(()=>{const o=g('outline'),r=bodyShapeSVG(g('bshape'),body,o);const d=outlineOf(o,body)[2];return g('bshape')==='cloud'?r:d+r;})()}
 ${decoSVG(g('deco'))}${roofSVG(g('shape'),roof)}${hatSVG(g('hat'))}${face}${neckSVG(g('neck'),body)}${petSVG(g('pet'))}${holdSVG(g('hold'))}
 ${acc?(acc.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${acc.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${acc.e}</text>`):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
 /* 인기 예상 귀여운 아이템 → 전설(200) */
