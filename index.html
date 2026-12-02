@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796174032">
+<meta name="dodam-build" content="1796174244">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1327,7 +1327,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796174032;
+const BUILD_ID=1796174244;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1796,6 +1796,8 @@ ${bgSVG(g('bg'))}${fxBackSVG(g('fx'))}${rareAuraBack(tt)}${chimSVG(g('chim'),roo
 ${bodyShapeSVG(g('bshape'),body)}
 ${decoSVG(g('deco'))}${roofSVG(g('shape'),roof)}${hatSVG(g('hat'))}${face}${neckSVG(g('neck'),body)}${petSVG(g('pet'))}${holdSVG(g('hold'))}
 ${acc?(acc.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${acc.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${acc.e}</text>`):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
+/* 인기 예상 귀여운 아이템 → 전설(200) */
+[[SHAPES,'cat'],[HATS,'bunny'],[HATS,'catband'],[HATS,'flowercrown'],[HATS,'bigribbon'],[HATS,'chick'],[CHEEKS,'heart'],[CHEEKS,'sparkle'],[FACES,'bigeye'],[FACES,'love'],[BGS,'candy'],[BGS,'castle'],[BGS,'sakura'],[WINGS,'fairy'],[PETS,'cat'],[PETS,'bunny'],[HOLDS,'hballoon']].forEach(([t,k])=>{if(t[k])t[k][1]=200;});
 
 /* ===== 상점 확장: 4단계 가격 · 특별 가구 · 방 테마 ===== */
 const TIERS={20:['일반','#8fa8bf'],50:['고급','#4fb58a'],100:['레어','#8f6df0'],200:['전설','#f0a020']};
