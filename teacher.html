@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796280257">
+<meta name="dodam-build" content="1796280697">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -674,7 +674,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796280257;
+const BUILD_ID=1796280697;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1190,17 +1190,33 @@ function accSVG(k){
     default:{const a=ACCS[k];if(!a)return '';return a.pos==='face'?`<text x="32" y="45" font-size="22" text-anchor="middle">${a.e}</text>`:`<text x="32" y="9" font-size="19" text-anchor="middle">${a.e}</text>`;}
   }
 }
+/* 지붕 모양별 꼭대기 높이 — 모자·머리 장식을 지붕에 맞춰 올리고 내려요 */
+const ROOF_TOP={tri:4.5,dome:8,tall:-5,bow:4.5,mush:4,cat:5.5,castle:9.5,cloud:2.5,berry:4.5,giwa:7.5};
+/* 몸 모양별 목 둘레 (기본 몸=1) — 목도리·목걸이가 몸 밖으로 삐져나오지 않게 */
+const NECK_W={box:1,round:.82,mochi:1.12,slim:.76,pear:.66,jelly:1,cloud:1,heart:.98};
+/* 전설·신화 오라: 몸 모양을 따라 빛나게 */
+function rareAuraShape(t,bs){if(t<200)return '';const c=t>=500?'#f48fd8':'#ffd54f';
+  const sil=bodyShapeSVG(bs,c,'soft').replace(/stroke="[^"]*"/g,'stroke="'+c+'"');
+  return `${t>=500?rareAuraBack(t).replace(/<rect[^>]*>.*?<\/rect>/,''):''}<g transform="translate(32 44) scale(1.12) translate(-32 -44)" opacity=".45">${sil}<animate attributeName="opacity" values=".2;.55;.2" dur="2s" repeatCount="indefinite"/></g>`;}
 dodamSVG=function(size=52,av){av=av||{};const roof=av.roof||'#ffa88a',body=av.body||'#fff0c4',acc=ACCS[av.acc];
 const g=k=>av[k]||AV_DEF[k];const tt=avTopTier(av);RBC=g('rbc');
 let face=faceSVG(g('face'));const cs=g('cheeks'),cc=g('cheekc');
 const bodyTint=body.toLowerCase()!=='#fff0c4';
 if(bodyTint&&cs==='oval'&&cc==='#ff9e9e'){face=face.split(cheek).join(`<ellipse cx="18.5" cy="48" rx="3.8" ry="2.4" fill="#ff5f73" opacity=".75"/><ellipse cx="45.5" cy="48" rx="3.8" ry="2.4" fill="#ff5f73" opacity=".75"/>`);}
 else if(!(cs==='oval'&&cc==='#ff9e9e')){const had=face.indexOf(cheek)>=0||g('face')==='puff';face=face.split(cheek).join('');if(had)face+=cheekSVG(cs,cc);}
-return `<svg class="dodam" width="${size}" height="${size}" viewBox="0 -6 64 70" aria-hidden="true" style="flex:0 0 auto${g('wing')&&g('wing')!=='none'?';overflow:visible':''}">
-${bgSVG(g('bg'))}${fxBackSVG(g('fx'))}${rareAuraBack(tt)}${chimSVG(g('chim'),roof)}${wingSVG(g('wing'))}${g('neck')==='cape'?capeSVG():''}
-${(()=>{const o=g('outline'),r=bodyShapeSVG(g('bshape'),body,o);const d=outlineOf(o,body)[2];return g('bshape')==='cloud'?r:d+r;})()}
-${decoSVG(g('deco'))}${roofSVG(g('shape'),roof)}${hatSVG(g('hat'))}${face}${neckSVG(g('neck'),body)}${petSVG(g('pet'))}${holdSVG(g('hold'))}
-${acc?accSVG(av.acc):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
+const bs=g('bshape'),sh=g('shape'),dy=Math.max(-4,(ROOF_TOP[sh]==null?4.5:ROOF_TOP[sh])-4.5),nw=NECK_W[bs]||1;
+const up=x=>x&&dy?`<g transform="translate(0 ${dy})">${x}</g>`:x;
+const neckX=x=>x&&nw!==1?`<g transform="translate(32 0) scale(${nw} 1) translate(-32 0)">${x}</g>`:x;
+const accTop=acc&&acc.pos!=='face';
+/* 배경·장식이 있으면 한 걸음 물러서서(넓게) 보여 줘요 */
+const wide=g('bg')!=='none'||g('deco')!=='none',vb=wide?'-13 -13 90 90':'0 -6 64 70';
+const bgL=wide&&g('bg')!=='none'?`<g transform="translate(-13 -13) scale(${90/64} ${90/70}) translate(0 6)">${bgSVG(g('bg'))}</g>`:bgSVG(g('bg'));
+const decoL=wide&&g('deco')!=='none'?`<g transform="translate(-11 2)">${decoSVG(g('deco'))}</g>`:decoSVG(g('deco'));
+return `<svg class="dodam" width="${size}" height="${size}" viewBox="${vb}" aria-hidden="true" style="flex:0 0 auto${(g('wing')&&g('wing')!=='none')||(g('hat')!=='none'||accTop)&&dy<0?';overflow:visible':''}">
+${bgL}${fxBackSVG(g('fx'))}${rareAuraShape(tt,bs)}${chimSVG(g('chim'),roof)}${wingSVG(g('wing'))}${g('neck')==='cape'?neckX(capeSVG()):''}${decoL}
+${(()=>{const o=g('outline'),r=bodyShapeSVG(bs,body,o);const d=outlineOf(o,body)[2];return bs==='cloud'?r:d+r;})()}
+${roofSVG(sh,roof)}${up(hatSVG(g('hat')))}${face}${neckX(neckSVG(g('neck'),body))}${petSVG(g('pet'))}${holdSVG(g('hold'))}
+${acc?(accTop?up(accSVG(av.acc)):accSVG(av.acc)):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
 /* 인기 예상 귀여운 아이템 → 전설(200) */
 [[SHAPES,'cat'],[HATS,'bunny'],[HATS,'catband'],[HATS,'flowercrown'],[HATS,'bigribbon'],[HATS,'chick'],[CHEEKS,'heart'],[CHEEKS,'sparkle'],[FACES,'bigeye'],[FACES,'love'],[BGS,'candy'],[BGS,'castle'],[BGS,'sakura'],[WINGS,'fairy'],[PETS,'cat'],[PETS,'bunny'],[HOLDS,'hballoon']].forEach(([t,k])=>{if(t[k])t[k][1]=200;});
 
