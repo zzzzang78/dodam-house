@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796175055">
+<meta name="dodam-build" content="1796278711">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -72,6 +72,7 @@ table.tb{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
 .m-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 #toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 .toast{background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;transition:.4s}.toast.good{background:var(--ok)}.toast.bad{background:var(--warn)}.toast.out{opacity:0}
+.rp-box{background:#e8f4ff;border-left:4px solid #5aa9e6;border-radius:10px;padding:8px 12px;margin:6px 0 8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -395,6 +396,23 @@ const FURN={
   towelrack:{name:'수건 선반',g:'욕실',cat:'bath',w:60,h:25,z:160,icon:'🧖',color:'#e6d3bd',clr:{front:40},shape:'box',p:10,d:'수건과 바구니를 정리해요'},
   bathstool:{name:'욕실 의자',g:'욕실',cat:'bath',w:30,h:30,z:30,icon:'🪣',color:'#b3e5fc',shape:'box',p:2,d:'샤워할 때 앉아요'},
   dsink:{name:'2인 세면대',g:'욕실',cat:'bath',w:120,h:50,z:85,icon:'🚰',color:'#e1f5fe',big:true,clr:{front:60},shape:'sink',p:40,d:'두 명이 함께 써요'},
+  induction:{name:'인덕션 조리대',g:'식탁·주방',cat:'kit',w:80,h:60,z:90,icon:'🍳',color:'#cfd8dc',big:true,clr:{front:70},shape:'counter',p:45,d:'불꽃 없이 전기로 요리해요'},
+  kcounter:{name:'수납 조리대',g:'식탁·주방',cat:'kit',w:100,h:60,z:90,icon:'🔪',color:'#e6dccb',big:true,clr:{front:70},shape:'counter',p:30,d:'재료를 손질하는 넓은 작업대'},
+  hood:{name:'레인지 후드',g:'식탁·주방',cat:'kit',w:80,h:50,z:40,zb:160,icon:'💨',color:'#b0bec5',float:true,shape:'box',p:20,d:'요리 냄새와 연기를 빼 줘요 (조리대 위)'},
+  upcab:{name:'주방 상부장',g:'식탁·주방',cat:'kit',w:120,h:35,z:70,zb:150,icon:'🗄️',color:'#efe3cf',float:true,shape:'box',p:25,d:'싱크대 위 벽에 다는 수납장'},
+  dishwasher:{name:'식기세척기',g:'식탁·주방',cat:'kit',w:60,h:60,z:85,icon:'🍽️',color:'#e0e6ea',clr:{front:70},shape:'washer',p:55,d:'설거지를 대신 해 줘요'},
+  sxsfridge:{name:'양문형 냉장고',g:'식탁·주방',cat:'kit',w:90,h:75,z:180,icon:'🧊',color:'#dfe6ea',big:true,tall:true,clr:{front:80},shape:'box',p:150,d:'문이 양쪽으로 열리는 큰 냉장고'},
+  kimchi:{name:'김치냉장고',g:'식탁·주방',cat:'kit',w:90,h:60,z:85,icon:'🥬',color:'#e8eef2',clr:{front:60},shape:'box',p:70,d:'김치를 알맞게 익혀 보관해요'},
+  microwave:{name:'전자레인지',g:'식탁·주방',cat:'kit',w:50,h:40,z:30,icon:'📟',color:'#d7dde0',shape:'box',p:12,d:'음식을 빠르게 데워요'},
+  ricecooker:{name:'전기밥솥',g:'식탁·주방',cat:'kit',w:30,h:30,z:30,icon:'🍚',color:'#eceff1',shape:'box',p:15,d:'맛있는 밥을 지어요'},
+  airfryer:{name:'에어프라이어',g:'식탁·주방',cat:'kit',w:35,h:35,z:35,icon:'🍟',color:'#455a64',shape:'box',p:12,d:'기름 없이 바삭하게'},
+  bidet:{name:'비데 변기',g:'욕실',cat:'bath',w:40,h:70,z:42,icon:'🚽',color:'#fbfbfb',clr:{front:60},shape:'toilet',p:30,d:'씻는 기능이 있는 변기'},
+  mirrorcab:{name:'거울 수납장',g:'욕실',cat:'bath',w:60,h:15,z:70,zb:110,icon:'🪞',color:'#cfe8f5',float:true,shape:'box',p:12,d:'세면대 위에 다는 거울장'},
+  towelbar:{name:'수건걸이',g:'욕실',cat:'bath',w:60,h:8,z:10,zb:120,icon:'🧖',color:'#b0bec5',float:true,shape:'box',p:3,d:'수건을 걸어 말려요'},
+  showercur:{name:'샤워 커튼',g:'욕실',cat:'bath',w:120,h:6,z:180,zb:20,icon:'🚿',color:'#bfe3f5',float:true,shape:'box',p:4,d:'욕조 앞에 물이 튀지 않게 가려요'},
+  halftub:{name:'반신욕조',g:'욕실',cat:'bath',w:70,h:110,z:55,icon:'🛁',color:'#f4f9ff',shape:'tub',p:35,d:'작은 욕실에 맞는 짧은 욕조'},
+  bathshelf:{name:'코너 욕실 선반',g:'욕실',cat:'bath',w:30,h:30,z:120,icon:'🧴',color:'#d6e4ea',shape:'box',p:5,d:'샴푸·비누를 올려 둬요'},
+  washcab:{name:'세탁기 위 선반장',g:'욕실',cat:'bath',w:70,h:40,z:60,zb:120,icon:'🧺',color:'#e3d9cc',float:true,shape:'box',p:10,d:'세탁기 위 빈 벽을 수납으로'},
 };
 const FCAT={store:{name:'수납용',icon:'📦'},work:{name:'작업용',icon:'✏️'},rest:{name:'휴식용',icon:'😴'},hobby:{name:'취미',icon:'🎮'},deco:{name:'소품',icon:'🌿'},living:{name:'거실',icon:'🛋️'},kit:{name:'주방·식당',icon:'🍳'},bath:{name:'욕실',icon:'🛁'}};
 const shortName=t=>FURN[t].name.replace(/\(.*?\)/g,'').trim();
@@ -637,7 +655,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796175055;
+const BUILD_ID=1796278711;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -969,15 +987,15 @@ function wingSVG(k){
   const pointy=(f,s)=>`<path d="M15 37 L2 27 L4 35 L-1 37 L4 41.5 L0 47 L8 45.5 L9 52 L15 45 Z" fill="${f}" stroke="${s}" stroke-width=".9" stroke-linejoin="round"/><path d="M14 39 L4 35 M14 41.5 L4 41.5 M14 43 L8 45.5" stroke="${s}" stroke-width=".6"/>`;
   let L='',dur='1.3s';
   switch(k){
-    case 'fairy':L=`<ellipse cx="7" cy="34" rx="7.5" ry="4.5" transform="rotate(-25 7 34)" fill="#b2ebf2" opacity=".75" stroke="#80deea" stroke-width=".8"/><ellipse cx="8" cy="45" rx="5.5" ry="3.3" transform="rotate(20 8 45)" fill="#e1bee7" opacity=".75" stroke="#ce93d8" stroke-width=".8"/>`;dur='.5s';break;
-    case 'bat':L=pointy('#546e7a','#37474f');dur='.8s';break;
-    case 'angel':L=feather('#ffffff','#b0bec5');break;
-    case 'devil':L=pointy('#e53935','#8e1d1d');dur='1s';break;
+    case 'fairy':L=`<defs><linearGradient id="dodamFairyW" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd1e8"/><stop offset=".55" stop-color="#d9c8ff"/><stop offset="1" stop-color="#bff0e6"/></linearGradient></defs><path d="M15 38 C9 25 -3 22 -1 31 C0 36 7 39 15 40 Z" fill="url(#dodamFairyW)" stroke="#fff" stroke-width="1.6" opacity=".92"/><path d="M15 38 C9 25 -3 22 -1 31 C0 36 7 39 15 40 Z" fill="none" stroke="#f4a6cf" stroke-width=".7"/><path d="M15 41.5 C9 42 2 47 5 51 C8 54 13 48 15 43.5 Z" fill="url(#dodamFairyW)" stroke="#fff" stroke-width="1.6" opacity=".92"/><path d="M15 41.5 C9 42 2 47 5 51 C8 54 13 48 15 43.5 Z" fill="none" stroke="#f4a6cf" stroke-width=".7"/><path d="M13 38.5 Q7 32 2 30.5 M13 43 Q9 46 6.5 49" stroke="#fff" stroke-width=".8" fill="none" opacity=".9"/><circle cx="4" cy="29.5" r="1.1" fill="#fff"/><circle cx="7.5" cy="34" r=".7" fill="#fff"/><circle cx="6.5" cy="48.5" r=".8" fill="#fff"/>`;dur='.45s';break;
+    case 'bat':L=`<path d="M15 37 Q7 25 1 29 Q3 33 0 36.5 Q4.5 36.5 3.5 41 Q7.5 40 7.5 44.5 Q11.5 42.5 15 44 Z" fill="#6d5a8c" stroke="#4a3d63" stroke-width=".9" stroke-linejoin="round"/><path d="M13 39 Q8 34 3 32" stroke="#8c79ad" stroke-width=".7" fill="none"/>`;dur='.7s';break;
+    case 'angel':L=`<path d="M15 37 C10 28 2 26 0.5 32 C-1 35.5 1 37.6 3 37.8 C0 40 1 44 4.2 44.2 C2.2 47.5 5.5 50.5 8.5 48.4 C10.5 50.2 14 47 15 44 Z" fill="#fff" stroke="#c9d6df" stroke-width="1" stroke-linejoin="round"/><path d="M12.5 38.5 Q7 36 3.5 37.6 M12.5 42 Q8 42 4.5 44 M12.5 45 Q10 47 8.6 48.2" stroke="#d8e3ea" stroke-width=".8" fill="none" stroke-linecap="round"/>`;break;
+    case 'devil':L=`<path d="M15 37 Q8 26 2 28 Q4.5 32.5 1 35.5 Q5.5 36 4.5 40.5 Q8.5 39.5 8.5 44 Q12 42 15 44 Z" fill="#ff7a8a" stroke="#d94f63" stroke-width=".9" stroke-linejoin="round"/><path transform="translate(2.2 27.6) scale(.32)" d="M0 4 C-7 -1 -5 -7 0 -3.5 C5 -7 7 -1 0 4Z" fill="#d94f63"/>`;dur='.9s';break;
     case 'dragon':L=pointy('#43a047','#1b5e20')+`<path d="M15 37 L2 27" stroke="#ffd54f" stroke-width="1.2"/>`;dur='1.6s';break;
     case 'rainbow':L=`<defs><linearGradient id="dodamRbW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".3" stop-color="#ffd54f"/><stop offset=".55" stop-color="#a5d6a7"/><stop offset=".8" stop-color="#81d4fa"/><stop offset="1" stop-color="#ce93d8"/></linearGradient></defs>`+feather('url(#dodamRbW)','#fff');dur='1.5s';break;
     default:return '';
   }
-  const side=`<g transform="translate(16 38) rotate(-30) scale(1.35) translate(-15 -42)"><g>${L}<animateTransform attributeName="transform" type="rotate" values="0 15 41;-13 15 41;0 15 41" dur="${dur}" repeatCount="indefinite"/></g></g>`;
+  const side=`<g transform="translate(15 37) rotate(-18) scale(1.7) translate(-15 -41)"><g>${L}<animateTransform attributeName="transform" type="rotate" values="0 15 41;-13 15 41;0 15 41" dur="${dur}" repeatCount="indefinite"/></g></g>`;
   return `<g>${side}</g><g transform="translate(64 0) scale(-1 1)">${side}</g>`;
 }
 /* 입고 있는 것 중 가장 높은 등급 */
@@ -1154,6 +1172,7 @@ ${acc?accSVG(av.acc):''}${fxSVG(g('fx'))}${rareAuraFront(tt)}</svg>`;};
    rooms/{방코드}/students/{학번}    {cls,nick,ph,bonus,created,last,state(JSON문자열)}                        ← 개인 기록 전체
 */
 const FB_VER='10.14.1';
+const fbRecentMail=st=>{const now=Date.now();return(st.mail||[]).filter(x=>x&&now-(+x.ts||0)<7*864e5).slice(-3).map(x=>({id:String(x.id).slice(0,20),ts:+x.ts||0,cat:String(x.cat||'').slice(0,10),txt:String(x.txt||'').slice(0,200)}));};
 const FB_STAGES=['s0','s1','s2','s3','s4','s5','s6','bonus'];
 function fbCfg(){
   let c=null;try{c=window.DODAM_FB&&window.DODAM_FB.apiKey?window.DODAM_FB:null;}catch(e){}
@@ -1304,7 +1323,7 @@ const FB_API={
       if(ex.ph&&ex.ph!==ph)throw new Error('비밀번호가 틀렸어요. 잊어버렸다면 선생님께 초기화를 부탁하세요.');
       const up={last:now};if(!ex.ph)up.ph=ph;await a.update(path,up);
       await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{last:now,hasPin:true}}},true);
-      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state)},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait}};
+      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{}},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait}};
     }
     const nick=String(b.nick||'').trim();if(!nick)return{ok:false,need:'nick'};if(nick.length>10)throw new Error('닉네임은 10글자 이하로 써 주세요.');
     await a.set(path,{cls,nick,ph,bonus:0,created:now,last:now,state:''});
@@ -1321,8 +1340,8 @@ const FB_API={
     const stars=FB_STAGES.map(id=>Math.max(0,Math.min(3,Number((st.stars||{})[id])||0)));
     const nick=String(st.nick||ex.nick).slice(0,10),xp=fbXp(st),coins=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Number(st.coins)||0)),now=Date.now(),bonus=Number(ex.bonus)||0;
     await a.update(path,{nick,last:now,state:json});
-    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,hasPin:true}}},true);
-    return{ok:true,bonus,noteWait:r.noteWait};
+    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,hasPin:true,ml:fbRecentMail(st)}}},true);
+    return{ok:true,bonus,noteWait:r.noteWait,replies:ex.replies||{}};
   },
   board:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -1357,10 +1376,28 @@ const FB_API={
     const m=await fbBoardMap(a,r.code);const students=Object.keys(m).map(k=>fbPub(k,m[k]));
     if(b.full){ // 결과물(내 방)까지 필요할 때만 개인 기록을 읽어요
       for(let i=0;i<students.length;i+=10)await Promise.all(students.slice(i,i+10).map(async s=>{
-        const d=await a.get('rooms/'+r.code+'/students/'+s.sid);const st=d&&fbParse(d.state)||{};s.s6=st.s6||null;s.s0=st.s0||null;s.mail=(st.mail||[]).slice(-10);if(!s.avatar)s.avatar=st.avatar||null;}));
+        const d=await a.get('rooms/'+r.code+'/students/'+s.sid);const st=d&&fbParse(d.state)||{};s.s6=st.s6||null;s.s0=st.s0||null;s.mail=(st.mail||[]).slice(-10);s.replies=d&&d.replies||{};if(!s.avatar)s.avatar=st.avatar||null;}));
     }
     students.sort(fbSort);
     return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open},students,now:Date.now()};
+  },
+  mailPeek:async(b,a)=>{ // 선생님: 새 편지(문의) 확인 — 방마다 board 한 번씩만 읽어요
+    await fbEnsureTeacher(a,b.pw);const codes=(b.codes||[]).map(c=>String(c).toUpperCase()).slice(0,10);const out=[];
+    for(const code of codes){const bd=await a.get('rooms/'+code+'/board/main');const m=(bd&&bd.m)||{};
+      Object.keys(m).forEach(sid=>{(m[sid].ml||[]).forEach(x=>out.push({code,sid,cls:String(m[sid].cls||''),nick:String(m[sid].nick||''),avatar:m[sid].avatar||null,...x}));});}
+    out.sort((x,y)=>y.ts-x.ts);return{ok:true,mails:out};
+  },
+  reply:async(b,a)=>{ // 선생님: 편지에 답장
+    await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
+    const sid=String(b.sid),p='rooms/'+r.code+'/students/'+sid;if(!(await a.get(p)))throw new Error('학생을 찾을 수 없어요.');
+    const mid=String(b.mid||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20),txt=String(b.txt||'').trim().slice(0,300);if(!mid||!txt)throw new Error('답장 내용을 써 주세요.');
+    await a.set(p,{replies:{[mid]:{txt,ts:Date.now()}}},true);return{ok:true};
+  },
+  myReplies:async(b,a)=>{ // 학생: 내 편지에 온 답장 확인
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    return{ok:true,replies:ex.replies||{}};
   },
   bonus:async(b,a)=>{
     await fbEnsureTeacher(a,b.pw);
@@ -1439,7 +1476,41 @@ function lock(msg){
     catch(e){T.pw='';m.className='bad';m.textContent='❌ '+e.message;}};
   $('#btn-login').onclick=go;$('#in-pw').onkeydown=e=>{if(e.key==='Enter')go();};$('#in-pw').focus();
 }
-function enter(){showApp(true);setConn(true);tab(LS.get('dodam-t-tab')&&LS.get('dodam-t-tab')!=='setup'?LS.get('dodam-t-tab'):'rooms');}
+/* ===== 새 편지(문의) 알림 팝업 + 답장 ===== */
+const MAIL_CAT_T={avatar:'🎀 도담이 꾸미기',furn:'🛋 가구',theme:'🎨 방 테마',func:'⚙ 기능 제안',bug:'🐞 불편한 점'};
+function replyModal(m,after){
+  modal(`<div style="display:flex;gap:12px;align-items:center">${typeof dodamSVG==='function'?dodamSVG(64,m.avatar||{}):''}<div><h2 style="margin:0">💌 ${esc(m.cls)}반 ${esc(m.nick)} <small class="hint">(${esc(m.sid)})</small></h2><div class="hint">${esc(MAIL_CAT_T[m.cat]||'')} · ${new Date(m.ts).toLocaleString('ko-KR')}</div></div></div>
+    <div style="background:#fff8ec;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:17px">${esc(m.txt)}</div>
+    <textarea id="rp-t" maxlength="300" rows="3" style="width:100%;font-size:16px" placeholder="답장을 쓰면 학생 화면에 팝업으로 떠요. (300자)"></textarea>
+    <p id="rp-m" class="bad" style="min-height:18px;margin:4px 0"></p>
+    <div class="m-actions"><button class="btn ghost" id="rp-later">나중에</button><button class="btn ghost" id="rp-coin">💰 코인 주기</button><button class="btn" id="rp-send">✉️ 답장 보내기</button></div>`);
+  const done=()=>{closeModal();after&&after();};
+  $('#rp-later').onclick=done;$('#rp-coin').onclick=()=>coinModal({sids:[m.sid]},`${m.nick} (${m.sid})`,()=>{});
+  $('#rp-send').onclick=async()=>{const t=$('#rp-t').value.trim();if(!t){$('#rp-m').textContent='답장을 써 주세요.';return;}$('#rp-send').disabled=true;
+    try{await adminApi({action:'reply',code:m.code,sid:m.sid,mid:m.id,txt:t});toast('✉️ 답장을 보냈어요!','good');done();}catch(e){$('#rp-m').textContent='❌ '+e.message;$('#rp-send').disabled=false;}};
+  $('#rp-t').focus();
+}
+const MP={q:[],busy:false,timer:null,title:document.title};
+function mailSeen(){try{return JSON.parse(LS.get('dodam-t-mailseen')||'null');}catch(e){return null;}}
+function mailChime(){try{const A=window.AudioContext||window.webkitAudioContext;const ac=mailChime.ac||(mailChime.ac=new A());[784,1047].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;const t=ac.currentTime+i*.15;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.6);});}catch(e){}}
+function mailNext(){
+  if($('#modal'))return;const m=MP.q.shift();if(!m){document.title=MP.title;return;}document.title=MP.q.length?`(📬${MP.q.length}) ${MP.title}`:MP.title;
+  const seen=mailSeen()||[];seen.push(m.code+':'+m.sid+':'+m.id);LS.set('dodam-t-mailseen',JSON.stringify(seen.slice(-500)));
+  replyModal(m,()=>setTimeout(mailNext,300));
+  if(MP.q.length){const h=document.createElement('p');h.className='hint';h.style.textAlign='center';h.textContent=`📬 새 편지가 ${MP.q.length}통 더 있어요.`;const md=$('#modal .modal');if(md)md.appendChild(h);}
+}
+async function mailPoll(){
+  if(!T.pw)return;
+  try{const rs=await ensureRooms();if(!rs.length)return;const r=await adminApi({action:'mailPeek',codes:rs.map(x=>x.code)});
+    let seen=mailSeen();const key=m=>m.code+':'+m.sid+':'+m.id;
+    if(!seen){seen=r.mails.filter(m=>Date.now()-m.ts>864e5).map(key);LS.set('dodam-t-mailseen',JSON.stringify(seen));}
+    const S2=new Set(seen),qk=new Set(MP.q.map(key));const fresh=r.mails.filter(m=>!S2.has(key(m))&&!qk.has(key(m))).reverse();
+    if(fresh.length){MP.q.push(...fresh);mailChime();document.title=`(📬${MP.q.length}) ${MP.title}`;toast(`📬 새 편지 ${fresh.length}통이 왔어요!`,'good');mailNext();}
+  }catch(e){}
+}
+setInterval(()=>{if(MP.q.length&&!$('#modal'))mailNext();},4000); /* 다른 창이 닫히면 이어서 보여줘요 */
+function startMailPoll(){clearInterval(MP.timer);setTimeout(mailPoll,1500);MP.timer=setInterval(()=>{if(MP.q.length)mailNext();mailPoll();},45000);}
+function enter(){startMailPoll();showApp(true);setConn(true);tab(LS.get('dodam-t-tab')&&LS.get('dodam-t-tab')!=='setup'?LS.get('dodam-t-tab'):'rooms');}
 function copyText(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg,'good')).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg,'good');}catch(e){toast('복사하지 못했어요. 직접 선택해 복사해 주세요.','bad');}ta.remove();});}
 function download(name,text,type){const b=new Blob([text],{type:type+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
 
@@ -1574,7 +1645,8 @@ async function mail(){
     $('#wf').innerHTML=`<button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>`+d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반</button>`).join('');
     $$('#wf button').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;draw();});
     const L=[];d.students.filter(s=>T.cls==='all'||s.cls===T.cls).forEach(s=>(s.mail||[]).forEach(m=>L.push({s,m})));L.sort((a,b)=>b.m.ts-a.m.ts);
-    $('#wl').innerHTML=L.length?L.map((x,i)=>`<div class="card"><div class="hint">${esc(x.s.cls)}반 ${esc(x.s.sid)} ${esc(x.s.nick)} · ${esc(CAT[x.m.cat]||'')} · ${new Date(x.m.ts).toLocaleString()}</div><div style="margin:6px 0;font-size:16px">${esc(x.m.txt)}</div><button class="btn small" data-i="${i}">💰 채택! 코인 주기</button></div>`).join(''):'<div class="card empty">아직 받은 편지가 없어요.</div>';
+    $('#wl').innerHTML=L.length?L.map((x,i)=>`<div class="card"><div class="hint">${esc(x.s.cls)}반 ${esc(x.s.sid)} ${esc(x.s.nick)} · ${esc(CAT[x.m.cat]||'')} · ${new Date(x.m.ts).toLocaleString()}</div><div style="margin:6px 0;font-size:16px">${esc(x.m.txt)}</div>${(x.s.replies||{})[x.m.id]?`<div class="rp-box">👩‍🏫 내 답장 · ${new Date(x.s.replies[x.m.id].ts).toLocaleString('ko-KR')}<br>${esc(x.s.replies[x.m.id].txt)}</div>`:''}<button class="btn small ghost" data-r="${i}">✉️ ${(x.s.replies||{})[x.m.id]?'답장 다시 쓰기':'답장하기'}</button> <button class="btn small" data-i="${i}">💰 채택! 코인 주기</button></div>`).join(''):'<div class="card empty">아직 받은 편지가 없어요.</div>';
+    $$('#wl [data-r]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.r];replyModal({code:T.room,sid:x.s.sid,cls:x.s.cls,nick:x.s.nick,avatar:x.s.avatar,id:x.m.id,ts:x.m.ts,cat:x.m.cat,txt:x.m.txt},async()=>{await load(true);draw();});});
     $$('#wl [data-i]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i];coinModal({sids:[x.s.sid]},`${x.s.nick} (${x.s.sid})`,()=>{});});
   };
   const refresh=async()=>{try{await load(true);draw();setConn(true);}catch(e){$('#wl').innerHTML=`<div class="card bad">❌ ${esc(e.message)}</div>`;}};
@@ -1600,7 +1672,7 @@ async function coins(){
 $('#logo-svg').innerHTML=dodamSVG(30,{roof:'#7e57c2'});
 $$('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#chpw').onclick=()=>{modal(`<h2 style="margin-top:0">🔑 교사 비밀번호 바꾸기</h2><p class="hint">새 비밀번호는 6글자 이상이에요. 바꾸면 다음 로그인부터 새 비밀번호를 써요.</p><input type="password" id="pw-cur" placeholder="현재 비밀번호" style="width:100%;margin:6px 0" autocomplete="current-password"><input type="password" id="pw-new" placeholder="새 비밀번호 (6글자 이상)" style="width:100%;margin:6px 0" autocomplete="new-password"><input type="password" id="pw-new2" placeholder="새 비밀번호 한 번 더" style="width:100%;margin:6px 0" autocomplete="new-password"><div id="pw-msg" class="hint" style="color:#d9534f;min-height:18px"></div><div class="m-actions"><button class="btn ghost" id="pw-no">취소</button><button class="btn purple" id="pw-ok">바꾸기</button></div>`);$('#pw-no').onclick=closeModal;$('#pw-ok').onclick=async()=>{const m=$('#pw-msg'),c=$('#pw-cur').value,n=$('#pw-new').value;if(!c||!n){m.textContent='모두 입력해 주세요.';return;}if(n!==$('#pw-new2').value){m.textContent='새 비밀번호가 서로 달라요.';return;}if(n.length<6){m.textContent='6글자 이상으로 해 주세요.';return;}try{$('#pw-ok').disabled=true;await api({action:'changePw',cur:c,nw:n});T.pw=n;if(LS.get('dodam-t-pw'))LS.set('dodam-t-pw',n);closeModal();toast('비밀번호를 바꿨어요. 다음부터 새 비밀번호를 써요.');}catch(e){m.textContent=e.message||'바꾸지 못했어요.';$('#pw-ok').disabled=false;}};};
-$('#logout').onclick=()=>{LS.del('dodam-t-pw');T.pw='';T.rooms=[];lock();};
+$('#logout').onclick=()=>{clearInterval(MP.timer);LS.del('dodam-t-pw');T.pw='';T.rooms=[];lock();};
 if(fbCfg()&&T.pw){showApp(false);adminApi({action:'adminCheck'}).then(enter).catch(()=>{T.pw='';LS.del('dodam-t-pw');lock();});}else lock();
 
 /* ===== 새 버전 알림: 선생님이 새로 올리면 켜 둔 화면에도 '새로고침' 띠가 떠요 ===== */
