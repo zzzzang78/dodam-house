@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796278711">
+<meta name="dodam-build" content="1796279288">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1344,7 +1344,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796278711;
+const BUILD_ID=1796279288;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1762,7 +1762,24 @@ function rbFill(def){if(RBC==='def')return[def,shade(def,-0.22),''];
   if(RBC==='rainbow')return['url(#dodamRbR)','#ff6f9a','<defs><linearGradient id="dodamRbR" x1="0" x2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".3" stop-color="#ffd54f"/><stop offset=".6" stop-color="#81d4fa"/><stop offset="1" stop-color="#ce93d8"/></linearGradient></defs>'];
   return[RBC,shade(RBC,RBC==='#4a4040'?0.3:-0.22),''];}
 const _neckSVG3=neckSVG;
-neckSVG=function(k,body){if(k==='bowtie'&&RBC!=='def'){const [f,d,defs]=rbFill('#ef5350');return defs+`<path d="M32 57 L25 53.5 L25 60.5 Z M32 57 L39 53.5 L39 60.5 Z" fill="${f}"/><circle cx="32" cy="57" r="1.8" fill="${d}"/>`;}return _neckSVG3(k,body);};
+/* 목 장식은 지붕과 몸이 만나는 '목' 부분(y≈31)에 감기게 */
+neckSVG=function(k,body){
+  switch(k){
+    case 'scarf':{const [f,d,defs]=rbFill('#ef5350');const st=RBC==='#ffffff'?'#e0e0e0':'#ffffff';
+      return defs+`<path d="M8.5 28.5 Q32 35 55.5 28.5 L56 35.5 Q32 42.5 8 35.5 Z" fill="${f}" stroke="${d}" stroke-width=".8"/>`+
+      `<path d="M9 33 Q32 39.5 55.5 33" stroke="${d}" stroke-width=".8" fill="none" opacity=".6"/>`+
+      [14,19,24,29,34,39,44,49].map(x=>{const y=30.6+Math.sin((x-8)/48*Math.PI)*3.2;return `<path d="M${x} ${y} l0 4.6" stroke="${st}" stroke-width=".9" opacity=".55" stroke-linecap="round"/>`;}).join('')+
+      `<g><path d="M10.5 35 L5 52 Q8 53.5 11.5 52.5 L15.5 37 Z" fill="${f}" stroke="${d}" stroke-width=".8"/><path d="M14.5 36 L14 51 Q17 52 20 50.6 L18.5 36.4 Z" fill="${f}" stroke="${d}" stroke-width=".8"/>`+
+      `<path d="M7 47 L12.5 47.8 M14.2 46 L19.4 45.6" stroke="${st}" stroke-width="1.2" opacity=".7"/>`+
+      `<path d="M5.6 52.6 v2 M7.6 53.2 v2 M9.6 53.3 v2 M14.6 51.6 v2 M16.6 51.9 v2 M18.6 51.4 v2" stroke="${d}" stroke-width=".9" stroke-linecap="round"/>`+
+      `<animateTransform attributeName="transform" type="rotate" values="0 13 36;3 13 36;0 13 36" dur="2.6s" repeatCount="indefinite"/></g>`+
+      `<ellipse cx="13.5" cy="35.2" rx="4.4" ry="3.6" fill="${f}" stroke="${d}" stroke-width=".9"/><path d="M11 34.5 Q13.5 33 16 34.8" stroke="${st}" stroke-width=".8" fill="none" opacity=".6"/>`;}
+    case 'bowtie':{const [f,d,defs]=rbFill('#ef5350');return defs+`<path d="M32 31.5 L24 27.5 Q22.5 31.5 24 35.5 Z M32 31.5 L40 27.5 Q41.5 31.5 40 35.5 Z" fill="${f}" stroke="${d}" stroke-width=".8" stroke-linejoin="round"/><path d="M27 30 L29.5 31.2 M37 30 L34.5 31.2" stroke="#fff" stroke-width=".7" opacity=".6"/><rect x="29.8" y="29.3" width="4.4" height="4.4" rx="1.4" fill="${d}"/>`;}
+    case 'necklace':return `<path d="M12 30.5 Q32 39 52 30.5" stroke="#e8dccf" stroke-width=".6" fill="none"/><g fill="#fff" stroke="#d9cfc4" stroke-width=".5">${Array.from({length:13},(_,i)=>{const t=i/12,x=12+t*40,y=30.5+Math.sin(t*Math.PI)*4.2;return`<circle cx="${x}" cy="${y}" r="1.25"/>`;}).join('')}</g><path d="M32 35 L30 37.8 L32 40.6 L34 37.8 Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width=".5"/>`;
+    case 'medal':return `<path d="M22 30 L30 35.5 M42 30 L34 35.5" stroke="#42a5f5" stroke-width="2.6" stroke-linecap="round"/><path d="M22 30 L30 35.5 M42 30 L34 35.5" stroke="#90caf9" stroke-width=".8" stroke-linecap="round"/><circle cx="32" cy="38.2" r="3.6" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>${starP2(32,38.2,.55,'#fff8e1')}`;
+    default:return _neckSVG3(k,body);
+  }
+};
 /* 몸 모양 */
 function outlineOf(o,body){
   switch(o){case 'deep':return[shade(body,-0.35),2.4,''];case 'brown':return['#7a5c4a',2.6,''];case 'black':return['#3b3433',2.6,''];case 'pink':return['#ff6f9a',2.6,''];case 'white':return['#ffffff',3,''];
@@ -4908,7 +4925,7 @@ function renderShop(){
       const rowA=()=>`<div class="sec-title">🎩 액세서리</div><div class="shop-grid">${card('acc','','없음',0,`<div class="th">${dodamSVG(64,{...av,acc:''})}</div>`)}${Object.entries(ACCS).map(([k,a])=>card('acc',k,a.n,a.p,`<div class="th">${dodamSVG(64,{...av,acc:k})}</div>`)).join('')}</div>`;
       items=sub==='color'?rowC('🏠 지붕 색','roof',ROOFS)+rowC('🎨 몸 색','body',BODIES)
         :sub==='face'?rowT('😊 표정','face',FACES)
-        :sub==='roof'?rowT('🏠 지붕 모양','shape',SHAPES)+`<div class="sec-title">🎀 리본 색 <small class="hint">리본 지붕·왕리본·나비넥타이 색이 바뀌어요</small></div><div class="shop-grid">${Object.entries(RIBBONC).map(([v,[n,p]])=>card('rbc',v,n,p,`<div class="th">${dodamSVG(64,{...av,rbc:v,shape:['bow'].includes(av.shape)||av.hat==='bigribbon'||av.neck==='bowtie'?av.shape:'bow'})}</div>`)).join('')}</div>`+rowT('💨 굴뚝','chim',CHIMS)
+        :sub==='roof'?rowT('🏠 지붕 모양','shape',SHAPES)+`<div class="sec-title">🎀 리본 색 <small class="hint">리본 지붕·왕리본·나비넥타이·목도리 색이 바뀌어요</small></div><div class="shop-grid">${Object.entries(RIBBONC).map(([v,[n,p]])=>card('rbc',v,n,p,`<div class="th">${dodamSVG(64,{...av,rbc:v,shape:['bow'].includes(av.shape)||av.hat==='bigribbon'||av.neck==='bowtie'?av.shape:'bow'})}</div>`)).join('')}</div>`+rowT('💨 굴뚝','chim',CHIMS)
         :sub==='acc'?rowA()
         :sub==='hat'?rowT('🎀 모자·머리띠','hat',HATS)+rowT('🫧 몸 모양','bshape',BSHAPES)+rowT('✏️ 몸 테두리','outline',OUTLINES):sub==='cheek'?rowT('💗 볼터치 모양','cheeks',CHEEKS)+rowT('🎨 볼터치 색','cheekc',CHEEKC):sub==='outfit'?rowT('🧣 목 장식','neck',NECKS)+rowT('🎈 손에 든 것','hold',HOLDS)+rowT('🪽 날개','wing',WINGS)
         :sub==='friend'?rowT('🐥 반려 친구','pet',PETS)+rowT('✨ 반짝 효과','fx',FXS)
