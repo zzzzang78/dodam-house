@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796282634">
+<meta name="dodam-build" content="1796343396">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -674,7 +674,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796282634;
+const BUILD_ID=1796343396;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1359,6 +1359,16 @@ petSVG=function(k){const s=_petSVG7(k);return s&&CUR_HOLD?`<g transform="transla
 const _dodamSVG7=dodamSVG;
 dodamSVG=function(size=52,av){av=av||{};CUR_HOLD=!!(av.hold&&av.hold!=='none'&&av.pet&&av.pet!=='none');let s=_dodamSVG7(size,av);CUR_HOLD=false;
   if(av.hold&&av.hold!=='none'&&av.pet&&av.pet!=='none'&&s.indexOf('overflow:visible')<0)s=s.replace('style="flex:0 0 auto','style="overflow:visible;flex:0 0 auto');return s;};
+/* 목 장식: 지붕-몸 사이가 아니라 몸 아래쪽(얼굴 밑)에 오게 */
+const NECK_Y={box:55,round:55.5,mochi:54.5,slim:56.5,pear:56,jelly:55,cloud:55,heart:54};const NECK_BS={heart:.72,slim:.9};
+const NECK_SC={tie:.5,scarf:.8,medal:.78};const NECK_OY={tie:3};
+let CUR_BS='box';
+const _neckSVG8=neckSVG;
+neckSVG=function(k,body){const s=_neckSVG8(k,body);if(!s||k==='cape')return s;const Y=NECK_Y[CUR_BS]??53.5,sc=(NECK_SC[k]||.82)*(NECK_BS[CUR_BS]||1);
+  const s2=k==='scarf'?s.replace(/<g><path d="M10\.5 35[\s\S]*?<\/g>/,m=>`<g transform="translate(0 13.2) scale(1 .62)">${m}</g>`):s;
+  return `<g transform="translate(32 ${Y+(NECK_OY[k]||0)}) scale(${sc}) translate(-32 -31.5)">${s2}</g>`;};
+const _dodamSVG8=dodamSVG;
+dodamSVG=function(size=52,av){CUR_BS=(av&&av.bshape)||'box';return _dodamSVG8(size,av);};
 
 /* ===================== Firebase(Firestore) 저장소 + API (학생·교사 공용) =====================
    데이터 구조
@@ -1369,6 +1379,11 @@ dodamSVG=function(size=52,av){av=av||{};CUR_HOLD=!!(av.hold&&av.hold!=='none'&&a
 const FB_VER='10.14.1';
 const fbTDodam=async(a,r,sid)=>{if(!r.tsid||r.tsid===String(sid))return null;const m=await fbBoardMap(a,r.code);const t=m[r.tsid];return t?{nick:String(t.nick||'선생님'),avatar:t.avatar||null}:null;};
 const fbRecentMail=st=>{const now=Date.now();return(st.mail||[]).filter(x=>x&&now-(+x.ts||0)<7*864e5).slice(-3).map(x=>({id:String(x.id).slice(0,20),ts:+x.ts||0,cat:String(x.cat||'').slice(0,10),txt:String(x.txt||'').slice(0,200)}));};
+/* 친구들 방 게시물: 방 여러 개(집 전체)까지 담아요 */
+const fbWorkN=w=>(w.rooms||[]).reduce((a,r)=>a+((r&&r.items)||[]).length,0);
+function fbWork(w){if(!w)return null;const t=(x,n)=>String(x||'').slice(0,n);
+  const rooms=(w.rooms&&w.rooms.length?w.rooms:[{name:w.space,room:w.room,items:w.items}]).filter(r=>r&&r.room).slice(0,8).map(r=>({name:t(r.name,20),room:r.room,items:(r.items||[]).slice(0,80)}));
+  return{rooms,plan:Array.isArray(w.plan)&&w.plan.length===rooms.length?w.plan:null,roomName:t(w.roomName,30),roomMeaning:t(w.roomMeaning,60),space:t(w.space,30),ts:+w.ts||0};}
 const FB_STAGES=['s0','s1','s2','s3','s4','s5','s6','bonus'];
 function fbCfg(){
   let c=null;try{c=window.DODAM_FB&&window.DODAM_FB.apiKey?window.DODAM_FB:null;}catch(e){}
@@ -1519,7 +1534,8 @@ const FB_API={
       if(ex.ph&&ex.ph!==ph)throw new Error('비밀번호가 틀렸어요. 잊어버렸다면 선생님께 초기화를 부탁하세요.');
       const up={last:now};if(!ex.ph)up.ph=ph;await a.update(path,up);
       await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{last:now,hasPin:true}}},true);
-      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{},isT:r.tsid===sid},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait,tdodam:await fbTDodam(a,r,sid)}};
+      const bdm=await a.get('rooms/'+r.code+'/board/main')||{},myh=await fbHid(r.code,sid),hearts=Object.values((bdm.h||{})[myh]||{}).filter(v=>v===true).length,stks=Object.values((bdm.k||{})[myh]||{}).filter(Boolean).length;
+      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{},isT:r.tsid===sid,hearts,stks},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait,tdodam:await fbTDodam(a,r,sid)}};
     }
     const nick=String(b.nick||'').trim();if(!nick)return{ok:false,need:'nick'};if(nick.length>10)throw new Error('닉네임은 10글자 이하로 써 주세요.');
     await a.set(path,{cls,nick,ph,bonus:0,created:now,last:now,state:''});
@@ -1552,11 +1568,38 @@ const FB_API={
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const bd=await a.get('rooms/'+r.code+'/board/main')||{},m=bd.m||{},HH=bd.h||{};const meH=b.sid?await fbHid(r.code,String(b.sid)):'';
     const out=await Promise.all(Object.keys(m).map(async k=>{const p=fbPub(k,m[k]);const hid=await fbHid(r.code,p.sid),hh=HH[hid]||{};return{t:!!r.tsid&&p.sid===r.tsid,k:p.sid,hid,hearts:Object.keys(hh).filter(x=>hh[x]===true).length,mine:!!meH&&hh[meH]===true,cls:p.cls,nick:p.nick,stars:p.stars,avatar:p.avatar,last:p.last};}));
-    if(b.works){const jobs=out.filter(s=>s.stars[6]>0||true);
-      for(let i=0;i<jobs.length;i+=10)await Promise.all(jobs.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;
-        if(w&&(w.items||[]).length)s.s6={room:w.room,items:w.items,roomName:String(w.roomName||'').slice(0,30),roomMeaning:String(w.roomMeaning||'').slice(0,60),space:String(w.space||'').slice(0,30)};}));}
+    const X=bd.x||{},K=bd.k||{};
+    out.forEach(s=>{const kk=K[s.hid]||{};s.stk={};Object.keys(kk).forEach(g=>{const v=String(kk[g]||'');if(v)s.stk[v]=(s.stk[v]||0)+1;});s.myStk=meH?String(kk[meH]||''):'';s.hide=!!X[s.hid];});
+    if(b.works){
+      let W={};try{(await a.list('rooms/'+r.code+'/board')).forEach(d=>{if(String(d.id).indexOf('w_')===0){const w=fbParse(d.w);if(w)W[String(d.id).slice(2)]=w;}});}catch(e){}
+      const legacy=out.filter(s=>!W[s.hid]&&s.stars[6]>0);
+      for(let i=0;i<legacy.length;i+=10)await Promise.all(legacy.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;if(w)W[s.hid]=fbWork(w);}));
+      out.forEach(s=>{const w=W[s.hid];if(w&&fbWorkN(w)&&(!s.hide||s.hid===meH))s.s6=w;});}
+    const meS=out.find(x=>x.hid===meH);
     out.forEach(s=>delete s.k);out.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||x.cls.localeCompare(y.cls,undefined,{numeric:true})||x.nick.localeCompare(y.nick));
-    const td=out.find(x=>x.t);return{ok:true,classes:r.classes,students:out,me:b.cls,tdodam:td?{nick:td.nick,avatar:td.avatar}:null};
+    const td=out.find(x=>x.t);return{ok:true,classes:r.classes,students:out,me:b.cls,myHid:meH,myHearts:meS?meS.hearts:0,tdodam:td?{nick:td.nick,avatar:td.avatar}:null};
+  },
+  publish:async(b,a)=>{ // 내 방을 친구들 방에 게시 (그때 모습을 따로 저장해요)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    const me=await fbHid(r.code,sid),path='rooms/'+r.code+'/board/w_'+me;
+    if(!b.w){await a.del(path);return{ok:true};}
+    const w=fbWork(Object.assign({},b.w,{ts:Date.now()}));if(!fbWorkN(w))throw new Error('가구를 놓은 뒤에 게시해 주세요.');
+    const j=JSON.stringify(w);if(j.length>300000)throw new Error('방이 너무 커서 게시하지 못했어요. 가구를 조금 줄여 주세요.');
+    await a.set(path,{w:j,ts:w.ts,cls:String(ex.cls)});return{ok:true,ts:w.ts};
+  },
+  sticker:async(b,a)=>{ // 친구 방에 칭찬 스티커 (한 방에 하나, 바꿀 수 있어요)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    const me=await fbHid(r.code,sid),tid=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
+    if(!tid||tid===me)throw new Error('내 방에는 스티커를 붙일 수 없어요.');
+    await a.set('rooms/'+r.code+'/board/main',{k:{[tid]:{[me]:String(b.id||'').replace(/[^a-z]/g,'').slice(0,10)}}},true);return{ok:true};
+  },
+  hideWork:async(b,a)=>{ // 선생님: 친구들 방에서 숨기기/다시 보이기
+    await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
+    const hid=await fbHid(r.code,String(b.sid||''));await a.set('rooms/'+r.code+'/board/main',{x:{[hid]:!!b.on}},true);return{ok:true};
   },
   heart:async(b,a)=>{ // 친구 방에 하트 누르기 (본인 확인 후 board에 기록)
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -1574,6 +1617,7 @@ const FB_API={
       for(let i=0;i<students.length;i+=10)await Promise.all(students.slice(i,i+10).map(async s=>{
         const d=await a.get('rooms/'+r.code+'/students/'+s.sid);const st=d&&fbParse(d.state)||{};s.s6=st.s6||null;s.s0=st.s0||null;s.mail=(st.mail||[]).slice(-10);s.replies=d&&d.replies||{};if(!s.avatar)s.avatar=st.avatar||null;}));
     }
+    {const bd=await a.get('rooms/'+r.code+'/board/main')||{},X=bd.x||{},HH=bd.h||{};await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
     students.forEach(x=>{if(x.sid===r.tsid)x.isT=true;});students.sort(fbSort);
     return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid},students,now:Date.now()};
   },
@@ -1829,11 +1873,14 @@ async function works(){
   const draw=()=>{const d=T.data;
     $('#wf').innerHTML=`<button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>`+d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반</button>`).join('');
     $$('#wf button').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;draw();});
-    const list=d.students.filter(s=>s.s6&&(s.s6.items||[]).length&&(T.cls==='all'||s.cls===T.cls)).sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{numeric:true})||a.sid.localeCompare(b.sid,undefined,{numeric:true}));
+    const list=d.students.filter(s=>s.s6&&((s.s6.rooms||[]).reduce((a,r)=>a+((r&&r.items)||[]).length,0)||(s.s6.items||[]).length)&&(T.cls==='all'||s.cls===T.cls)).sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{numeric:true})||a.sid.localeCompare(b.sid,undefined,{numeric:true}));
     $('#wl').innerHTML=list.length?'':'<div class="card empty">아직 「내 방에게 묻다」를 한 학생이 없어요.</div>';
     list.forEach(s=>{const d6=s.s6;const w=document.createElement('div');w.className='work';
-      w.innerHTML=`<div class="tcanvas"></div><h4>「${esc(d6.roomName||'이름 없는 방')}」</h4><div class="hint">${esc(s.cls)}반 ${esc(s.sid)} ${esc(s.nick)} · ${s.stars[6]?'★'.repeat(s.stars[6]):'진행 중'}</div><div class="q">중요한 조건</div>${esc((d6.cond||'-').slice(0,80))}<div class="q">좋은 점 / 보완할 점</div>${esc((d6.good||'-').slice(0,60))} / ${esc((d6.bad||'-').slice(0,60))}<div style="margin-top:6px"><button class="btn small">🔍 크게 보기</button></div>`;
-      $('.tcanvas',w).appendChild(planThumb(d6,560,360));$('button',w).onclick=()=>showWork(s);$('#wl').appendChild(w);});
+      w.innerHTML=`<div class="tcanvas"></div><h4>「${esc(d6.roomName||'이름 없는 방')}」</h4><div class="hint">${esc(s.cls)}반 ${esc(s.sid)} ${esc(s.nick)} · ${s.stars[6]?'★'.repeat(s.stars[6]):'진행 중'}</div><div class="q">중요한 조건</div>${esc((d6.cond||'-').slice(0,80))}<div class="q">좋은 점 / 보완할 점</div>${esc((d6.good||'-').slice(0,60))} / ${esc((d6.bad||'-').slice(0,60))}<div class="hint">❤️ ${s.hearts||0}${s.hidden?' · <b style="color:#c0392b">🙈 친구들에게 숨김</b>':''}</div><div style="margin-top:6px;display:flex;gap:6px"><button class="btn small" data-a="big">🔍 크게 보기</button><button class="btn small ghost" data-a="hide">${s.hidden?'👀 다시 보이기':'🙈 친구들에게서 숨기기'}</button></div>`;
+      if(s.hidden)w.style.opacity='.6';
+      $('.tcanvas',w).appendChild(planThumb(d6,560,360));$('[data-a=big]',w).onclick=()=>showWork(s);
+      $('[data-a=hide]',w).onclick=async()=>{const on=!s.hidden;if(on&&!confirm(`${s.nick} 학생의 방을 친구들 방 게시판에서 숨길까요? (학생 본인에게는 숨겨졌다고 안내돼요)`))return;try{const r=await api({action:'hideWork',code:T.room,sid:s.sid,on,pw:T.pw});if(!r.ok)throw new Error(r.err);s.hidden=on;draw();}catch(e){alert('❌ '+e.message);}};
+      $('#wl').appendChild(w);});
   };
   const refresh=async()=>{try{await load(true);draw();setConn(true);}catch(e){$('#wl').innerHTML=`<div class="card bad">❌ ${esc(e.message)}</div>`;}};
   $('#ref').onclick=refresh;refresh();

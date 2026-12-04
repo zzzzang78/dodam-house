@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796282634">
+<meta name="dodam-build" content="1796343396">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -560,8 +560,8 @@ textarea,input,code,pre,kbd{word-break:normal}
 .heart-fly{position:fixed;z-index:99;pointer-events:none;font-size:20px;animation:hfly 1.1s ease-out forwards}
 @keyframes hfly{from{opacity:1;transform:translateY(0) scale(.7)}to{opacity:0;transform:translateY(-70px) scale(1.3)}}
 .modal:has(.peer-big){max-width:900px}.peer-big{min-width:min(820px,86vw)}.pb-tabs{display:flex;gap:6px;margin:8px 0}#pb-c canvas{max-height:54vh;width:auto!important;max-width:100%;display:block;margin:0 auto}
-.sign{width:92px}.sign .card1{display:block;background:#fff;border:4px solid var(--bc,#ffc94d);border-radius:18px;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.12)}.sign .card1 svg{display:block;width:100%;height:auto}.sign .card1 .bd2{border:none;box-shadow:none;margin:0;border-radius:0;padding:4px 6px 6px}.sign .post{display:block;width:9px;height:22px;background:#b98657;margin:0 auto;border-radius:0 0 3px 3px}
-.sign2{right:26px;bottom:100px}.sign small{display:none}.sign .card1 .bd2{font-size:11px;line-height:1.25;padding:3px 4px 4px}.t-dodam{position:absolute;left:30px;bottom:190px;border:none;background:none;z-index:3;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--ink);animation:tdBob 2.6s ease-in-out infinite}.t-dodam b{background:#fff;border-radius:999px;padding:2px 10px;box-shadow:0 2px 6px #0002;margin-top:-4px}.t-bub{background:#fff;border:2px solid #f2d8a8;border-radius:14px;padding:4px 10px;font-size:13px;margin-bottom:2px;white-space:nowrap}@keyframes tdBob{50%{transform:translateY(-4px)}}.dodam-card.t-card{background:linear-gradient(#fff8e6,#fff);border:3px solid #ffc94d;box-shadow:0 0 0 3px #fff3d0}
+.sign{width:128px}.sign .card1{display:block;background:#fff;border:4px solid var(--bc,#ffc94d);border-radius:18px;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.12)}.sign .card1 svg{display:block;width:100%;height:auto}.sign .card1 .bd2{border:none;box-shadow:none;margin:0;border-radius:0;padding:4px 6px 6px}.sign .post{display:block;width:9px;height:22px;background:#b98657;margin:0 auto;border-radius:0 0 3px 3px}
+.sign2{right:26px;bottom:132px}.sign small{display:none}.sign .card1 .bd2{font-size:14px;font-weight:700;line-height:1.25;padding:4px 5px 5px}.sign .post{height:26px!important;width:11px!important}.t-dodam{position:absolute;left:30px;bottom:190px;border:none;background:none;z-index:3;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--ink);animation:tdBob 2.6s ease-in-out infinite}.t-dodam b{background:#fff;border-radius:999px;padding:2px 10px;box-shadow:0 2px 6px #0002;margin-top:-4px}.t-bub{background:#fff;border:2px solid #f2d8a8;border-radius:14px;padding:4px 10px;font-size:13px;margin-bottom:2px;white-space:nowrap}@keyframes tdBob{50%{transform:translateY(-4px)}}.dodam-card.t-card{background:linear-gradient(#fff8e6,#fff);border:3px solid #ffc94d;box-shadow:0 0 0 3px #fff3d0}
 .mailbox{position:absolute;left:22px;bottom:44px;border:none;background:none;z-index:3;cursor:pointer;text-align:center;font-size:16px;color:var(--ink)}
 .mailbox .bd2{background:#fff;border:3px solid #ffb3b3;border-radius:14px;padding:2px 10px;margin-top:-6px;position:relative;display:block;box-shadow:0 3px 0 #ffb3b3}.mailbox:hover{transform:translateY(-3px)}
 .mail-cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.mailbox-m textarea{width:100%;padding:10px;border:2px solid var(--line);border-radius:14px;font-family:inherit;font-size:16px;resize:vertical}
@@ -714,6 +714,7 @@ html,body{background:#fbf6e6}
 .ac-phone{background:#e9edf2;border-radius:18px;padding:12px;margin:8px 0}.ac-bub{background:#ffe96a;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:80%;margin-left:auto;line-height:1.6}
 @media (max-width:760px){.ac-grid{grid-template-columns:1fr}.ac-list{grid-template-columns:1fr}}
 
+@media (min-width:701px) and (max-width:1200px){.sign{width:100px}.sign2{bottom:110px}.sign .card1 .bd2{font-size:12px}}
 /* 모바일(좁은 화면) */
 @media (max-width:700px){
  html,body{overflow-x:hidden}
@@ -721,7 +722,7 @@ html,body{background:#fbf6e6}
  #hud .hdr-btns{overflow-x:auto;flex:1;min-width:0;margin-left:0;scrollbar-width:none}#hud .hdr-btns .btn{flex:0 0 auto}
  .town{overflow-y:auto;overflow-x:hidden;padding-top:112px;box-sizing:border-box}.town .house{margin-bottom:170px}
  .mailbox{left:8px!important;bottom:8px!important;transform:scale(.8);transform-origin:left bottom}
- .sign{width:84px;right:8px!important;bottom:8px!important}.sign2{right:100px!important;bottom:8px!important}
+ .sign{width:108px;right:8px!important;bottom:8px!important}.sign2{right:124px!important;bottom:8px!important}
  .studio,.three{grid-template-columns:1fr!important;height:auto!important;min-height:0}
  .studio>.center,.three>.center{min-height:420px}
  .stage-body{overflow-y:auto}
@@ -744,6 +745,12 @@ html,body{background:#fbf6e6}
 .cm-chosen{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.cm-chosen span{background:#eef6ff;border-radius:999px;padding:2px 9px;font-size:12.5px}
 .cm-why-l{display:block;margin-top:8px;font-weight:700;font-size:13.5px}#cm-why{width:100%;min-height:70px;border:2px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;font-size:14px;resize:vertical;box-sizing:border-box}
 @media (max-width:900px){.cm-work{grid-template-columns:1fr;height:auto}}
+.pub-box{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line)}.pub-box .hint{margin-top:4px;font-size:12.5px;line-height:1.35}.btn.pink{background:#f48fb1;box-shadow:0 3px 0 #d06b90;color:#fff}
+.pub-chk{display:block;margin:8px 0 4px;padding:8px 10px;background:#fff4f8;border:2px solid #f8c6d8;border-radius:10px;cursor:pointer}
+.stk-row{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.stk{background:#fff7e0;border:1.5px solid #f2d68a;border-radius:999px;padding:1px 8px;font-size:15px}.stk b{font-size:12px;margin-left:2px;color:#a07a12}
+.stk-pick{margin-top:10px;padding:8px 10px;background:#fbf8ff;border-radius:12px;border:2px solid #e6dcf7}.stk-pick>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stk-b{border:2px solid #e3dff0;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:14px;cursor:pointer}.stk-b:hover{border-color:#b39ddb}.stk-b.on{background:#ede4ff;border-color:#9575cd;font-weight:700}
+.peer-room{position:relative}.peer-room.me{outline:3px solid #ffc94d}.top3{position:absolute;top:-9px;left:10px;z-index:2;background:#fff;border:2px solid #ffc94d;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}.top3.mine{left:auto;right:10px;border-color:#ffb300;background:#fff8dc}
+.pe-sort{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -1364,7 +1371,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796282634;
+const BUILD_ID=1796343396;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2049,6 +2056,16 @@ petSVG=function(k){const s=_petSVG7(k);return s&&CUR_HOLD?`<g transform="transla
 const _dodamSVG7=dodamSVG;
 dodamSVG=function(size=52,av){av=av||{};CUR_HOLD=!!(av.hold&&av.hold!=='none'&&av.pet&&av.pet!=='none');let s=_dodamSVG7(size,av);CUR_HOLD=false;
   if(av.hold&&av.hold!=='none'&&av.pet&&av.pet!=='none'&&s.indexOf('overflow:visible')<0)s=s.replace('style="flex:0 0 auto','style="overflow:visible;flex:0 0 auto');return s;};
+/* 목 장식: 지붕-몸 사이가 아니라 몸 아래쪽(얼굴 밑)에 오게 */
+const NECK_Y={box:55,round:55.5,mochi:54.5,slim:56.5,pear:56,jelly:55,cloud:55,heart:54};const NECK_BS={heart:.72,slim:.9};
+const NECK_SC={tie:.5,scarf:.8,medal:.78};const NECK_OY={tie:3};
+let CUR_BS='box';
+const _neckSVG8=neckSVG;
+neckSVG=function(k,body){const s=_neckSVG8(k,body);if(!s||k==='cape')return s;const Y=NECK_Y[CUR_BS]??53.5,sc=(NECK_SC[k]||.82)*(NECK_BS[CUR_BS]||1);
+  const s2=k==='scarf'?s.replace(/<g><path d="M10\.5 35[\s\S]*?<\/g>/,m=>`<g transform="translate(0 13.2) scale(1 .62)">${m}</g>`):s;
+  return `<g transform="translate(32 ${Y+(NECK_OY[k]||0)}) scale(${sc}) translate(-32 -31.5)">${s2}</g>`;};
+const _dodamSVG8=dodamSVG;
+dodamSVG=function(size=52,av){CUR_BS=(av&&av.bshape)||'box';return _dodamSVG8(size,av);};
 
 /* ===== 상점 확장: 4단계 가격 · 특별 가구 · 방 테마 ===== */
 const TIERS={20:['일반','#8fa8bf'],50:['고급','#4fb58a'],100:['레어','#8f6df0'],200:['전설','#f0a020'],500:['신화','#d6246e']};
@@ -2221,6 +2238,11 @@ function drawWallDeco(ctx,WP,L,WH,kind){
 const FB_VER='10.14.1';
 const fbTDodam=async(a,r,sid)=>{if(!r.tsid||r.tsid===String(sid))return null;const m=await fbBoardMap(a,r.code);const t=m[r.tsid];return t?{nick:String(t.nick||'선생님'),avatar:t.avatar||null}:null;};
 const fbRecentMail=st=>{const now=Date.now();return(st.mail||[]).filter(x=>x&&now-(+x.ts||0)<7*864e5).slice(-3).map(x=>({id:String(x.id).slice(0,20),ts:+x.ts||0,cat:String(x.cat||'').slice(0,10),txt:String(x.txt||'').slice(0,200)}));};
+/* 친구들 방 게시물: 방 여러 개(집 전체)까지 담아요 */
+const fbWorkN=w=>(w.rooms||[]).reduce((a,r)=>a+((r&&r.items)||[]).length,0);
+function fbWork(w){if(!w)return null;const t=(x,n)=>String(x||'').slice(0,n);
+  const rooms=(w.rooms&&w.rooms.length?w.rooms:[{name:w.space,room:w.room,items:w.items}]).filter(r=>r&&r.room).slice(0,8).map(r=>({name:t(r.name,20),room:r.room,items:(r.items||[]).slice(0,80)}));
+  return{rooms,plan:Array.isArray(w.plan)&&w.plan.length===rooms.length?w.plan:null,roomName:t(w.roomName,30),roomMeaning:t(w.roomMeaning,60),space:t(w.space,30),ts:+w.ts||0};}
 const FB_STAGES=['s0','s1','s2','s3','s4','s5','s6','bonus'];
 function fbCfg(){
   let c=null;try{c=window.DODAM_FB&&window.DODAM_FB.apiKey?window.DODAM_FB:null;}catch(e){}
@@ -2371,7 +2393,8 @@ const FB_API={
       if(ex.ph&&ex.ph!==ph)throw new Error('비밀번호가 틀렸어요. 잊어버렸다면 선생님께 초기화를 부탁하세요.');
       const up={last:now};if(!ex.ph)up.ph=ph;await a.update(path,up);
       await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{last:now,hasPin:true}}},true);
-      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{},isT:r.tsid===sid},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait,tdodam:await fbTDodam(a,r,sid)}};
+      const bdm=await a.get('rooms/'+r.code+'/board/main')||{},myh=await fbHid(r.code,sid),hearts=Object.values((bdm.h||{})[myh]||{}).filter(v=>v===true).length,stks=Object.values((bdm.k||{})[myh]||{}).filter(Boolean).length;
+      return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{},isT:r.tsid===sid,hearts,stks},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait,tdodam:await fbTDodam(a,r,sid)}};
     }
     const nick=String(b.nick||'').trim();if(!nick)return{ok:false,need:'nick'};if(nick.length>10)throw new Error('닉네임은 10글자 이하로 써 주세요.');
     await a.set(path,{cls,nick,ph,bonus:0,created:now,last:now,state:''});
@@ -2404,11 +2427,38 @@ const FB_API={
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const bd=await a.get('rooms/'+r.code+'/board/main')||{},m=bd.m||{},HH=bd.h||{};const meH=b.sid?await fbHid(r.code,String(b.sid)):'';
     const out=await Promise.all(Object.keys(m).map(async k=>{const p=fbPub(k,m[k]);const hid=await fbHid(r.code,p.sid),hh=HH[hid]||{};return{t:!!r.tsid&&p.sid===r.tsid,k:p.sid,hid,hearts:Object.keys(hh).filter(x=>hh[x]===true).length,mine:!!meH&&hh[meH]===true,cls:p.cls,nick:p.nick,stars:p.stars,avatar:p.avatar,last:p.last};}));
-    if(b.works){const jobs=out.filter(s=>s.stars[6]>0||true);
-      for(let i=0;i<jobs.length;i+=10)await Promise.all(jobs.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;
-        if(w&&(w.items||[]).length)s.s6={room:w.room,items:w.items,roomName:String(w.roomName||'').slice(0,30),roomMeaning:String(w.roomMeaning||'').slice(0,60),space:String(w.space||'').slice(0,30)};}));}
+    const X=bd.x||{},K=bd.k||{};
+    out.forEach(s=>{const kk=K[s.hid]||{};s.stk={};Object.keys(kk).forEach(g=>{const v=String(kk[g]||'');if(v)s.stk[v]=(s.stk[v]||0)+1;});s.myStk=meH?String(kk[meH]||''):'';s.hide=!!X[s.hid];});
+    if(b.works){
+      let W={};try{(await a.list('rooms/'+r.code+'/board')).forEach(d=>{if(String(d.id).indexOf('w_')===0){const w=fbParse(d.w);if(w)W[String(d.id).slice(2)]=w;}});}catch(e){}
+      const legacy=out.filter(s=>!W[s.hid]&&s.stars[6]>0);
+      for(let i=0;i<legacy.length;i+=10)await Promise.all(legacy.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;if(w)W[s.hid]=fbWork(w);}));
+      out.forEach(s=>{const w=W[s.hid];if(w&&fbWorkN(w)&&(!s.hide||s.hid===meH))s.s6=w;});}
+    const meS=out.find(x=>x.hid===meH);
     out.forEach(s=>delete s.k);out.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||x.cls.localeCompare(y.cls,undefined,{numeric:true})||x.nick.localeCompare(y.nick));
-    const td=out.find(x=>x.t);return{ok:true,classes:r.classes,students:out,me:b.cls,tdodam:td?{nick:td.nick,avatar:td.avatar}:null};
+    const td=out.find(x=>x.t);return{ok:true,classes:r.classes,students:out,me:b.cls,myHid:meH,myHearts:meS?meS.hearts:0,tdodam:td?{nick:td.nick,avatar:td.avatar}:null};
+  },
+  publish:async(b,a)=>{ // 내 방을 친구들 방에 게시 (그때 모습을 따로 저장해요)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    const me=await fbHid(r.code,sid),path='rooms/'+r.code+'/board/w_'+me;
+    if(!b.w){await a.del(path);return{ok:true};}
+    const w=fbWork(Object.assign({},b.w,{ts:Date.now()}));if(!fbWorkN(w))throw new Error('가구를 놓은 뒤에 게시해 주세요.');
+    const j=JSON.stringify(w);if(j.length>300000)throw new Error('방이 너무 커서 게시하지 못했어요. 가구를 조금 줄여 주세요.');
+    await a.set(path,{w:j,ts:w.ts,cls:String(ex.cls)});return{ok:true,ts:w.ts};
+  },
+  sticker:async(b,a)=>{ // 친구 방에 칭찬 스티커 (한 방에 하나, 바꿀 수 있어요)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    const me=await fbHid(r.code,sid),tid=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
+    if(!tid||tid===me)throw new Error('내 방에는 스티커를 붙일 수 없어요.');
+    await a.set('rooms/'+r.code+'/board/main',{k:{[tid]:{[me]:String(b.id||'').replace(/[^a-z]/g,'').slice(0,10)}}},true);return{ok:true};
+  },
+  hideWork:async(b,a)=>{ // 선생님: 친구들 방에서 숨기기/다시 보이기
+    await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
+    const hid=await fbHid(r.code,String(b.sid||''));await a.set('rooms/'+r.code+'/board/main',{x:{[hid]:!!b.on}},true);return{ok:true};
   },
   heart:async(b,a)=>{ // 친구 방에 하트 누르기 (본인 확인 후 board에 기록)
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -2426,6 +2476,7 @@ const FB_API={
       for(let i=0;i<students.length;i+=10)await Promise.all(students.slice(i,i+10).map(async s=>{
         const d=await a.get('rooms/'+r.code+'/students/'+s.sid);const st=d&&fbParse(d.state)||{};s.s6=st.s6||null;s.s0=st.s0||null;s.mail=(st.mail||[]).slice(-10);s.replies=d&&d.replies||{};if(!s.avatar)s.avatar=st.avatar||null;}));
     }
+    {const bd=await a.get('rooms/'+r.code+'/board/main')||{},X=bd.x||{},HH=bd.h||{};await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
     students.forEach(x=>{if(x.sid===r.tsid)x.isT=true;});students.sort(fbSort);
     return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid},students,now:Date.now()};
   },
@@ -3919,12 +3970,15 @@ RENDER.s6=(body)=>{
   if(!d.name&&isOnline())d.name=`${SESSION.cls}반 ${SESSION.sid} ${S.nick||''}`.trim();d.items=(d.items||[]).filter(i=>FURN[i.type]);if(!FCAT[d.cat])d.cat='store';
   cleanup=()=>{if(ed)ed.destroy();save();};
   body.innerHTML=`<div class="studio"><div class="panel steps"><button class="btn purple small t-only" id="cm-redo" style="margin-bottom:6px">🧩 의뢰인 미션 보기</button>${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div class="step-tabs">${[1,2,3,4,5].map(n=>`<button class="stab" data-step="${n}">${n}단계</button>`).join('')}</div><div class="step-body" id="sb"></div>
-    <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div></div>
+    <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div>
+    <div class="pub-box"><button class="btn small pink" id="st-pub" style="width:100%">📌 친구들 방에 게시하기</button><div class="hint" id="pub-st"></div></div></div>
     <div class="center" style="display:flex;flex-direction:column;min-height:0"><div id="rtabs"></div><div id="ed-host" style="display:flex;flex-direction:column;min-height:0;flex:1"></div></div><div class="panel" id="s6r"></div></div>`;
   ed=createEditor($('#ed-host'),{room:d.room,items:d.items,onCommit:it=>{d.items=it;save();try{rtabs();}catch(e){}const eh=$('#ed-host');if(eh){eh.classList.remove('popd');void eh.offsetWidth;eh.classList.add('popd');}},onChange:an=>{const box=$('#s6r');if(!box)return;box.innerHTML=warnPanelHTML(an,d.room,d.items)+`<div class="tips" style="margin-top:10px"><b>🌟 나의 주거 공간 구성 꿀팁</b><br>· 비워요: 쓸모없는 물건 비우기<br>· 조명을 활용해요: 분위기 만들기<br>· 공간을 구분해요: 커튼·가구로 구분<br>· 위치를 바꿔요: 나만의 공간 만들기<br>· 소품을 활용해요: 좋아하는 물건으로</div>`;if(ed)bindWarnClicks(box,an,ed);}});
   d.items=ed.items;
   const setStep=n=>{d.step=n;save();$$('.stab').forEach(b=>{b.classList.toggle('on',+b.dataset.step===n);});$('#st-prev').disabled=n===1;T$('#st-next',n===5?'🎴 결과 카드':'다음 ▶');STEP[n]();};
   $$('.stab').forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
+  const pubUI=()=>{const e=$('#pub-st');if(e)e.innerHTML=pubStatus();const b=$('#st-pub');if(b)b.textContent=d.pubTs?'📌 지금 모습으로 다시 게시':'📌 친구들 방에 게시하기';};pubUI();
+  $('#st-pub').onclick=async()=>{if(d.rooms.reduce((a,r)=>a+r.items.length,0)<3){toast('가구를 3개 이상 놓은 뒤에 게시해 주세요.','bad');return;}const b=$('#st-pub');b.disabled=true;await publishS6(false);b.disabled=false;pubUI();};
   $('#cm-redo').onclick=()=>{if(cleanup){cleanup();cleanup=null;}d.mission={client:null,sel:[],done:false,why:'',tries:0,res:{}};save();RENDER.s6(body);};
   $('#st-prev').onclick=()=>setStep(Math.max(1,d.step-1));
   $('#st-next').onclick=()=>{if(d.step<5)setStep(d.step+1);else makeCard();};
@@ -4086,10 +4140,10 @@ RENDER.s6=(body)=>{
     const stars=1+(an.warnings.length===0?1:0)+(filled?1:0);if(!filled)toast('빈칸이 있어요! 조건·좋은 점·보완할 점·방 이름을 모두 쓰면 별을 더 받아요.','bad');
     modal(`<h2 style="margin:0 0 10px">🎴 나의 결과 카드</h2><img class="result-img" id="rc-img" src="${url}" alt="결과 카드">
       <p class="hint">${an.warnings.length?`⚠️ 배치 경고가 ${an.warnings.length}개 있어요. 고치면 별을 더 받을 수 있어요.<br>`:''}${filled?'':'✏️ 중요한 조건·좋은 점·보완할 점·방 이름을 모두 쓰면 별을 더 받아요.<br>'}${EMBED?'💾 저장하려면 위 카드 이미지를 <b>마우스 오른쪽 버튼으로 클릭 → [이미지를 다른 이름으로 저장]</b>을 누르세요. (인쇄는 저장한 이미지를 열어서 해요.)':'다운로드가 안 되면 카드 이미지를 마우스 오른쪽 버튼으로 클릭 → <b>이미지를 다른 이름으로 저장</b>을 누르세요.'}</p>
-      <div class="m-actions">${EMBED?'':`<a class="btn blue" id="rc-dl" download="${esc((d.name||'내방')+'_결과카드')}.png" href="${url}">⬇ PNG로 저장</a><button class="btn ghost" id="rc-print">🖨 인쇄하기</button>`}<button class="btn ghost" id="rc-edit">✏️ 더 고치기</button><button class="btn green" id="rc-done">완료하고 별 받기 ★</button></div>`,{wide:true});
+      ${isOnline()?`<label class="pub-chk"><input type="checkbox" id="rc-pub" checked> 📌 완료하면 <b>친구들 방</b>에 게시하기 <small class="hint">(친구들이 하트·칭찬 스티커를 줄 수 있어요)</small></label>`:''}<div class="m-actions">${EMBED?'':`<a class="btn blue" id="rc-dl" download="${esc((d.name||'내방')+'_결과카드')}.png" href="${url}">⬇ PNG로 저장</a><button class="btn ghost" id="rc-print">🖨 인쇄하기</button>`}<button class="btn ghost" id="rc-edit">✏️ 더 고치기</button><button class="btn green" id="rc-done">완료하고 별 받기 ★</button></div>`,{wide:true});
     if($('#rc-print'))$('#rc-print').onclick=()=>{const pa=$('#print-area');pa.innerHTML=`<img src="${url}">`;document.body.classList.add('printing');setTimeout(()=>{try{window.print();}catch(e){}document.body.classList.remove('printing');},100);};
     $('#rc-edit').onclick=closeModal;
-    $('#rc-done').onclick=()=>finishStage('s6',stars,`배치 경고 ${an.warnings.length}개 · 글쓰기 ${filled?'모두 완료':'일부 빈칸'}${d.mission&&d.mission.done&&!d.mission.skipped?' · 의뢰인 미션 해결':''}`);
+    $('#rc-done').onclick=()=>{const pb=$('#rc-pub');if(pb&&pb.checked)publishS6(false);finishStage('s6',stars,`배치 경고 ${an.warnings.length}개 · 글쓰기 ${filled?'모두 완료':'일부 빈칸'}${d.mission&&d.mission.done&&!d.mission.skipped?' · 의뢰인 미션 해결':''}`);};
   }
   setStep(d.step||1);
 };
@@ -4642,7 +4696,7 @@ function render3DT(cv,room,items,view,size){
 
 /* ===================== 건설 기술 탐험 (심화 · 선택) ===================== */
 const EXPLORE=[
- {grp:'tech',id:'e1',icon:'🧱',title:'집을 지탱하는 구조와 재료',sub:'벽식·기둥식, 철근 콘크리트',color:'#d8ecff',
+ {grp:'tech',id:'e1',coin:30,icon:'🧱',title:'집을 지탱하는 구조와 재료',sub:'벽식·기둥식, 철근 콘크리트',color:'#d8ecff',
   pages:[
    {t:'집은 어떻게 서 있을까? — 구조 방식',h:`<p>집의 무게와 바람·눈 같은 힘(<b>하중</b>)을 무엇이 받치느냐에 따라 구조가 나뉘어요.</p>
      <div class="ex-two"><div><b>🧱 벽식 구조</b><br>벽이 하중을 받아요. 아파트에 많아요.<br><small>벽 자체가 집을 지탱해서 <b>마음대로 허물 수 없어요</b>. 방 구조를 바꾸기 어려워요.</small></div>
@@ -4654,7 +4708,7 @@ const EXPLORE=[
    {q:'벽이 건물의 무게를 받치고 있어서, 함부로 허물면 위험한 구조는?',o:['벽식 구조','기둥식 구조','말뚝 기초','철골 구조'],a:0,w:'벽 자체가 하중을 받는 구조를 벽식 구조라고 해요.'},
    {q:'철근 콘크리트에서 철근이 특히 강한 힘은?',o:['누르는 힘','당기는 힘','불에 타지 않는 힘','소리를 막는 힘'],a:1,w:'콘크리트는 누르는 힘, 철근은 당기는 힘에 강해요.'},
    {q:'건물의 무게와 외부의 힘을 땅으로 전달하는 부분은?',o:['지붕','기둥 장식','기초','창틀'],a:2,w:'건물 맨 아래에서 힘을 땅으로 전달하는 부분이 기초예요.'}]},
- {grp:'tech',id:'e2',icon:'🌤',title:'쾌적한 집을 만드는 기술',sub:'단열, 환기, 채광, 온돌',color:'#dff5e8',
+ {grp:'tech',id:'e2',coin:40,icon:'🌤',title:'쾌적한 집을 만드는 기술',sub:'단열, 환기, 채광, 온돌',color:'#dff5e8',
   pages:[
    {t:'열을 지켜라 — 단열과 결로',h:`<p>겨울에 따뜻하고 여름에 시원하려면 열이 드나들지 않게 막아야 해요. 이것이 <b>단열</b>이에요.</p><ul class="ex-list"><li>열이 가장 많이 새는 곳은 <b>창문</b>이에요. 이중창은 사이 공기층이 열을 막아요.</li><li>벽·바닥·지붕에는 <b>단열재</b>를 넣어요.</li><li><b>결로</b>: 실내의 따뜻하고 습한 공기가 찬 벽이나 유리에 닿아 물방울이 맺히는 현상. 곰팡이의 원인이 돼요.</li></ul>`},
    {t:'공기와 햇빛 — 환기와 채광',h:`<ul class="ex-list"><li><b>자연 환기</b>: 마주 보는 두 방향의 창을 열면 바람이 지나가요 (맞통풍).</li><li><b>기계 환기</b>: 환기구·환기 장치로 공기를 바꿔요. 창을 열기 어려운 날에도 좋아요.</li><li><b>채광</b>: 남향 창으로 햇빛을 들여요. <b>처마·차양</b>은 높은 여름 햇빛은 막고 낮은 겨울 햇빛은 들여요.</li></ul>`},
@@ -4663,7 +4717,7 @@ const EXPLORE=[
    {q:'겨울에 실내의 습한 공기가 차가운 유리창에 닿아 물방울이 맺히는 현상은?',o:['환기','결로','채광','복사'],a:1,w:'습한 공기가 찬 곳에 닿아 물방울이 생기는 것이 결로예요.'},
    {q:'자연 환기를 잘 하려면 창을 어떻게 열면 좋을까요?',o:['한쪽 벽의 창만 연다','마주 보는 두 방향의 창을 연다','커튼을 모두 닫는다','문을 모두 잠근다'],a:1,w:'마주 보는 창을 열면 바람이 지나가요.'},
    {q:'처마나 차양이 하는 일은?',o:['여름 햇빛은 막고 겨울 햇빛은 들인다','항상 햇빛을 막는다','바닥을 데운다','소리를 줄인다'],a:0,w:'해가 높은 여름 햇빛은 막고, 낮은 겨울 햇빛은 들이는 데 도움이 돼요.'}]},
- {grp:'tech',id:'e3',icon:'🌱',title:'소음·물·에너지, 똑똑하게 지키기',sub:'층간소음, 방수, 친환경 건축',color:'#fff0c9',
+ {grp:'tech',id:'e3',coin:30,icon:'🌱',title:'소음·물·에너지, 똑똑하게 지키기',sub:'층간소음, 방수, 친환경 건축',color:'#fff0c9',
   pages:[
    {t:'층간소음 줄이기',h:`<ul class="ex-list"><li><b>충격음</b>: 뛰거나 물건을 떨어뜨릴 때 바닥을 타고 전해지는 소리.</li><li><b>공기음</b>: 말소리·TV 소리처럼 공기를 타고 전해지는 소리.</li></ul><p>줄이는 방법: 바닥에 <b>완충재</b>를 넣고 슬래브를 두껍게 짓기, 집 안에서 <b>매트·슬리퍼</b> 쓰기, 가구 다리에 <b>소음 방지 패드</b> 붙이기.</p>`},
    {t:'물이 새지 않게 — 방수',h:`<p>욕실·주방·베란다·옥상처럼 물을 쓰거나 비를 맞는 곳에는 <b>방수층</b>을 만들어요.</p><ul class="ex-list"><li>바닥을 <b>배수구 쪽으로 살짝 기울여</b> 물이 고이지 않게 해요.</li><li>방수가 깨지면 아래층에 누수가 생기고 곰팡이가 자라요.</li></ul>`},
@@ -4672,7 +4726,7 @@ const EXPLORE=[
    {q:'아이가 뛰는 소리처럼 바닥을 타고 전해지는 층간소음을 줄이는 방법은?',o:['바닥에 매트를 깐다','창문을 닫는다','TV를 켠다','커튼을 단다'],a:0,w:'충격음은 바닥 완충재와 매트로 줄일 수 있어요.'},
    {q:'욕실 바닥에서 방수와 함께 하는 일은?',o:['바닥을 배수구 반대로 기울인다','바닥을 배수구 쪽으로 살짝 기울인다','바닥을 항상 평평하게 한다','바닥을 비워 둔다'],a:1,w:'물이 배수구로 흐르도록 살짝 기울여요.'},
    {q:'제로에너지 건축의 특징으로 알맞은 것은?',o:['에어컨을 많이 단다','단열을 높이고 태양광 등으로 에너지를 만든다','창을 모두 없앤다','가장 높게 짓는다'],a:1,w:'에너지를 아끼고 직접 만들어 쓰는 것이 핵심이에요.'}]},
- {grp:'know',id:'e4',icon:'📐',title:'어른이 되면 쓰는 집 지식',sub:'평수와 ㎡, 면적 용어, 도면 읽기',color:'#f1e3ff',
+ {grp:'know',id:'e4',coin:40,icon:'📐',title:'어른이 되면 쓰는 집 지식',sub:'평수와 ㎡, 면적 용어, 도면 읽기',color:'#f1e3ff',
   pages:[
    {t:'평수와 ㎡ — 얼마나 넓을까?',h:`<p>집의 넓이는 법적으로 <b>㎡(제곱미터)</b>로 써요. 하지만 일상에서는 아직 <b>평</b>도 많이 써요.</p><div class="ex-two"><div><b>📏 바꾸는 방법</b><br>1평 ≈ <b>3.3㎡</b><br><small>㎡ ÷ 3.3 = 평<br>평 × 3.3 = ㎡</small></div><div><b>🧮 예) 우리 방</b><br>11.9㎡ ÷ 3.3 ≈ <b>3.6평</b><br><small>10평은 약 33㎡예요.</small></div></div><p class="hint">6단계에서 만든 내 방의 넓이가 몇 평인지 직접 계산해 봐도 좋아요.</p>`},
    {t:'전용면적과 공급면적',h:`<p>집 광고에 나오는 면적에는 종류가 있어요. 이름이 비슷해도 <b>쓸 수 있는 넓이</b>가 달라요.</p><ul class="ex-list"><li><b>🛋 전용면적</b> — 우리 가족이 실제로 쓰는 집 안의 넓이 (방·거실·주방·욕실).</li><li><b>🚪 공용면적</b> — 현관 밖 복도, 계단, 엘리베이터처럼 이웃과 함께 쓰는 곳.</li><li><b>📦 공급면적</b> — 전용면적 + 공용면적 일부. 광고의 "OO평형"은 이 넓이일 때가 많아요.</li></ul><p class="hint">그래서 "34평"이라고 불러도 실제로 생활하는 전용면적은 훨씬 작을 수 있어요. 집을 고를 때는 <b>전용면적</b>을 꼭 확인해요!</p>`},
@@ -4683,7 +4737,7 @@ const EXPLORE=[
    {q:'우리 가족이 실제로 생활하는 집 안의 넓이를 나타내는 것은?',o:['공용면적','공급면적','전용면적','대지면적'],a:2,w:'방·거실·주방·욕실처럼 집 안에서 쓰는 넓이가 전용면적이에요.'},
    {q:'겨울에 햇빛이 가장 깊이 들어와 따뜻한 방향은?',o:['북향','남향','어느 쪽이든 같다','천장 쪽'],a:1,w:'남향은 해가 낮은 겨울에 햇빛이 깊이 들어와요.'},
    {q:'큰 보증금을 맡기고 일정 기간 집을 빌려 살다가, 끝나면 돌려받는 방식은?',o:['매매','월세','전세','관리비'],a:2,w:'전세는 보증금을 맡기고 집을 빌려 쓴 뒤 돌려받아요.'}]},
- {grp:'know',id:'k2',icon:'📦',title:'이사와 계약, 이렇게 해요',sub:'이사 준비, 계약서, 보증금 지키기',color:'#ffe3d6',
+ {grp:'know',id:'k2',coin:30,icon:'📦',title:'이사와 계약, 이렇게 해요',sub:'이사 준비, 계약서, 보증금 지키기',color:'#ffe3d6',
   pages:[
    {t:'이사 전후에 할 일',h:`<ul class="ex-list"><li><b>🚚 이삿짐센터</b> — 여러 곳의 견적을 비교하고, 이사 날짜와 짐 양을 미리 알려요.</li><li><b>🧾 정산</b> — 전기·수도·가스 요금은 이사 날 기준으로 정리해요.</li><li><b>📮 주소 변경</b> — 우편물, 학교, 은행 등의 주소를 바꿔요.</li><li><b>🏛 전입신고</b> — 새 주소로 옮겼다고 주민센터나 온라인으로 알려요.</li></ul>`},
    {t:'계약서 앞에서 확인할 것',h:`<ul class="ex-list"><li><b>👤 집주인이 맞는지</b> — <b>등기부등본</b>으로 집의 주인과 빚(저당) 여부를 확인할 수 있어요.</li><li><b>💵 금액과 날짜</b> — 보증금, 월세, 내는 날짜, 계약 기간을 꼼꼼히 봐요.</li><li><b>🔧 수리 책임</b> — 보일러나 수도가 고장 나면 누가 고치는지 적어 둬요.</li></ul><p class="hint">시세보다 너무 싼 집은 한 번 더 의심하고, 큰 계약은 꼭 <b>어른과 함께</b> 확인해요.</p>`},
@@ -4692,7 +4746,7 @@ const EXPLORE=[
    {q:'새 주소로 이사했다고 공식적으로 알리는 절차는?',o:['전입신고','관리비 납부','등기 취소','이삿짐 정리'],a:0,w:'새 주소로 옮겼다고 알리는 것이 전입신고예요.'},
    {q:'집주인이 누구인지, 집에 빚은 없는지 확인할 수 있는 서류는?',o:['버스 카드','등기부등본','학생증','가스 영수증'],a:1,w:'등기부등본에는 집의 주인과 권리 관계가 나와 있어요.'},
    {q:'큰 계약을 할 때 알맞은 태도는?',o:['빨리 도장부터 찍는다','어른과 함께 계약서를 꼼꼼히 확인한다','광고만 믿는다','혼자 몰래 결정한다'],a:1,w:'큰 금액이 오가는 계약은 어른과 함께 꼼꼼히 확인해요.'}]},
- {grp:'know',id:'k3',icon:'🧯',title:'집 안 안전, 이것만은!',sub:'화재, 미끄럼, 비상 연락',color:'#ffe0e0',
+ {grp:'know',id:'k3',coin:20,icon:'🧯',title:'집 안 안전, 이것만은!',sub:'화재, 미끄럼, 비상 연락',color:'#ffe0e0',
   pages:[
    {t:'불이 나지 않게, 나면 이렇게',h:`<ul class="ex-list"><li><b>🔌 콘센트</b> — 한 곳에 많이 꽂는 <b>문어발</b>과 젖은 손으로 만지는 건 위험해요.</li><li><b>🔥 가스</b> — 쓰고 나면 밸브를 잠가요.</li><li><b>🧯 소화기</b> — <b>핀 뽑기 → 불 쪽으로 겨누기 → 손잡이 누르기 → 쓸듯이 뿌리기</b> 순서예요.</li></ul><p class="hint">불이 커지면 끄려고 하지 말고 바로 대피해요!</p>`},
    {t:'미끄러지고 넘어지지 않게',h:`<ul class="ex-list"><li><b>🛁 욕실</b> — 미끄럼 방지 매트를 깔고, 바닥의 물기는 바로 닦아요.</li><li><b>🚪 문턱·계단</b> — 물건을 쌓아 두지 않아요.</li><li><b>👶 어린 가족</b> — 가구 모서리에는 보호대를 붙이면 좋아요.</li></ul><p class="hint">6단계에서 동선을 비워 둔 것도 넘어짐을 막는 안전 습관이에요.</p>`},
@@ -4701,7 +4755,7 @@ const EXPLORE=[
    {q:'소화기를 사용할 때 가장 먼저 하는 일은?',o:['손잡이를 누른다','안전핀을 뽑는다','불 위에 던진다','물을 붓는다'],a:1,w:'먼저 안전핀을 뽑고, 불 쪽으로 겨눠서 손잡이를 눌러요.'},
    {q:'화재가 났을 때 대피 방법으로 알맞은 것은?',o:['엘리베이터를 탄다','계단으로 낮은 자세로 이동한다','방에 숨는다','창문으로 뛰어내린다'],a:1,w:'엘리베이터는 멈출 수 있어서 계단으로 대피해요.'},
    {q:'콘센트 하나에 여러 개를 꽂는 문어발이 위험한 이유는?',o:['모양이 보기 싫어서','전기가 과하게 흘러 열이 나 불이 날 수 있어서','소리가 나서','돈이 더 들어서'],a:1,w:'과부하가 걸려 과열되면 화재 위험이 커져요.'}]},
- {grp:'know',id:'k4',icon:'💡',title:'전기·물·난방 똑똑하게 아끼기',sub:'대기전력, 적정 온도, 관리비',color:'#e5f6d8',
+ {grp:'know',id:'k4',coin:20,icon:'💡',title:'전기·물·난방 똑똑하게 아끼기',sub:'대기전력, 적정 온도, 관리비',color:'#e5f6d8',
   pages:[
    {t:'보이지 않게 새는 전기',h:`<ul class="ex-list"><li><b>🔌 대기전력</b> — 꺼 둔 것 같아도 플러그가 꽂혀 있으면 조금씩 전기가 써요.</li><li><b>🔘 멀티탭 스위치</b> — 안 쓸 때는 스위치를 꺼요.</li><li><b>🏷 에너지소비효율등급</b> — 숫자가 작은 <b>1등급</b>일수록 전기를 덜 써요.</li></ul>`},
    {t:'냉난방은 알맞게',h:`<ul class="ex-list"><li><b>🌡 적정 온도</b> — 여름 <b>26℃</b>, 겨울 <b>20℃</b> 안팎이 건강과 절약에 좋아요.</li><li><b>🪟 단열</b> — 두꺼운 커튼과 창문 단열재는 열이 빠지는 걸 줄여요.</li><li><b>🌀 선풍기</b> — 에어컨과 함께 쓰면 시원한 공기가 골고루 퍼져요.</li></ul>`},
@@ -4710,19 +4764,19 @@ const EXPLORE=[
    {q:'전기 제품을 꺼 두어도 플러그를 꽂아 두면 쓰이는 전력은?',o:['대기전력','충격음','결로','채광'],a:0,w:'꺼진 것처럼 보여도 플러그가 꽂혀 있으면 대기전력이 들어요.'},
    {q:'건강과 에너지 절약을 위한 실내 적정 온도로 알맞은 것은?',o:['여름 18℃, 겨울 28℃','여름 26℃, 겨울 20℃','여름 30℃, 겨울 10℃','계절과 상관없이 24℃만'],a:1,w:'여름 26℃, 겨울 20℃ 안팎이 권장돼요.'},
    {q:'에너지소비효율등급에서 전기를 가장 덜 쓰는 등급은?',o:['5등급','3등급','2등급','1등급'],a:3,w:'1등급이 가장 효율이 좋아요.'}]},
- {grp:'know',id:'k5',icon:'🔍',title:'집 보러 가기 — 숨은 문제 찾기',sub:'직접 해 보기 · 집 볼 때 확인할 것',color:'#e3f1ff',act:'visit',
+ {grp:'know',id:'k5',coin:40,icon:'🔍',title:'집 보러 가기 — 숨은 문제 찾기',sub:'직접 해 보기 · 집 볼 때 확인할 것',color:'#e3f1ff',act:'visit',
   pages:[
    {t:'집은 사진보다 직접 봐야 해요',h:`<p>사진은 예쁘게 찍지만, 살아 보면 보이는 문제들이 있어요. 집을 보러 갈 때는 <b>물·곰팡이·바람·전기·보안</b>을 꼭 확인해요.</p><ul class="ex-list"><li>💧 <b>물</b> — 수압, 배수, 천장·벽의 물 얼룩</li><li>🍄 <b>곰팡이·결로</b> — 모서리와 창가</li><li>🌬 <b>바람·소음</b> — 창틀 틈, 방음</li><li>🔌 <b>전기</b> — 콘센트 개수와 위치</li><li>🔐 <b>보안</b> — 현관문과 잠금장치</li></ul>`},
    {t:'이제 직접 집을 둘러봐요!',h:`<p>다음 화면에 <b>가상의 방</b>이 나와요. 이사 온다고 생각하고 <b>문제가 될 만한 곳</b>을 눌러서 찾아보세요. 문제가 아닌 곳을 누르면 알려 줄게요.</p><p class="hint">숨은 문제는 모두 6개예요!</p>`}]},
- {grp:'know',id:'k6',icon:'💰',title:'월급으로 집 구하기',sub:'직접 해 보기 · 주거비 계산',color:'#fff1c9',act:'budget',
+ {grp:'know',id:'k6',coin:50,icon:'💰',title:'월급으로 집 구하기',sub:'직접 해 보기 · 주거비 계산',color:'#fff1c9',act:'budget',
   pages:[
    {t:'집값은 월세만이 아니에요',h:`<p>월세 말고도 매달 나가는 돈이 있어요.</p><ul class="ex-list"><li>🏠 <b>월세</b> — 집을 빌리는 값</li><li>🧾 <b>관리비</b> — 청소·경비·공용 전기 등 (집마다 달라요)</li><li>🚌 <b>교통비</b> — 직장·학교까지 오가는 값</li><li>💵 <b>보증금</b> — 처음에 맡기는 큰돈 (끝나면 돌려받아요)</li></ul><p class="hint">보통 <b>월급의 30% 안팎</b> 안에서 주거비(월세+관리비)를 쓰라고 권해요.</p>`},
    {t:'내 월급으로 살 수 있는 집은?',h:`<p>월급을 정하고, 아래 집들을 비교해 보세요. 돈만 보지 말고 <b>출퇴근 시간</b>과 <b>넓이</b>도 같이 봐요. 어른이 된 나를 상상해 보세요!</p>`}]},
- {grp:'know',id:'k7',icon:'🔌',title:'관리비 줄이기 챌린지',sub:'직접 해 보기 · 요금 계산',color:'#e5f6d8',act:'bill',
+ {grp:'know',id:'k7',coin:50,icon:'🔌',title:'관리비 줄이기 챌린지',sub:'직접 해 보기 · 요금 계산',color:'#e5f6d8',act:'bill',
   pages:[
    {t:'작은 습관이 큰 차이를 만들어요',h:`<ul class="ex-list"><li>🌡 <b>난방 온도</b> — 1℃만 낮춰도 난방비가 줄어요.</li><li>🔌 <b>대기전력</b> — 안 쓰는 플러그는 뽑거나 멀티탭을 꺼요.</li><li>💡 <b>LED 조명</b> — 백열등보다 전기를 훨씬 덜 써요.</li><li>🪟 <b>창문 단열</b> — 뽁뽁이·문풍지로 찬바람을 막아요.</li><li>🚿 <b>샤워 시간</b> — 물과 보일러 가스를 같이 아껴요.</li></ul>`},
    {t:'우리 집 요금을 줄여 보자!',h:`<p>다음 화면에서 스위치와 슬라이더를 움직이며 <b>한 달 요금이 얼마나 변하는지</b> 보세요. 목표는 <b>한 달 8만 원 이하</b>예요! 단, 너무 춥게 지내면 건강에 안 좋아요.</p><p class="hint">※ 금액은 원리를 보기 위한 예시예요. 실제 요금과는 달라요.</p>`}]},
- {grp:'know',id:'k8',icon:'🔧',title:'고장났어요! 누구 책임일까?',sub:'직접 해 보기 · 수리 책임과 연락',color:'#ffe3e3',act:'repair',
+ {grp:'know',id:'k8',coin:40,icon:'🔧',title:'고장났어요! 누구 책임일까?',sub:'직접 해 보기 · 수리 책임과 연락',color:'#ffe3e3',act:'repair',
   pages:[
    {t:'집이 고장나면 누가 고칠까?',h:`<ul class="ex-list"><li>🏠 <b>집주인</b> — 오래돼서 생긴 <b>큰 시설 문제</b> (보일러 노후, 배관 누수, 창틀 낡음 등)</li><li>🧑 <b>세입자(나)</b> — <b>소모품</b>(전구·건전지)과 <b>내 실수</b>로 생긴 고장</li></ul><p class="hint">계약서에 따로 적힌 내용이 있으면 그것도 같이 봐요. 헷갈리면 어른과 상의해요!</p>`},
    {t:'고장 상황을 해결해 봐요',h:`<p>1) 6가지 고장에서 <b>누가 고칠지</b> 골라요.<br>2) 집주인에게 보낼 <b>수리 요청 문자</b>를 직접 만들어 봐요.</p>`}]}
@@ -4735,8 +4789,8 @@ function renderExplore(grp){
   if(!S.explore)S.explore={};
   const n=LIST.filter(t=>exDone(t.id)).length;
   $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>${G.ico} ${G.name} <span class="hint">· ${G.tag}</span></h2><button class="btn ghost small" id="ex-back">← 지도</button></div>
-  <div class="bubble big" style="margin:8px 0 12px">${dodamSVG(36,S.avatar)} ${G.desc} 별과 경험치에는 영향이 없고, 처음 끝내면 💰 코인이 조금 나와요. (${n}/${LIST.length}개 완료)</div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">${LIST.map(t=>`<button class="room-card lit ex-card" data-ex="${t.id}" style="background:${t.color}"><div class="rc-win">${exDone(t.id)?'✅':'📖'}</div><div class="rc-title">${t.icon} ${t.title}</div><div class="rc-sub">${t.sub}</div><div class="rc-no" style="margin-top:6px">${exDone(t.id)?'완료! 다시 볼 수 있어요':'카드 '+t.pages.length+'장 + '+(t.act?'직접 해 보기':'퀴즈 '+t.quiz.length+'문제')+' · 💰 '+EX_COIN}</div></button>`).join('')}</div>
+  <div class="bubble big" style="margin:8px 0 12px">${dodamSVG(36,S.avatar)} ${G.desc} 별과 경험치에는 영향이 없고, 처음 끝내면 난이도에 따라 💰 20~50 코인이 나와요. (${n}/${LIST.length}개 완료)</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">${LIST.map(t=>`<button class="room-card lit ex-card" data-ex="${t.id}" style="background:${t.color}"><div class="rc-win">${exDone(t.id)?'✅':'📖'}</div><div class="rc-title">${t.icon} ${t.title}</div><div class="rc-sub">${t.sub}</div><div class="rc-no" style="margin-top:6px">${exDone(t.id)?'완료! 다시 볼 수 있어요':'카드 '+t.pages.length+'장 + '+(t.act?'직접 해 보기':'퀴즈 '+t.quiz.length+'문제')+' · 💰 '+(t.coin||EX_COIN)+' · 난이도 '+'★'.repeat(Math.round(((t.coin||20)-10)/10))}</div></button>`).join('')}</div>
   ${n===LIST.length?`<p class="hint" style="text-align:center;margin-top:14px">🎉 ${G.name}을 모두 마쳤어요!</p>`:''}</div>`;
   $('#ex-back').onclick=()=>go('map');
   $$('[data-ex]').forEach(b=>b.onclick=()=>exTopic(EXPLORE.find(t=>t.id===b.dataset.ex)));
@@ -4766,7 +4820,7 @@ function exFinish(t,wrong){
   if(!S.explore)S.explore={};
   let coins=0,extra='';
   const first=!S.explore[t.id];
-  if(first&&!(S.teacher&&serverURL())){S.explore[t.id]=1;coins=EX_COIN;
+  if(first&&!(S.teacher&&serverURL())){S.explore[t.id]=1;coins=t.coin||EX_COIN;
     if(EXPLORE.filter(x=>x.grp===t.grp).every(x=>S.explore[x.id])){coins+=EX_ALL;extra=`<div class="f-badge"><span>${EXG[t.grp].ico}</span> ${EXG[t.grp].name} <b>모두 완료!</b> 보너스 💰 ${EX_ALL}</div>`;}
     S.coins=(S.coins||0)+coins;save();}
   renderHeader();
@@ -5074,6 +5128,8 @@ function startOnline(sess,student,guest,isNew){
   dirty=!!guest||!remote||(local&&(local.rev||0)>(remote.rev||0));lastSig=sigOf();if(cvDirty){dirty=true;cvDirty=false;}if(dirty)syncNow();else setSync('ok');
   if(student)applyBonus(student.bonus);
   go('map');
+  if(student)setTimeout(()=>workNews(student),1600);
+  if(S.stars&&S.stars.s6>0&&S.s6&&!S.s6.pubTs)setTimeout(()=>publishS6(true),2500); /* 예전에 마친 방은 한 번 자동으로 게시 */
   if(student&&student.replies)setTimeout(()=>gotReplies(student.replies),1500);
   if(guest)setTimeout(()=>{modal(`<div style="text-align:center">${dodamSVG(80,S.avatar)}<h2>🏆 랭킹 등록 완료!</h2><p style="font-size:18px"><b>${esc(S.nick)}</b> (${esc(sess.cls)}반 ${esc(sess.sid)})<br>${remote?`예전 기록 ⭐${before} XP와 합쳐서 `:''}지금 <b>⭐ ${xpOf(S)} XP · 💰 ${S.coins}</b></p><p class="hint">이제부터는 자동으로 저장돼요. 다음 시간엔 시작 화면에서 <b>내 이름</b>을 누르거나 <b>학번으로 이어 하기</b>를 하면 돼요.<br>(바로 시작하기로 해도, 끝날 때 다시 등록하면 기록이 합쳐져요)</p><div class="m-actions" style="justify-content:center"><button class="btn" id="rg-ok">좋아요!</button><button class="btn ghost" id="rg-bd">🏆 반 순위 보기</button></div></div>`);$('#rg-ok').onclick=closeModal;$('#rg-bd').onclick=()=>go('board');confetti();},300);
   else if(isNew)setTimeout(()=>toast(`환영해요, <b>${esc(S.nick)}</b>! 🌱`,'good'),400);
@@ -5211,31 +5267,69 @@ function renderBoard(){
   cleanup=()=>clearInterval(boardTimer);
 }
 /* ---------- 친구들 (진행 현황 · 친구들 방) ---------- */
-function peerThumb(w,cw,ch){const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const c=cv.getContext('2d');c.fillStyle='#fdf8f1';c.fillRect(0,0,cw,ch);try{housePlanCanvas(c,w,cw,ch);}catch(e){}cv.style.cssText='width:100%;border:1px solid #e3dff0;border-radius:10px';return cv;}
+/* 게시물(방 여러 개) 하나로 그리기 */
+function workOne(w){return w.rooms&&w.rooms.length===1?{room:w.rooms[0].room,items:w.rooms[0].items}:w;}
+function peerThumb(w,cw,ch){const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const c=cv.getContext('2d');c.fillStyle='#fdf8f1';c.fillRect(0,0,cw,ch);try{housePlanCanvas(c,workOne(w),cw,ch);}catch(e){}cv.style.cssText='width:100%;border:1px solid #e3dff0;border-radius:10px';return cv;}
 let PEER_PRESET=null;
+const STK={flow:['👣','동선이 편해 보여요'],store:['📦','수납 아이디어 좋아요'],light:['💡','조명·분위기 최고'],zone:['🧩','공간 구분이 잘 돼요'],me:['🌈','나다움이 느껴져요'],safe:['🛡','안전하게 배치했어요']};
+const isMe=s=>s.cls===String(SESSION.cls)&&s.nick===S.nick;
+function stkHTML(s){const e=Object.entries(s.stk||{}).filter(([k])=>STK[k]).sort((a,b)=>b[1]-a[1]);return e.length?`<div class="stk-row">${e.map(([k,n])=>`<span class="stk" title="${STK[k][1]}">${STK[k][0]}${n>1?'<b>'+n+'</b>':''}</span>`).join('')}</div>`:'';}
 async function peerHeart(s,btn,after){
-  if(s.cls===String(SESSION.cls)&&s.nick===S.nick){toast('내 방에는 하트를 누를 수 없어요. 친구 방에 눌러 주세요! 💕');return;}
+  if(isMe(s)){toast('내 방에는 하트를 누를 수 없어요. 친구 방에 눌러 주세요! 💕');return;}
   const on=!s.mine;s.mine=on;s.hearts=Math.max(0,(s.hearts||0)+(on?1:-1));if(on)hearts_fx(btn);after&&after();
   try{const r=await api({action:'heart',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,on});if(!r.ok)throw new Error(r.err);}
   catch(e){s.mine=!on;s.hearts=Math.max(0,(s.hearts||0)+(on?-1:1));after&&after();toast('하트를 저장하지 못했어요: '+esc(e.message));}
 }
+async function peerSticker(s,id,after){
+  if(isMe(s)){toast('내 방에는 스티커를 붙일 수 없어요.');return;}
+  const old=s.myStk||'';const nid=old===id?'':id;s.stk=s.stk||{};
+  if(old){s.stk[old]=Math.max(0,(s.stk[old]||1)-1);if(!s.stk[old])delete s.stk[old];}if(nid)s.stk[nid]=(s.stk[nid]||0)+1;s.myStk=nid;after&&after();
+  try{const r=await api({action:'sticker',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,id:nid});if(!r.ok)throw new Error(r.err);
+    if(nid){S.stkGiven=S.stkGiven||{};S.stkGiven[s.hid]=1;const n=Object.keys(S.stkGiven).length;
+      if(n>=3&&!S.stkBonus&&!S.teacher){S.stkBonus=1;S.coins=(S.coins||0)+30;save();renderHeader();toast('💬 친구 방 3곳에 칭찬 스티커를 붙였어요! 💰 +30 코인','good');confetti();}
+      else{save();if(!S.stkBonus)toast(`칭찬 스티커를 붙였어요! (${Math.min(3,n)}/3 · 3곳에 붙이면 💰 30)`);}}}
+  catch(e){toast('스티커를 저장하지 못했어요: '+esc(e.message),'bad');}
+}
 function hearts_fx(el){if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();for(let i=0;i<5;i++){const h=document.createElement('div');h.className='heart-fly';h.textContent='❤️';h.style.left=(r.left+r.width/2+(i-2)*10)+'px';h.style.top=r.top+'px';h.style.animationDelay=(i*60)+'ms';document.body.appendChild(h);setTimeout(()=>h.remove(),1200);}}
 function peerBig(s,after){
-  let mode='2d';const w=s.s6;
-  const html=()=>`<div class="peer-big"><div class="pb-head"><h2 style="margin:0">「${esc(w.roomName||'이름 없는 방')}」</h2><div class="hint">${esc(s.cls)}반 ${esc(s.nick)}${w.roomMeaning?' · '+esc(w.roomMeaning):''}</div></div>
-    <div class="pb-tabs"><button class="btn small ${mode==='2d'?'':'ghost'}" data-m="2d">🗺 평면도</button><button class="btn small ${mode==='3d'?'':'ghost'}" data-m="3d">🧊 3D</button></div>
-    <div id="pb-c"></div><div class="m-actions"><button class="heart-btn big ${s.mine?'on':''}" id="pb-heart">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button><button class="btn ghost" id="pb-close">닫기</button></div></div>`;
-  const show=()=>{modal(html());const box=$('#pb-c');
+  let mode='2d',ri=0;const w=s.s6,R=w.rooms||[{name:w.space,room:w.room,items:w.items}];
+  const who=s.t?'👩‍🏫 선생님 '+esc(s.nick):`${esc(s.cls)}반 ${esc(s.nick)}`;
+  const html=()=>`<div class="peer-big"><div class="pb-head"><h2 style="margin:0">「${esc(w.roomName||'이름 없는 방')}」</h2><div class="hint">${who}${w.roomMeaning?' · '+esc(w.roomMeaning):''}${R.length>1?` · 방 ${R.length}개`:''}</div></div>
+    <div class="pb-tabs"><button class="btn small ${mode==='2d'?'':'ghost'}" data-m="2d">🗺 평면도</button><button class="btn small ${mode==='3d'?'':'ghost'}" data-m="3d">🧊 3D</button>${mode==='3d'&&R.length>1?R.map((r,i)=>`<button class="btn small ${i===ri?'purple':'ghost'}" data-r="${i}">${esc(r.name||'방 '+(i+1))}</button>`).join(''):''}</div>
+    <div id="pb-c"></div>${stkHTML(s)}
+    ${isMe(s)?'':`<div class="stk-pick"><b>💬 칭찬 스티커 붙이기</b> <small class="hint">하나만 고를 수 있어요 · 다시 누르면 떼요</small><div>${Object.entries(STK).map(([k,v])=>`<button class="stk-b ${s.myStk===k?'on':''}" data-k="${k}">${v[0]} ${v[1]}</button>`).join('')}</div></div>`}
+    <div class="m-actions"><button class="heart-btn big ${s.mine?'on':''}" id="pb-heart">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button><button class="btn ghost" id="pb-close">닫기</button></div></div>`;
+  const show=()=>{modal(html(),{wide:true});const box=$('#pb-c');
     if(mode==='2d')box.appendChild(peerThumb(w,760,540));
-    else{const cv=document.createElement('canvas');cv.style.cssText='width:100%;border:1px solid #e3dff0;border-radius:10px';try{render3D(cv,w.room,(w.items||[]).filter(i=>FURN[i.type]),{yaw:-0.6,pitch:0.85,zoom:1},[760,540]);}catch(e){}box.appendChild(cv);}
+    else{const r=R[ri]||R[0];const cv=document.createElement('canvas');cv.style.cssText='width:100%;border:1px solid #e3dff0;border-radius:10px';try{render3D(cv,r.room,(r.items||[]).filter(i=>FURN[i.type]),{yaw:-0.6,pitch:0.85,zoom:1},[760,540]);}catch(e){}box.appendChild(cv);}
     $$('.pb-tabs [data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;show();});
+    $$('.pb-tabs [data-r]').forEach(b=>b.onclick=()=>{ri=+b.dataset.r;show();});
+    $$('.stk-b').forEach(b=>b.onclick=()=>peerSticker(s,b.dataset.k,show));
     $('#pb-close').onclick=()=>{closeModal();after&&after();};
     $('#pb-heart').onclick=()=>{peerHeart(s,$('#pb-heart'),()=>{const b=$('#pb-heart');if(b){b.className='heart-btn big'+(s.mine?' on':'');b.innerHTML=(s.mine?'❤️':'🤍')+' <span>'+(s.hearts||0)+'</span>';}});};};
   show();
 }
+/* 내 방 게시하기 — 누른 그때 모습만 친구들에게 보여요 */
+function s6Snapshot(){const d=S.s6;if(!d)return null;const rooms=(d.rooms&&d.rooms.length?d.rooms:[{name:d.space,room:d.room,items:d.items}]).map(r=>({name:r.name||'',room:r.room,items:(r.items||[]).filter(i=>FURN[i.type])}));
+  let plan=null;if(rooms.length>1){if(d.plan&&d.plan.length===rooms.length)plan=d.plan;else if(typeof HOMES!=='undefined'&&HOMES[d.home]&&HOMES[d.home].plan&&HOMES[d.home].plan.length===rooms.length)plan=HOMES[d.home].plan;}
+  return{rooms,plan,roomName:d.roomName||'',roomMeaning:d.roomMeaning||'',space:d.space||''};}
+async function publishS6(silent,off){
+  if(!isOnline()){if(!silent)toast(isDemo()?'체험 모드에서는 게시할 수 없어요.':'랭킹 등록(학번 입력)을 해야 친구들 방에 게시할 수 있어요.','bad');return false;}
+  const w=off?null:s6Snapshot();if(!off&&(!w||!w.rooms.some(r=>r.items.length))){if(!silent)toast('가구를 놓은 뒤에 게시해 주세요.','bad');return false;}
+  try{const r=await api({action:'publish',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,w});if(!r.ok)throw new Error(r.err);
+    S.s6.pubTs=off?0:(r.ts||Date.now());if(off)S.s6.pubOff=1;else delete S.s6.pubOff;save();if(!silent)toast(off?'게시를 내렸어요.':'📌 친구들 방에 게시했어요! 친구들이 하트와 칭찬 스티커를 줄 수 있어요.','good');return true;}
+  catch(e){if(!silent)toast('게시하지 못했어요: '+esc(e.message),'bad');return false;}
+}
+function pubStatus(){const t=S.s6&&S.s6.pubTs;return t?`📌 게시됨 · ${new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}<br><small>고친 뒤에는 다시 눌러야 친구들에게 보여요</small>`:'아직 게시하지 않았어요';}
+/* 로그인할 때: 새 하트·스티커 알림 */
+function workNews(st){if(!st||st.hearts==null)return;const h=+st.hearts||0,k=+st.stks||0,ph=S.seenH||0,pk=S.seenK||0;
+  if(h>ph||k>pk){const parts=[];if(h>ph)parts.push(`❤️ 하트 ${h-ph}개`);if(k>pk)parts.push(`💬 칭찬 스티커 ${k-pk}개`);
+    modal(`<div style="text-align:center"><div style="font-size:46px">💌</div><h2 style="margin:4px 0">내 방에 새 소식이 왔어요!</h2><p style="font-size:18px">${parts.join(' · ')}를 받았어요.<br><small class="hint">지금까지 하트 ${h}개 · 스티커 ${k}개</small></p><div class="m-actions" style="justify-content:center"><button class="btn ghost" id="wn-no">닫기</button><button class="btn" id="wn-go">🏠 친구들 방 보기</button></div></div>`);
+    $('#wn-no').onclick=closeModal;$('#wn-go').onclick=()=>{closeModal();PEER_PRESET={cls:'all',tab:'works'};go('peers');};}
+  if(h!==ph||k!==pk){S.seenH=h;S.seenK=k;save();}}
 function renderPeers(){
   if(!isOnline()&&!isDemo()){$('#screen').innerHTML=`<div class="map"><div class="nb">연습 모드에서는 볼 수 없어요.</div></div>`;return;}
-  let tab='status',cls=String(SESSION.cls),data=null,withWorks=false;if(PEER_PRESET){tab=PEER_PRESET.tab||tab;cls=String(PEER_PRESET.cls);PEER_PRESET=null;}
+  let tab='status',cls=String(SESSION.cls),data=null,withWorks=false,sortBy='pop';if(PEER_PRESET){tab=PEER_PRESET.tab||tab;cls=String(PEER_PRESET.cls);PEER_PRESET=null;}
   $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>👀 친구들 — ${esc(SESSION.roomName)}</h2><span id="pe-info" class="hint"></span><button class="btn ghost small" id="pe-ref">↻ 새로고침</button></div><div class="row" id="pe-tabs" style="display:flex;gap:6px;margin:8px 0"><button class="btn small" data-t="status">📊 진행 현황</button><button class="btn ghost small" data-t="dodam">🐣 도담이</button><button class="btn ghost small" data-t="works">🏠 친구들 방</button></div><div id="pe-cls" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div><div id="pe-body"><p class="hint">⏳ 불러오는 중…</p></div></div>`;
   const draw=()=>{if(!$('#pe-body'))return;
     $$('#pe-tabs button').forEach(b=>b.className='btn small'+(b.dataset.t===tab?'':' ghost'));
@@ -5249,13 +5343,18 @@ function renderPeers(){
       const x=s=>s.stars.reduce((a,b)=>a+b,0);
       $('#pe-body').innerHTML=list.length?`<div class="dodam-grid">${list.slice().sort((a,b)=>(b.t?1:0)-(a.t?1:0)||x(b)-x(a)).map(s=>s.t?`<div class="dodam-card t-card">${dodamSVG(110,s.avatar)}<b>${esc(s.nick)}</b><small>👩‍🏫 선생님 도담이</small></div>`:`<div class="dodam-card ${s.cls===String(SESSION.cls)&&s.nick===S.nick?'me':''}">${dodamSVG(110,s.avatar)}<b>${esc(s.nick)}</b><small>${esc(s.cls)}반 · ⭐ ${x(s)}</small></div>`).join('')}</div>`:'<div class="nb">아직 친구가 없어요.</div>';
     }else{
-      const ws=list.filter(s=>s.s6);
-      $('#pe-body').innerHTML=ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room" style="padding:10px"><div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}</div><button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button></div>`).join('')}</div>`:'<div class="nb">아직 「내 방에게 묻다」를 마친 친구가 없어요.</div>';
+      const ws=list.filter(s=>s.s6),hs=ws.filter(x=>!x.t&&(x.hearts||0)>0).slice().sort((x,y)=>y.hearts-x.hearts).slice(0,3),rank=new Map(hs.map((x,i)=>[x,i]));
+      if(sortBy==='pop')ws.sort((x,y)=>(isMe(y)?1:0)-(isMe(x)?1:0)||(y.hearts||0)-(x.hearts||0));else ws.sort((x,y)=>(isMe(y)?1:0)-(isMe(x)?1:0)||(y.t?1:0)-(x.t?1:0));
+      const mine=list.find(isMe);
+      $('#pe-body').innerHTML=`<div class="pe-sort"><button class="btn small ${sortBy==='pop'?'':'ghost'}" data-s="pop">❤️ 인기순</button><button class="btn small ${sortBy==='cls'?'':'ghost'}" data-s="cls">🏫 반·이름순</button><span class="hint">${mine&&mine.hide?'🙈 선생님이 내 방을 친구들에게서 숨겼어요. 선생님께 여쭤 보세요.':!mine||!mine.s6?'📌 6단계에서 <b>친구들 방에 게시</b>를 누르면 내 방도 여기에 나와요.':''}</span></div>`+
+        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}</div>${stkHTML(s)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?'':` <button class="btn ghost small" data-k="${i}">💬 칭찬하기</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
+      $$('#pe-body [data-s]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;draw();});
       $$('#pe-body .pe-c').forEach((el,i)=>{el.appendChild(peerThumb(ws[i].s6,420,300));el.onclick=()=>peerBig(ws[i],()=>draw());});
+      $$('#pe-body [data-k]').forEach(b=>b.onclick=()=>peerBig(ws[+b.dataset.k],()=>draw()));
       $$('#pe-body .heart-btn').forEach(b=>b.onclick=()=>peerHeart(ws[+b.dataset.h],b,()=>draw()));
     }};
   const load=async()=>{try{if(tab==='works')withWorks=true;
-      const r=await api({action:'peers',code:SESSION.room,cls:SESSION.cls,sid:SESSION.sid,works:withWorks});if(!r.ok)throw new Error(r.err);data=r;draw();}
+      const r=await api({action:'peers',code:SESSION.room,cls:SESSION.cls,sid:SESSION.sid,works:withWorks});if(!r.ok)throw new Error(r.err);data=r;draw();if(r.myHearts!=null&&r.myHearts!==S.seenH){S.seenH=r.myHearts;save();}}
     catch(e){if($('#pe-body'))$('#pe-body').innerHTML=`<div class="nb">❌ ${esc(e.message)}</div>`;}};
   $$('#pe-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(tab==='works'&&!withWorks){load();}else if(data)draw();});
   $('#pe-ref').onclick=load;load();
@@ -5443,12 +5542,13 @@ function demoPeers(){
     {roomName:'햇살 놀이터',roomMeaning:'친구와 노는 곳',items:[it('bed',210,10),it('sofa',10,10),it('beanbag',150,200)]},
     {roomName:'나의 작은 우주',roomMeaning:'혼자 집중하는 곳',items:[it('bed',10,150),it('wdesk',150,10),it('armchair',230,200)]}
   ].map(r=>({...r,room:Object.assign(makeRoom(330,360,'bottom','top'),{wall:'#e3eef8',floor:'lwood'}),mood:'calm'}));
-  const students=DEMO_NAMES.map((n,i)=>({cls:String(1+i%3),nick:n,stars:STAGES.map((s,j)=>Math.max(0,Math.min(3,3-Math.floor((j+i*2)/3)+(i%2)))),avatar:{roof:pick(ROOFS,i),body:pick(BODIES,i+2),face:pick(FACES,i),shape:pick(SHAPES,i),chim:pick(CHIMS,i),pet:pick(PETS,i),fx:pick(FXS,i),bg:pick(BGS,i),deco:pick(DECOS,i),acc:'' },hid:'d'+i,hearts:(i*3)%7+(DEMO_H['d'+i]?1:0),mine:!!DEMO_H['d'+i],last:Date.now(),s6:i%4===0?rooms[(i/4|0)%3]:null}));
+  const students=DEMO_NAMES.map((n,i)=>({cls:String(1+i%3),nick:n,stars:STAGES.map((s,j)=>Math.max(0,Math.min(3,3-Math.floor((j+i*2)/3)+(i%2)))),avatar:{roof:pick(ROOFS,i),body:pick(BODIES,i+2),face:pick(FACES,i),shape:pick(SHAPES,i),chim:pick(CHIMS,i),pet:pick(PETS,i),fx:pick(FXS,i),bg:pick(BGS,i),deco:pick(DECOS,i),acc:'' },hid:'d'+i,stk:Object.assign({},i%2?{flow:2,me:1}:{store:1},(window.DEMO_K||{})['d'+i]?{[(window.DEMO_K||{})['d'+i]]:1}:{}),myStk:(window.DEMO_K||{})['d'+i]||'',hearts:(i*3)%7+(DEMO_H['d'+i]?1:0),mine:!!DEMO_H['d'+i],last:Date.now(),s6:i%4===0?rooms[(i/4|0)%3]:null}));
   return students;
 }
 async function demoApi(b){
   const st=demoPeers();
   if(b.action==='heart'){DEMO_H[b.target]=!!b.on;return{ok:true};}
+  if(b.action==='sticker'){window.DEMO_K=window.DEMO_K||{};DEMO_K[b.target]=b.id;return{ok:true};}
   if(b.action==='peers')return{ok:true,classes:['1','2','3'],students:b.works?st:st.map(s=>({...s,s6:null})),me:{}};
   if(b.action==='board'){const xp=s=>s.stars.reduce((a,c)=>a+c,0)*100;const cl=['1','2','3'].map(c=>{const l=st.filter(s=>s.cls===c);return{cls:c,count:l.length,avgXp:Math.round(l.reduce((a,s)=>a+xp(s),0)/l.length)+(c==='1'?200:0)};});
     return{ok:true,classes:cl,total:st.length,online:4,top:st.map(s=>({nick:s.nick,cls:s.cls,xp:xp(s),avatar:s.avatar})).sort((a,c)=>c.xp-a.xp).slice(0,10)};}
