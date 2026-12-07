@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796605211">
+<meta name="dodam-build" content="1796605655">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -452,6 +452,8 @@ const PC={murphy:['접으면 방이 넓어져요','매일 접고 펴야 해서 �
 const ELEC=['tvstand','projector','kfridge','washer','dryer','purifier','purifier2','arcade','speaker','microcart','standdesk'];
 function outletPt(room,o){const p=o.pos+5;return o.wall==='left'?[0,p]:o.wall==='right'?[room.W,p]:o.wall==='top'?[p,0]:[p,room.H];}
 function rectOf(it){const[w,h]=effDims(it);return{x:it.x,y:it.y,w,h};}
+/* 비스듬히 돌린 가구가 실제로 차지하는 네모 (겹침·배치 점검용) */
+function hitRect(it){const r=rectOf(it),a=(it.ang||0)*Math.PI/180;if(!a)return r;const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),w=r.w*c+r.h*s,h=r.w*s+r.h*c;return{x:r.x+r.w/2-w/2,y:r.y+r.h/2-h/2,w,h};}
 function inter(a,b){return a.x<b.x+b.w-0.5&&b.x<a.x+a.w-0.5&&a.y<b.y+b.h-0.5&&b.y<a.y+a.h-0.5;}
 function inside(a,room){return a.x>=-0.5&&a.y>=-0.5&&a.x+a.w<=room.W+0.5&&a.y+a.h<=room.H+0.5;}
 function wallLen(room,wall){return(wall==='top'||wall==='bottom')?room.W:room.H;}
@@ -515,7 +517,7 @@ function doorDrawSVG(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,
   return s;}
 function analyze(room,items){
   const W=[];const solid=items.filter(i=>!FURN[i.type].rug&&!FURN[i.type].float&&!(FURN[i.type].top&&baseOf(i,items)>0));
-  const R=new Map(items.map(i=>[i.id,rectOf(i)]));
+  const R=new Map(items.map(i=>[i.id,hitRect(i)]));
   const nm=i=>shortName(i.type);
   for(let a=0;a<solid.length;a++)for(let b=a+1;b<solid.length;b++){
     if(inter(R.get(solid[a].id),R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
@@ -687,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796605211;
+const BUILD_ID=1796605655;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -742,9 +744,9 @@ function drawPlanCanvas(ctx,room,items,x,y,w,h){
   ctx.setLineDash([4,3]);ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.2;ctx.beginPath();dg.arc.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle='#6d4c41';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(dg.P[0],dg.P[1]);ctx.lineTo(dg.open[0],dg.open[1]);ctx.stroke();
   const ord=orderItems(items);
-  ord.forEach(it=>{const f=FURN[it.type],r=rectOf(it);ctx.fillStyle=itColor(it);ctx.globalAlpha=f.rug?0.85:1;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,f.rug?10:4);else ctx.rect(r.x,r.y,r.w,r.h);ctx.fill();if(f.rug&&it.pat&&it.pat!=='plain'){ctx.save();ctx.clip();ctx.translate(r.x,r.y);patShapes(it.pat,r.w,r.h,itColor(it)).forEach(q=>{ctx.fillStyle=q.f;ctx.globalAlpha=q.a||.9;if(q.t==='r')ctx.fillRect(q.x,q.y,q.w,q.h);else{ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}});ctx.restore();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,10);else ctx.rect(r.x,r.y,r.w,r.h);}ctx.globalAlpha=1;ctx.strokeStyle=shade(itColor(it),-0.35);ctx.lineWidth=1.5;ctx.stroke();
+  ord.forEach(it=>{const f=FURN[it.type],r=rectOf(it);ctx.save();if(it.ang){ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.rotate(it.ang*Math.PI/180);ctx.translate(-r.x-r.w/2,-r.y-r.h/2);}ctx.fillStyle=itColor(it);ctx.globalAlpha=f.rug?0.85:1;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,f.rug?10:4);else ctx.rect(r.x,r.y,r.w,r.h);ctx.fill();if(f.rug&&it.pat&&it.pat!=='plain'){ctx.save();ctx.clip();ctx.translate(r.x,r.y);patShapes(it.pat,r.w,r.h,itColor(it)).forEach(q=>{ctx.fillStyle=q.f;ctx.globalAlpha=q.a||.9;if(q.t==='r')ctx.fillRect(q.x,q.y,q.w,q.h);else{ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}});ctx.restore();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,10);else ctx.rect(r.x,r.y,r.w,r.h);}ctx.globalAlpha=1;ctx.strokeStyle=shade(itColor(it),-0.35);ctx.lineWidth=1.5;ctx.stroke();
     if(f.icon){const fs=Math.min(30,Math.min(r.w,r.h)*0.5);ctx.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.icon,r.x+r.w/2,r.y+r.h/2-(r.h>=40?5:0));}
-    if(r.w>=60&&r.h>=40||f.rug){ctx.fillStyle='#3b3433';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(shortName(it.type),r.x+r.w/2,r.y+r.h/2+(f.icon?16:0));}});
+    if(r.w>=60&&r.h>=40||f.rug){ctx.fillStyle='#3b3433';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(shortName(it.type),r.x+r.w/2,r.y+r.h/2+(f.icon?16:0));}ctx.restore();});
   ctx.restore();
 }
 
