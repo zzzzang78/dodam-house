@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796618484">
+<meta name="dodam-build" content="1796619072">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796618484;
+const BUILD_ID=1796619072;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2228,7 +2228,7 @@ if(fbCfg()&&T.pw){showApp(false);adminApi({action:'adminCheck'}).then(enter).cat
 /* 개발자 도구 단축키·우클릭 막기 (학생 화면 전용, 완전히 막을 수는 없어요) */
 (function(){
   if(/teacher/.test(location.pathname))return;
-  let last=0;const msg=()=>{const n=Date.now();if(n-last<3000)return;last=n;try{toast('🙅 여기서는 코드 보기를 쓸 수 없어요. 집 짓기에 집중해요!');}catch(e){}};
+  let last=0;const msg=()=>{if(window.eggPop&&!navigator.webdriver)return;const n=Date.now();if(n-last<3000)return;last=n;try{toast('🙅 여기서는 코드 보기를 쓸 수 없어요. 집 짓기에 집중해요!');}catch(e){}};
   document.addEventListener('keydown',e=>{if(window.DEV_OPEN)return;const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
     if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')||(c&&k==='S')){e.preventDefault();e.stopPropagation();msg();}},true);
   document.addEventListener('contextmenu',e=>{if(window.DEV_OPEN)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;e.preventDefault();msg();},true);
@@ -2378,18 +2378,40 @@ if(!/teacher/.test(location.pathname))setInterval(()=>{try{if(typeof S==='undefi
   if(!(S.easter&&S.easter.solved)&&((S.easter&&S.easter.lock)||(S.owned||[]).includes('hat:agent'))){S.easter=Object.assign({},S.easter,{solved:S.easter&&S.easter.quest||Date.now(),trap:S.easter&&S.easter.trap||Date.now()});delete S.easter.lock;['shape:bald','bg:monitor'].forEach(x=>{if(!S.owned.includes(x))S.owned.push(x);});save();return;}
   if(EGG_LOCKED()&&eggApplyLock(S)){save();try{renderHeader();}catch(e){}}}catch(e){}},1500);
 
+
+/* --- 개발자 도구를 누르면: 컴퓨터 속 도담이가 크게 튀어나와 "꺼내줘!!" (화면 흔들림 + 소리) --- */
+let EGG_POP_T=0;
+function eggSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=eggSound.ac||(eggSound.ac=new AC());if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime,g=ac.createGain();g.gain.value=.18;g.connect(ac.destination);
+  const tone=(f1,f2,st,du,type)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f1,t+st);o.frequency.exponentialRampToValueAtTime(f2,t+st+du);
+    e.gain.setValueAtTime(0,t+st);e.gain.linearRampToValueAtTime(1,t+st+.02);e.gain.exponentialRampToValueAtTime(.001,t+st+du);o.connect(e);e.connect(g);o.start(t+st);o.stop(t+st+du+.05);};
+  /* 지지직 → 띠용(튀어나옴) → 삐삐(꺼내줘) */
+  const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const ng=ac.createGain();ng.gain.value=.5;n.buffer=b;n.connect(ng);ng.connect(g);n.start(t);
+  tone(180,900,.18,.28,'sawtooth');tone(900,420,.46,.22,'triangle');
+  [0,1,2].forEach(i=>{tone(1250,1250,.78+i*.17,.12,'square');tone(940,940,.86+i*.17,.07,'square');});
+}catch(e){}}
+function eggPop(){const now=Date.now();if(now-EGG_POP_T<4000||document.querySelector('.egg-pop'))return;EGG_POP_T=now;
+  const av={...((typeof S!=='undefined'&&S&&S.avatar)||{}),shape:'bald',bg:'monitor'};
+  const d=document.createElement('div');d.className='egg-pop';
+  d.innerHTML=`<div class="egg-pop-in"><div class="egg-pop-dodam">${dodamSVG(340,av)}</div><div class="egg-pop-txt">꺼내줘!!! 😭</div><div class="egg-pop-sub">개발자 도구를 열었더니 컴퓨터 속에 갇혔어…<br>콘솔 속 <b>비밀 암호</b>를 풀면 꺼낼 수 있대! 🔍</div><button class="btn egg-pop-ok">알겠어, 꺼내 줄게!</button></div>`;
+  document.body.appendChild(d);document.body.classList.remove('egg-shake');void document.body.offsetWidth;document.body.classList.add('egg-shake');
+  eggSound();const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),250);document.body.classList.remove('egg-shake');};
+  d.querySelector('.egg-pop-ok').onclick=close;d.onclick=e=>{if(e.target===d)close();};setTimeout(()=>{if(d.isConnected)close();},6000);}
+window.eggPop=eggPop;
+
 /* --- 개발자 도구를 열었는지 알아채기 --- */
 (function(){
   if(/teacher/.test(location.pathname)||navigator.webdriver)return;
   /* 1) 단축키: F12, Ctrl+Shift+I/J/C, Ctrl+U */
   document.addEventListener('keydown',e=>{const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
-    if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U'))setTimeout(eggTrap,300);},true);
+    if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')){eggPop();setTimeout(eggTrap,300);}},true);
   /* 2) 메뉴로 열어도: 콘솔이 열려 있으면 표 그리기가 확 느려지는 걸로 알아채요 */
   const big=Array.from({length:60},(_,i)=>({a:i,b:'도담이'+i,c:i*3}));let hit=0;
   const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.avatar||S.teacher)return;
     const t0=performance.now();console.table(big);const t1=performance.now();console.log(big);const t2=performance.now();console.clear();
     const tb=t1-t0,lg=Math.max(.05,t2-t1);hit=(tb>4&&tb>lg*8)?hit+1:0;
-    if(hit>=2){clearInterval(t);eggTrap();setTimeout(()=>{try{window.__eggHello&&window.__eggHello();}catch(e){}},200);}},1500);
+    if(hit>=2){clearInterval(t);eggTrap();eggPop();setTimeout(()=>{try{window.__eggHello&&window.__eggHello();}catch(e){}},200);}},1500);
 })();
 
 /* --- 코나미 커맨드: ↑↑↓↓←→←→BA --- */
