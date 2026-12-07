@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796607127">
+<meta name="dodam-build" content="1796607614">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796607127;
+const BUILD_ID=1796607614;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2227,6 +2227,106 @@ if(fbCfg()&&T.pw){showApp(false);adminApi({action:'adminCheck'}).then(enter).cat
   document.addEventListener('keydown',e=>{const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
     if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')||(c&&k==='S')){e.preventDefault();e.stopPropagation();msg();}},true);
   document.addEventListener('contextmenu',e=>{const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;e.preventDefault();msg();},true);
+})();
+
+/* ===== 이스터에그: 개발자 도구를 열어 본 친구들을 위한 비밀 ===== */
+/* 🧩 여기까지 코드를 읽었다면 대단해! 하지만 정답은 여기 그대로 적혀 있지 않아 :) */
+
+/* --- 비밀 모자: 코드 탐정 중절모 (암호를 푼 사람만 상점에 보여요) --- */
+HATS.agent=['🕵️ 코드 탐정 모자',0];
+const SECRET_AV={'hat:agent':1};
+const _hatSVGegg=hatSVG;
+hatSVG=function(k){
+  if(k!=='agent')return _hatSVGegg(k);
+  return `<g transform="translate(32 8) rotate(-10) scale(1.08) translate(-32 -8)"><ellipse cx="32" cy="8.4" rx="12" ry="2.8" fill="#2f2a2a"/><path d="M24.6 8.4 Q24.4 -1 27.5 -3 Q30 -1.4 32 -3.4 Q34 -1.4 36.5 -3 Q39.6 -1 39.4 8.4 Z" fill="#3b3433"/><rect x="24.8" y="3.6" width="14.4" height="2.8" fill="#1b1b1b"/><text x="32" y="5.9" font-size="2.6" text-anchor="middle" fill="#5cff8a" font-family="monospace" font-weight="700">&lt;/&gt;</text><path d="M27.8 -2.2 Q28.6 1 28 3.4" stroke="#575050" stroke-width=".7" fill="none"/></g>`;
+};
+
+/* --- 비밀 암호 퀘스트 --- */
+(function(){
+  if(/teacher/.test(location.pathname))return;
+  /* 조각 3은 거꾸로 숨겨 뒀어요 */
+  const P3=['다','선','이','집'];
+  const SECRET_HASH=4203476215; /* 정답 그 자체는 여기 없어요 */
+  const h=s=>{let x=0;for(const c of s)x=(Math.imul(x,31)+c.codePointAt(0))|0;return x>>>0;};
+  const norm=s=>String(s||'').replace(/[\s'"`.,!?~]/g,'');
+  const hello=()=>{
+    const art=[
+      '        /\\',
+      '       /  \\      🏠 도담이네 집 짓기',
+      '      /____\\',
+      '      | •ᴗ• |    어? 코드를 열어 봤구나!',
+      '      |_____|    궁금한 걸 찾아보는 마음, 진짜 개발자의 시작이야 👍',
+    ].join('\n');
+    console.log('%c'+art,'color:#ff8a65;font-weight:700;font-size:13px;line-height:1.35');
+    console.log('%c🔍 비밀 퀘스트','background:#3b3433;color:#5cff8a;font-size:15px;font-weight:700;padding:4px 10px;border-radius:6px');
+    console.log('%c이 사이트 안에 암호 조각 3개가 숨어 있어.\n'+
+      '  🧩 조각 1 — 집의 설계도(페이지 소스) 맨 위 주석을 살펴봐\n'+
+      '  🧩 조각 2 — Elements 탭에서 <body> 태그를 자세히 봐\n'+
+      '  🧩 조각 3 — 여기 콘솔에 도담이.조각3() 을 입력해 봐\n'+
+      '세 조각을 순서대로 이어서 암호("…") 라고 입력하면 특별한 선물이 있어 🎁',
+      'color:#3b3433;font-size:12.5px;line-height:1.6');
+    console.log('%c⚠️ 여기서 코인이나 별 숫자를 바꾸면 서버가 다 알아채요. 정직한 건축가가 최고의 건축가!','color:#d9534f;font-size:12px');
+  };
+  try{setTimeout(hello,1200);}catch(e){}
+  window['도담이']={
+    조각3(){console.log('%c🧩 조각 3: '+P3.join(''),'font-size:14px;font-weight:700;color:#5c9ded');
+      console.log('%c…어라? 글자가 이상하지? 집은 아래부터 짓는 거야. 거꾸로 읽어 봐!','color:#7a6f6b');return '🤔';},
+    안녕(){console.log('도담이: 안녕! 오늘도 멋진 집 짓자 🏠');return '👋';}
+  };
+  window['암호']=function(ans){
+    const a=norm(ans);
+    if(!a){console.log('사용법: 암호("조각1조각2조각3")');return '🔒';}
+    if(h(a)!==SECRET_HASH){console.log('%c땡! 🙅 조각을 다시 확인해 봐. (띄어쓰기는 상관없어)','color:#d9534f;font-size:13px');return '❌';}
+    if(typeof S==='undefined'||!S){console.log('먼저 로그인해야 선물을 받을 수 있어!');return '🔑';}
+    const got=(S.owned||[]).includes('hat:agent');
+    if(!got){S.owned=(S.owned||[]).concat('hat:agent');S.easter=Object.assign({},S.easter,{quest:Date.now()});try{save();}catch(e){}}
+    console.log('%c🎉 정답! "'+String(ans).trim()+'" — 건축도, 공부도 마찬가지야.','background:#fff4c2;color:#3b3433;font-size:14px;font-weight:700;padding:4px 8px');
+    console.log(got?'이미 선물을 받았어. 상점 → 🎩 머리에서 써 볼 수 있어!':'🕵️ [코드 탐정 모자]를 얻었어! 상점 → 🎩 머리에서 써 봐. 친구들한테 암호는 비밀~');
+    try{if(!got){toast('🕵️ 비밀 암호 해독 성공! <b>코드 탐정 모자</b>를 얻었어요','good');confetti();}}catch(e){}
+    return '🔓';
+  };
+})();
+
+/* --- 코나미 커맨드: ↑↑↓↓←→←→BA --- */
+(function(){
+  if(/teacher/.test(location.pathname))return;
+  const SEQ=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let i=0;
+  document.addEventListener('keydown',e=>{
+    const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;
+    const k=e.key&&e.key.length===1?e.key.toLowerCase():e.key;
+    i=(k===SEQ[i])?i+1:(k===SEQ[0]?1:0);
+    if(i===SEQ.length){i=0;dance();}
+  });
+  function dance(){
+    if(document.querySelector('.egg-dance'))return;
+    const av=(typeof S!=='undefined'&&S&&S.avatar)||{};
+    const d=document.createElement('div');d.className='egg-dance';
+    d.innerHTML=`<div class="egg-dodam">${dodamSVG(150,av)}</div><div class="egg-txt">🕺 도담이 댄스 타임! 💃</div>`;
+    document.body.appendChild(d);
+    try{confetti();setTimeout(confetti,1300);}catch(e){}
+    try{toast('🎮 비밀 커맨드 발견! 도담이가 신났어요','good');}catch(e){}
+    setTimeout(()=>d.remove(),4200);
+  }
+})();
+
+/* --- 콘솔에서 코인을 몰래 바꾸면 장난 메시지 --- */
+(function(){
+  if(/teacher/.test(location.pathname))return;
+  let base=null,ref=null,grace=0;
+  if(typeof applyBonus==='function'){const _ab=applyBonus;applyBonus=function(){const b0=typeof S!=='undefined'&&S?S.bonusClaimed:0;const r=_ab.apply(this,arguments);if(typeof S!=='undefined'&&S&&S.bonusClaimed!==b0)base=Number(S.coins)||0;return r;};}
+  setInterval(()=>{
+    if(typeof S==='undefined'||!S||S.teacher){base=null;return;}
+    const c=Number(S.coins)||0;
+    if(S!==ref||base===null||Date.now()<grace){ref=S;base=c;return;}
+    if(c-base>600){
+      S.coins=base;try{renderHeader();}catch(e){}
+      console.log('%c들켰다! 🕵️','font-size:22px;font-weight:900;color:#d9534f');
+      console.log('%c코인을 몰래 바꾸려고 했지? 도담이 경비원이 다 봤어 👀\n정직한 건축가가 최고의 건축가야. 코인은 원래대로 돌려놨어!\n(진짜 실력을 보여 주고 싶다면 → 비밀 퀘스트를 풀어 봐 🔍)','font-size:13px;line-height:1.6');
+      try{toast('👀 들켰다! 코인을 몰래 바꾸면 도담이 경비원이 알아채요. 원래대로 돌려놨어요','bad');}catch(e){}
+      return;
+    }
+    base=c;
+  },700);
 })();
 
 </script>
