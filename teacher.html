@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796605655">
+<meta name="dodam-build" content="1796606402">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796605655;
+const BUILD_ID=1796606402;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1389,14 +1389,29 @@ const AURAS={none:['없음',0,'오라를 빼요'],spark:['✨ 반짝 오라',100
 const _avTopTierW=avTopTier; /* 입은 아이템 기준 등급(예전 방식) */
 function itemPrice(k,v){if(!v||v==='none')return 0;if(k==='acc')return ACCS[v]?ACCS[v].p:0;if(k==='roof')return(ROOFS[v]||[0,0])[1];if(k==='body')return(BODIES[v]||[0,0])[1];return((AV_TABLES[k]||{})[v]||[0,0])[1]||0;}
 function ownedTopTier(st){let t=0;(st&&st.owned||[]).forEach(id=>{const i=String(id).indexOf(':');if(i<0)return;const k=id.slice(0,i),v=id.slice(i+1);if(k==='f'||k==='set'||k==='wpat'||k==='wall'||k==='floor'||k==='wdeco')return;t=Math.max(t,itemPrice(k,v));});return t;}
-avTopTier=function(av){if(!av)return 0;if(av.aura===undefined)return _avTopTierW(av);return AURAS[av.aura]?AURAS[av.aura][1]:0;};
+avTopTier=function(av){if(!av||!av.aura)return 0;return AURAS[av.aura]?AURAS[av.aura][1]:0;}; /* 오라는 직접 끼웠을 때만 */
 /* 처음 한 번: 지금 반짝이던 친구는 그 오라를 그대로 끼워 줘요 */
-function migrateAura(st){if(!st||!st.avatar||st.avatar.aura!==undefined)return false;const t=_avTopTierW(st.avatar);st.avatar.aura=t>=500?'rainbow':t>=200?'gold':t>=100?'spark':'none';return true;}
+function migrateAura(st){if(!st||!st.avatar||st.auraV===2)return false;st.avatar.aura='none';st.auraV=2;return true;} /* 한 번: 자동으로 켜졌던 오라를 꺼요 (원하면 상점 💫 오라 칸에서 끼워요) */
 /* 같은 화면에 도담이가 여럿 있어도 무지개·금빛 그라데이션이 늘 보이게 (SVG id를 그림마다 다르게) */
 let DODAM_UID=0;
 const _dodamSVG9=dodamSVG;
 dodamSVG=function(size=52,av){const s=_dodamSVG9(size,av);if(s.indexOf('id="dodam')<0)return s;const u=(++DODAM_UID).toString(36);
   return s.replace(/id="(dodam[A-Za-z0-9]+)"/g,(m,a)=>`id="${a}_${u}"`).replace(/url\(#(dodam[A-Za-z0-9]+)\)/g,(m,a)=>`url(#${a}_${u})`);};
+/* 무지개(신화) 오라: 보라 점선 원 대신 몸을 따라 빛나는 무지개 테두리 */
+const _rareAuraShape10=rareAuraShape;
+rareAuraShape=function(t,bs){if(t<500)return _rareAuraShape10(t,bs);
+  const raw=bodyShapeSVG(bs,'#fff','soft');
+  const glow=raw.replace(/fill="[^"]*"/g,'fill="none"').replace(/stroke="[^"]*"/g,'stroke="url(#dodamAurR)"').replace(/stroke-width="[^"]*"/g,'stroke-width="5"');
+  const line=raw.replace(/fill="[^"]*"/g,'fill="url(#dodamAurF)"').replace(/stroke="[^"]*"/g,'stroke="url(#dodamAurR)"').replace(/stroke-width="[^"]*"/g,'stroke-width="1.6"');
+  const C=['#ff5c8a','#ffb74d','#ffee58','#66e08a','#4fc3f7','#b388ff','#ff5c8a'];
+  return `<defs><linearGradient id="dodamAurR" gradientUnits="userSpaceOnUse" x1="6" y1="18" x2="58" y2="66">${C.map((c,i)=>`<stop offset="${(i/(C.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}<animateTransform attributeName="gradientTransform" type="rotate" from="0 32 44" to="360 32 44" dur="5s" repeatCount="indefinite"/></linearGradient>
+    <linearGradient id="dodamAurF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1e3" stop-opacity=".35"/><stop offset=".5" stop-color="#fff6c2" stop-opacity=".25"/><stop offset="1" stop-color="#cfe9ff" stop-opacity=".35"/></linearGradient>
+    <filter id="dodamAurB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter></defs>
+    <g transform="translate(32 44) scale(1.17) translate(-32 -44)" filter="url(#dodamAurB)" opacity=".7">${glow}<animate attributeName="opacity" values=".45;.85;.45" dur="2.4s" repeatCount="indefinite"/></g>
+    <g transform="translate(32 44) scale(1.12) translate(-32 -44)" opacity=".9">${line}</g>`;};
+/* 오라 빛이 그림 밖으로 잘리지 않게 */
+const _dodamSVG11=dodamSVG;
+dodamSVG=function(size=52,av){let s=_dodamSVG11(size,av);if(av&&(av.aura==='rainbow'||av.aura==='gold')&&s.indexOf('overflow:visible')<0)s=s.replace('style="flex:0 0 auto','style="overflow:visible;flex:0 0 auto');return s;};
 
 /* ===================== 가구 추가: 돌봄·아기 / 재택·유튜버 / 형제 방 / 기타 ===================== */
 FCAT.care={name:'돌봄·아기',icon:'🤝'};
