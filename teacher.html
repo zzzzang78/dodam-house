@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796343396">
+<meta name="dodam-build" content="1796601370">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -73,6 +73,10 @@ table.tb{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
 #toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 .toast{background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;transition:.4s}.toast.good{background:var(--ok)}.toast.bad{background:var(--warn)}.toast.out{opacity:0}
 .rp-box{background:#e8f4ff;border-left:4px solid #5aa9e6;border-radius:10px;padding:8px 12px;margin:6px 0 8px;font-size:15px}
+.rp-coins{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.rp-coins .chip{border:2px solid #e3dff0;background:#fff;border-radius:999px;padding:4px 12px;font:inherit;cursor:pointer}.rp-coins .chip.on{background:#fff3c4;border-color:#f0b400;font-weight:700}
+.rp-done{display:block;padding:8px 10px;background:#eefaf1;border:2px solid #bfe8c9;border-radius:10px;cursor:pointer;margin:6px 0}
+.mst{display:inline-block;border-radius:999px;padding:1px 8px;background:#eee;font-size:12px;font-weight:700;color:#555}.mst.new{background:#ffe3ec;color:#c2185b}.mst.done{background:#d9f5e0;color:#1b7a36}
+.card.mail-done{opacity:.75;background:#f6fbf7}.btn.green{background:#43a047;color:#fff}.filters.mf{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -420,12 +424,18 @@ const shortName=t=>FURN[t].name.replace(/\(.*?\)/g,'').trim();
 /* ===================== 방 편집기 기하 ===================== */
 const FRONT=[[0,1],[-1,0],[0,-1],[1,0]];
 function T$(sel,v){const e=document.querySelector(sel);if(e)e.textContent=v;}
-const SZ_STEPS=[0.6,0.8,1,1.25,1.5],SZ_RUG=[0.6,0.8,1,1.25,1.5,2];
+const SZ_STEPS=[0.6,0.7,0.8,0.9,1,1.1,1.25,1.4,1.5],SZ_RUG=[0.6,0.8,1,1.25,1.5,2];
 const SWATCH=['#e57373','#f48fb1','#ffb74d','#ffd54f','#aed581','#66bb6a','#4db6ac','#64b5f6','#7986cb','#ba68c8','#a1887f','#d7c4a3','#f5f0e6','#90a4ae','#546e7a','#37474f'];
 const RUGPAT={plain:'무늬 없음',stripe:'줄무늬',check:'체크',dot:'물방울',flower:'꽃무늬',border:'테두리',rainbow:'무지개'};
 const szOf=it=>it.sz&&it.sz!==1?it.sz:1;
+/* 겹쳐 놓기: top 가구(작은 소품·방석)는 침대·책상·식탁·서랍장 위에 올릴 수 있어요 */
+const SURF_RE=/침대|책상|테이블|식탁|서랍|수납|선반|협탁|콘솔|사이드보드|조리대|아일랜드|싱크|교환대|정리함|트렁크|벤치/;
+function surfH(f){if(!f)return 0;if(f.surf)return f.surf;if(f.rug||f.float||f.tall||f.top)return 0;if(f.z<30||f.z>115)return 0;return SURF_RE.test((f.g||'')+' '+f.name)?f.z:0;}
+function baseOf(it,items){const f=FURN[it.type];if(!f||!f.top)return 0;const r=rectOf(it),cx=r.x+r.w/2,cy=r.y+r.h/2;let b=0;
+  (items||[]).forEach(o=>{if(o===it||o.id===it.id||!FURN[o.type])return;const h=surfH(FURN[o.type])*szOf(o);if(!h)return;const q=rectOf(o);if(cx>q.x&&cx<q.x+q.w&&cy>q.y&&cy<q.y+q.h)b=Math.max(b,h);});return b;}
+function orderItems(items){const L=items.filter(i=>FURN[i.type]);const up=new Set(L.filter(i=>baseOf(i,L)>0));return L.filter(i=>FURN[i.type].rug).concat(L.filter(i=>!FURN[i.type].rug&&!up.has(i)),L.filter(i=>up.has(i)));}
 function effDims(it){const f=FURN[it.type],s=szOf(it),w=s===1?f.w:Math.max(10,Math.round(f.w*s/5)*5),h=s===1?f.h:Math.max(10,Math.round(f.h*s/5)*5);return it.rot%2?[h,w]:[w,h];}
-const itColor=it=>it.col||FURN[it.type].color;
+const itColor=it=>it.col||(typeof toneColor==='function'&&toneColor(it))||FURN[it.type].color;
 const VAXES={
   mat:{n:'소재',o:{wood:['🪵 원목','튼튼하고 오래 써요','비싸고 무거워요',1.5],ply:['📦 합판','값이 싸고 가벼워요','습기에 약해요',.7]}},
   edge:{n:'모서리',o:{round:['⚪ 둥근 모서리','부딪쳐도 덜 다쳐요','자리를 조금 더 차지해요',1.05],sharp:['◼ 각진 모서리','깔끔하고 공간을 알뜰히 써요','어린 동생·반려동물은 다칠 수 있어요',1]}},
@@ -503,7 +513,7 @@ function doorDrawSVG(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,
     const m=at(d.pos+w/2,20);s+=`<text x="${m[0]}" y="${m[1]+4}" font-size="13" text-anchor="middle" fill="#8d6e63">↔</text>`;}
   return s;}
 function analyze(room,items){
-  const W=[];const solid=items.filter(i=>!FURN[i.type].rug&&!FURN[i.type].float);
+  const W=[];const solid=items.filter(i=>!FURN[i.type].rug&&!FURN[i.type].float&&!(FURN[i.type].top&&baseOf(i,items)>0));
   const R=new Map(items.map(i=>[i.id,rectOf(i)]));
   const nm=i=>shortName(i.type);
   for(let a=0;a<solid.length;a++)for(let b=a+1;b<solid.length;b++){
@@ -669,12 +679,14 @@ const ROOFS={'#ffa88a':['기본 코랄',0],'#ff8a65':['주황',0],'#5c9ded':['�
 const BODIES={'#fff0c4':['기본 크림',0],'#ffd27a':['노랑',0],'#b2dfdb':['민트',30],'#bbdefb':['하늘',30],'#e1bee7':['라벤더',30],'#ffccbc':['복숭아',30],'#fafafa':['하양',30]};
 const PREM_WALLS=[['#2c3566','밤하늘',80],['#ffcfe3','솜사탕',50],['#c5f2d9','민트 크림',50]];
 const PREM_FLOORS=['marble','check'];
-const MAX_XP=8*3*100+8*50,MAX_LV=1+Math.floor(MAX_XP/300);
-function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(id=>s+=Math.max(0,Math.min(3,(st.stars||{})[id]||0)));return s*100+Math.min(8,(st.badges||[]).length)*50;}
+/* 탐험(집 지식·건설 기술) 별도 경험치에 들어가요: 별 하나에 EX_XP */
+const EX_XP=30;let MAX_XP=8*3*100+8*50,MAX_LV=1+Math.floor(MAX_XP/300);
+const exStarSum=st=>Object.values((st&&st.explore)||{}).reduce((a,v)=>a+Math.max(0,Math.min(3,Number(v)||0)),0);
+function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(id=>s+=Math.max(0,Math.min(3,(st.stars||{})[id]||0)));return s*100+Math.min(8,(st.badges||[]).length)*50+exStarSum(st)*EX_XP;}
 
 </script>
 <script>
-const BUILD_ID=1796343396;
+const BUILD_ID=1796601370;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -728,7 +740,7 @@ function drawPlanCanvas(ctx,room,items,x,y,w,h){
   const d=room.door,dr=ob.band(d.wall,d.pos,d.width),dg=doorGeom(room);ctx.fillStyle=fl.c;ctx.fillRect(dr.x,dr.y,dr.w,dr.h);
   ctx.setLineDash([4,3]);ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.2;ctx.beginPath();dg.arc.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle='#6d4c41';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(dg.P[0],dg.P[1]);ctx.lineTo(dg.open[0],dg.open[1]);ctx.stroke();
-  const ord=items.filter(i=>FURN[i.type].rug).concat(items.filter(i=>!FURN[i.type].rug));
+  const ord=orderItems(items);
   ord.forEach(it=>{const f=FURN[it.type],r=rectOf(it);ctx.fillStyle=itColor(it);ctx.globalAlpha=f.rug?0.85:1;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,f.rug?10:4);else ctx.rect(r.x,r.y,r.w,r.h);ctx.fill();if(f.rug&&it.pat&&it.pat!=='plain'){ctx.save();ctx.clip();ctx.translate(r.x,r.y);patShapes(it.pat,r.w,r.h,itColor(it)).forEach(q=>{ctx.fillStyle=q.f;ctx.globalAlpha=q.a||.9;if(q.t==='r')ctx.fillRect(q.x,q.y,q.w,q.h);else{ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill();}});ctx.restore();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,10);else ctx.rect(r.x,r.y,r.w,r.h);}ctx.globalAlpha=1;ctx.strokeStyle=shade(itColor(it),-0.35);ctx.lineWidth=1.5;ctx.stroke();
     if(f.icon){const fs=Math.min(30,Math.min(r.w,r.h)*0.5);ctx.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.icon,r.x+r.w/2,r.y+r.h/2-(r.h>=40?5:0));}
     if(r.w>=60&&r.h>=40||f.rug){ctx.fillStyle='#3b3433';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(shortName(it.type),r.x+r.w/2,r.y+r.h/2+(f.icon?16:0));}});
@@ -1369,6 +1381,96 @@ neckSVG=function(k,body){const s=_neckSVG8(k,body);if(!s||k==='cape')return s;co
   return `<g transform="translate(32 ${Y+(NECK_OY[k]||0)}) scale(${sc}) translate(-32 -31.5)">${s2}</g>`;};
 const _dodamSVG8=dodamSVG;
 dodamSVG=function(size=52,av){CUR_BS=(av&&av.bshape)||'box';return _dodamSVG8(size,av);};
+/* ===== 오라: 자동이 아니라 직접 끼우고 빼요 (가진 아이템 중 가장 높은 등급까지 열려요) ===== */
+const AURAS={none:['없음',0,'오라를 빼요'],spark:['✨ 반짝 오라',100,'희귀(100) 아이템을 가지면 열려요'],gold:['🌟 황금 오라',200,'전설(200) 아이템을 가지면 열려요'],rainbow:['🌈 무지개 오라',500,'신화(500) 아이템을 가지면 열려요']};
+const _avTopTierW=avTopTier; /* 입은 아이템 기준 등급(예전 방식) */
+function itemPrice(k,v){if(!v||v==='none')return 0;if(k==='acc')return ACCS[v]?ACCS[v].p:0;if(k==='roof')return(ROOFS[v]||[0,0])[1];if(k==='body')return(BODIES[v]||[0,0])[1];return((AV_TABLES[k]||{})[v]||[0,0])[1]||0;}
+function ownedTopTier(st){let t=0;(st&&st.owned||[]).forEach(id=>{const i=String(id).indexOf(':');if(i<0)return;const k=id.slice(0,i),v=id.slice(i+1);if(k==='f'||k==='set'||k==='wpat'||k==='wall'||k==='floor'||k==='wdeco')return;t=Math.max(t,itemPrice(k,v));});return t;}
+avTopTier=function(av){if(!av)return 0;if(av.aura===undefined)return _avTopTierW(av);return AURAS[av.aura]?AURAS[av.aura][1]:0;};
+/* 처음 한 번: 지금 반짝이던 친구는 그 오라를 그대로 끼워 줘요 */
+function migrateAura(st){if(!st||!st.avatar||st.avatar.aura!==undefined)return false;const t=_avTopTierW(st.avatar);st.avatar.aura=t>=500?'rainbow':t>=200?'gold':t>=100?'spark':'none';return true;}
+/* 같은 화면에 도담이가 여럿 있어도 무지개·금빛 그라데이션이 늘 보이게 (SVG id를 그림마다 다르게) */
+let DODAM_UID=0;
+const _dodamSVG9=dodamSVG;
+dodamSVG=function(size=52,av){const s=_dodamSVG9(size,av);if(s.indexOf('id="dodam')<0)return s;const u=(++DODAM_UID).toString(36);
+  return s.replace(/id="(dodam[A-Za-z0-9]+)"/g,(m,a)=>`id="${a}_${u}"`).replace(/url\(#(dodam[A-Za-z0-9]+)\)/g,(m,a)=>`url(#${a}_${u})`);};
+
+/* ===================== 가구 추가: 돌봄·아기 / 재택·유튜버 / 형제 방 / 기타 ===================== */
+FCAT.care={name:'돌봄·아기',icon:'🤝'};
+Object.assign(FURN,{
+  /* ---- 할머니·휠체어 (돌봄) ---- */
+  ebed:{name:'전동 침대',g:'침대',cat:'care',w:100,h:210,z:60,icon:'🛏️',color:'#a7c7e7',big:true,clr:{sides:60},shape:'bed',p:120,d:'버튼으로 등받이·높이 조절, 난간으로 떨어짐 방지'},
+  liftchair:{name:'기립 보조 의자',g:'소파·의자',cat:'care',w:85,h:95,z:105,icon:'💺',color:'#c8a98a',shape:'arm',p:90,d:'의자가 앞으로 기울어 일어나기를 도와줘요'},
+  massage:{name:'안마의자',g:'소파·의자',cat:'care',w:80,h:140,z:115,icon:'💆',color:'#8d6e63',big:true,shape:'arm',p:150,d:'편하지만 자리를 많이 차지해요 (뒤로 젖힐 공간)'},
+  grabbar:{name:'안전 손잡이',g:'안전용품',cat:'care',w:60,h:8,z:15,zb:70,icon:'🦯',color:'#b0bec5',float:true,shape:'box',p:2,d:'벽에 달아 일어서고 걸을 때 잡아요'},
+  nightlight:{name:'발밑 센서등',g:'조명',cat:'care',w:15,h:12,z:15,icon:'🔦',color:'#fff59d',shape:'lamp',p:2,d:'밤에 움직이면 켜져서 넘어지지 않게 해요'},
+  nslip:{name:'미끄럼 방지 매트',g:'안전용품',cat:'care',w:120,h:60,z:1,icon:'',color:'#b2dfdb',rug:true,shape:'rug',p:3,d:'얇고 바닥에 딱 붙어 걸려 넘어지지 않아요'},
+  wheelchair:{name:'휠체어',g:'안전용품',cat:'care',w:65,h:105,z:90,icon:'🦽',color:'#78909c',shape:'chair',p:30,d:'방향을 돌리려면 지름 150cm 공간이 필요해요'},
+  walker:{name:'보행 보조기',g:'안전용품',cat:'care',w:55,h:50,z:85,icon:'🚶',color:'#90a4ae',shape:'box',p:10,d:'바퀴 달린 손잡이로 걷기를 도와줘요'},
+  /* ---- 아기 ---- */
+  crib:{name:'아기 침대',g:'침대',cat:'care',w:70,h:130,z:95,icon:'👶',color:'#f8e1c4',big:true,clr:{sides:40},shape:'bed',p:30,d:'높은 난간으로 아기가 떨어지지 않아요'},
+  changer:{name:'기저귀 교환대',g:'서랍·수납장',cat:'care',w:80,h:55,z:95,icon:'🧷',color:'#f5e6d3',clr:{front:50},shape:'box',p:20,d:'위에서 기저귀를 갈고, 서랍에 용품 보관'},
+  nursing:{name:'수유 흔들의자',g:'소파·의자',cat:'care',w:70,h:90,z:100,icon:'🪑',color:'#e7c6c6',shape:'arm',p:25,d:'아기를 안고 편하게 흔들흔들'},
+  playmat:{name:'아기 놀이 매트',g:'러그',cat:'care',w:140,h:140,z:4,icon:'',color:'#ffe0a3',rug:true,shape:'rug',p:8,d:'푹신해서 넘어져도 덜 다쳐요'},
+  babygate:{name:'안전문(펜스)',g:'안전용품',cat:'care',w:100,h:8,z:75,icon:'🚧',color:'#ffffff',shape:'box',p:6,d:'아기가 위험한 곳에 못 가게 막아요'},
+  toybox:{name:'장난감 정리함',g:'서랍·수납장',cat:'care',w:80,h:40,z:60,icon:'🧸',color:'#ffd6a5',shape:'box',p:8,d:'바구니에 쏙쏙, 스스로 정리 습관'},
+  babymobile:{name:'아기 모빌',g:'기타',cat:'care',w:40,h:40,z:35,zb:150,icon:'🎠',color:'#cfe8ff',float:true,shape:'lamp',p:3,d:'천장에 달아 아기 눈을 즐겁게'},
+  /* ---- 재택근무·유튜버 ---- */
+  dualdesk:{name:'듀얼 모니터 책상',g:'책상·테이블',cat:'work',w:160,h:70,z:75,icon:'🖥️',color:'#cfd8dc',clr:{front:60,allowChair:true},shape:'desk',p:35,d:'모니터 두 대로 일·편집을 동시에'},
+  booth:{name:'방음 부스',g:'작업 공간',cat:'work',w:120,h:120,z:220,icon:'🎙️',color:'#90a4ae',big:true,tall:true,clr:{front:60},shape:'box',p:150,d:'소리가 새지 않는 작은 방 (녹음·화상회의)'},
+  ringlight:{name:'링라이트',g:'조명',cat:'work',w:45,h:45,z:170,icon:'⭕',color:'#fafafa',shape:'lamp',p:5,d:'얼굴을 환하게 비추는 촬영 조명'},
+  backdrop:{name:'촬영 배경막',g:'작업 공간',cat:'work',w:200,h:40,z:230,icon:'🎬',color:'#66bb6a',tall:true,shape:'box',p:8,d:'초록 크로마키 천 (배경을 바꿔요)'},
+  mic:{name:'마이크 스탠드',g:'작업 공간',cat:'work',w:40,h:40,z:150,icon:'🎤',color:'#424242',shape:'lamp',p:4,d:'목소리를 깨끗하게 녹음해요'},
+  pctower:{name:'컴퓨터 본체',g:'작업 공간',cat:'work',w:22,h:45,z:45,icon:'💻',color:'#37474f',shape:'box',p:60,d:'열이 나서 벽과 조금 띄워 놓아요'},
+  whiteboard:{name:'이동식 화이트보드',g:'작업 공간',cat:'work',w:120,h:50,z:180,icon:'📝',color:'#eceff1',tall:true,shape:'box',p:12,d:'계획·아이디어를 크게 써요 (공간 구분에도)'},
+  /* ---- 쌍둥이·형제 방 ---- */
+  twinbunk:{name:'계단형 2층 침대',g:'침대',cat:'rest',w:100,h:250,z:170,icon:'🪜',color:'#b3c99a',big:true,tall:true,clr:{front:60},shape:'bunk',p:60,d:'계단에 수납, 둘이 위아래로 자요'},
+  twindesk:{name:'2인 책상',g:'책상·테이블',cat:'work',w:200,h:60,z:75,icon:'👫',color:'#f2c48d',big:true,clr:{front:60,allowChair:true},shape:'desk',p:30,d:'나란히 앉아 공부하는 긴 책상'},
+  divshelf:{name:'칸막이 양면 책장',g:'책장·선반',cat:'store',w:120,h:35,z:150,icon:'📚',color:'#d7b98e',tall:true,shape:'box',p:15,d:'방 가운데 세워 내 공간·네 공간 나누기'},
+  locker:{name:'개인 사물함',g:'서랍·수납장',cat:'store',w:80,h:45,z:180,icon:'🔐',color:'#9fc5e8',tall:true,clr:{front:50},shape:'box',p:18,d:'각자 칸이 있어 물건이 안 섞여요'},
+  twinward:{name:'트윈 옷장',g:'옷장·행거',cat:'store',w:160,h:60,z:200,icon:'👕',color:'#e3c9a8',big:true,tall:true,clr:{front:60},shape:'box',p:40,d:'왼쪽은 나, 오른쪽은 형제 칸'},
+  /* ---- 그 밖에 ---- */
+  rocking:{name:'흔들의자',g:'소파·의자',cat:'rest',w:70,h:90,z:95,icon:'🪑',color:'#c9a27a',shape:'arm',p:15,d:'앞뒤로 흔들며 쉬어요 (뒤 공간 필요)'},
+  lsofa:{name:'L자 소파',g:'거실',cat:'living',w:240,h:160,z:85,icon:'🛋️',color:'#b0bec5',big:true,clr:{front:60},shape:'sofa',p:90,d:'코너를 감싸 여럿이 앉아요'}
+});
+/* 의뢰인 미션 고르기 목록에 새 가구 더하기 */
+(function(){const add=(id,ks)=>{const c=MISSION_CLIENTS.find(x=>x.id===id);if(c)ks.forEach(k=>{if(!c.pool.includes(k))c.pool.push(k);});};
+  add('minjun',['dualdesk','locker','divshelf','rocking']);
+  add('seoyeon',['twinbunk','twindesk','locker','twinward','toybox','divshelf']);
+  add('halmoni',['ebed','liftchair','massage','nightlight','nslip','grabbar','rocking']);
+  const sy=MISSION_CLIENTS.find(x=>x.id==='seoyeon');if(sy){const c=sy.conds.find(x=>/벙커/.test(x.t));if(c){c.t='<b>안전</b>: 5살 동생이 있으니 <b>2층 침대(벙커·계단형)는 고르지 않기</b>';c.f=(S)=>!S.includes('bunk')&&!S.includes('twinbunk');}}
+  Object.assign(PC,{dualdesk:['화면이 넓어 숙제·영상 편집이 편해요','값이 비싸고 책상이 길어요'],locker:['칸마다 물건을 나눠 정리해요','높아서 방이 답답해 보일 수 있어요'],divshelf:['방 가운데 세워 공간을 나눠요','빛과 바람을 조금 막아요'],rocking:['흔들흔들 편하게 쉬어요','뒤로 흔들릴 공간이 필요해요'],
+    twinbunk:['계단이라 오르내리기 쉬워요','그래도 2층이라 어린아이에겐 위험해요'],twindesk:['둘이 나란히 공부해요','2m나 돼서 자리를 많이 차지해요'],twinward:['옷장 하나로 둘이 나눠 써요','크고 무거워요'],toybox:['동생이 스스로 정리하기 쉬워요','아이 물건만 넣을 수 있어요'],
+    ebed:['버튼으로 일어나기 쉽고 난간이 있어요','값이 비싸요'],liftchair:['일어날 때 의자가 밀어 줘요','값이 비싸요'],massage:['몸이 편안해져요','아주 비싸고 자리를 많이 차지해요'],nightlight:['밤에 발밑을 비춰 넘어지지 않아요','방 전체는 밝히지 못해요'],nslip:['미끄러지지 않고 걸려 넘어지지 않아요','러그처럼 예쁘진 않아요'],grabbar:['잡고 일어서기 쉬워요','벽에 구멍을 내서 달아요']});
+  if(typeof ELEC!=='undefined')ELEC.push('ebed','liftchair','massage','ringlight','pctower','dualdesk');
+})();
+/* 같은 가구, 다른 버전: 색감(톤) */
+VAXES.tone={n:'색감',o:{nat:['🌿 내추럴','따뜻하고 편안해요','때가 잘 보일 수 있어요',1],mod:['⬛ 모던','깔끔하고 세련돼요','차갑게 느껴질 수 있어요',1.1],pas:['🍬 파스텔','밝고 귀여워요','금방 질릴 수 있어요',1],vin:['📻 빈티지','개성이 넘쳐요','다른 가구와 맞추기 어려워요',1.15]}};
+const TONE_MIX={nat:['#d9b68c',.45],mod:['#55606a',.55],pas:['#f6c9de',.5],vin:['#9c6b45',.5]};
+function toneColor(it){const t=it&&it.v&&it.v.tone,f=FURN[it.type];if(!t||!TONE_MIX[t]||!f)return null;const a=hexRgb(f.color||'#bcaaa4'),b=hexRgb(TONE_MIX[t][0]),k=TONE_MIX[t][1];return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('');}
+VCATS.push('care','hobby','kit','bath');
+const _varOK2=varOK;
+varOK=function(f,ax){if(ax==='tone')return !f.rug&&!f.float;if(ax==='mat'&&['chair','arm','rtable'].includes(f.shape)&&!f.rug&&!f.float&&VCATS.includes(f.cat))return true;return _varOK2(f,ax);};
+/* ===== 소품: 책상·식탁·서랍장·침대 위에 올릴 수 있어요 (top) ===== */
+Object.assign(FURN,{
+  lpplayer:{name:'LP 플레이어',g:'소품',cat:'hobby',w:40,h:35,z:15,icon:'💿',color:'#8d6e63',top:true,shape:'box',p:15,d:'빙글빙글 레코드판으로 음악 듣기'},
+  bhoop:{name:'실내 농구골대',g:'취미',cat:'hobby',w:90,h:70,z:230,icon:'🏀',color:'#ef6c00',tall:true,clr:{front:120},shape:'box',p:12,d:'앞에 슛할 공간이 필요해요'},
+  bball:{name:'농구공',g:'소품',cat:'hobby',w:25,h:25,z:25,icon:'🏀',color:'#ef6c00',top:true,shape:'pouf',p:2,d:'바닥에 두거나 선반 위에 올려요'},
+  speaker:{name:'블루투스 스피커',g:'소품',cat:'hobby',w:22,h:14,z:24,icon:'🔊',color:'#455a64',top:true,shape:'box',p:5,d:'작지만 소리는 빵빵'},
+  trophy:{name:'트로피',g:'소품',cat:'hobby',w:18,h:15,z:35,icon:'🏆',color:'#ffd54f',top:true,shape:'box',p:3,d:'자랑스러운 순간을 기억해요'},
+  deskclock:{name:'탁상시계',g:'소품',cat:'deco',w:15,h:10,z:16,icon:'⏰',color:'#ef9a9a',top:true,shape:'box',p:1,d:'아침에 깨워 주는 알람'},
+  photoframe:{name:'탁상 액자',g:'소품',cat:'deco',w:20,h:8,z:25,icon:'🖼️',color:'#d7b98e',top:true,shape:'box',p:1,d:'소중한 사진을 세워 두어요'},
+  minipot:{name:'작은 화분',g:'소품',cat:'deco',w:18,h:18,z:28,icon:'🪴',color:'#a5d6a7',top:true,shape:'plant',p:1,d:'책상 위 초록 친구'},
+  candle:{name:'향초',g:'소품',cat:'deco',w:12,h:12,z:15,icon:'🕯️',color:'#fff3e0',top:true,shape:'pouf',p:1,d:'은은한 향 (불은 꼭 어른과 함께)'},
+  globe:{name:'지구본',g:'소품',cat:'work',w:30,h:30,z:42,icon:'🌍',color:'#64b5f6',top:true,shape:'pouf',p:4,d:'세계 여행을 꿈꾸며 빙글'},
+  bookstack:{name:'책 더미',g:'소품',cat:'work',w:30,h:22,z:22,icon:'📚',color:'#90caf9',top:true,shape:'box',p:2,d:'읽을 책을 차곡차곡'},
+  deskfan:{name:'탁상 선풍기',g:'소품',cat:'deco',w:28,h:22,z:38,icon:'🌀',color:'#e0f2f1',top:true,shape:'pouf',p:3,d:'책상 위 작은 바람'},
+  bcushion:{name:'방석',g:'소품',cat:'rest',w:45,h:45,z:8,icon:'🟫',color:'#f8bbd0',top:true,shape:'pouf',p:2,d:'바닥·침대·의자 위에 폭신하게'},
+  pillowset:{name:'쿠션 2개',g:'소품',cat:'rest',w:55,h:30,z:30,icon:'🛋️',color:'#ffe0b2',top:true,shape:'pouf',p:3,d:'침대·소파 위에 올려요'}
+});
+['mushlamp','starlamp','cactus','microwave','ricecooker','airfryer','galaxy','retro','carousel','snowglobe','fishbowl','nightlight','hamster','fcushion','pumpkin','petbowl'].forEach(k=>{if(FURN[k])FURN[k].top=true;});
+/* 소파 위에도 쿠션·방석을 올릴 수 있게 */
+['sofa','sofa3','sofabed','lsofa','heartcush','daybed'].forEach(k=>{if(FURN[k]&&!FURN[k].surf)FURN[k].surf=Math.min(45,FURN[k].z);});
 
 /* ===================== Firebase(Firestore) 저장소 + API (학생·교사 공용) =====================
    데이터 구조
@@ -1457,7 +1559,8 @@ const fbParse=s=>{try{return s?JSON.parse(s):null;}catch(e){return null;}};
 function fbXp(state){
   if(!state)return 0;let stars=0;
   FB_STAGES.forEach(id=>{stars+=Math.max(0,Math.min(3,Number((state.stars||{})[id])||0));});
-  return stars*100+Math.min(FB_STAGES.length,(state.badges||[]).length)*50;
+  const ex=Object.values(state.explore||{}).slice(0,40).reduce((a,v)=>a+Math.max(0,Math.min(3,Number(v)||0)),0);
+  return stars*100+Math.min(FB_STAGES.length,(state.badges||[]).length)*50+ex*30;
 }
 function fbCode(){let s='';for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);return s;}
 const fbSort=(a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.sid).localeCompare(String(b.sid),undefined,{numeric:true});
@@ -1617,7 +1720,7 @@ const FB_API={
       for(let i=0;i<students.length;i+=10)await Promise.all(students.slice(i,i+10).map(async s=>{
         const d=await a.get('rooms/'+r.code+'/students/'+s.sid);const st=d&&fbParse(d.state)||{};s.s6=st.s6||null;s.s0=st.s0||null;s.mail=(st.mail||[]).slice(-10);s.replies=d&&d.replies||{};if(!s.avatar)s.avatar=st.avatar||null;}));
     }
-    {const bd=await a.get('rooms/'+r.code+'/board/main')||{},X=bd.x||{},HH=bd.h||{};await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
+    {const bd=await a.get('rooms/'+r.code+'/board/main')||{},X=bd.x||{},HH=bd.h||{},MS=bd.ms||{};students.forEach(x=>{x.mst={};Object.keys(MS).forEach(k=>{if(k.indexOf(x.sid+'_')===0&&MS[k])x.mst[k.slice(x.sid.length+1)]=MS[k];});});await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
     students.forEach(x=>{if(x.sid===r.tsid)x.isT=true;});students.sort(fbSort);
     return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid},students,now:Date.now()};
   },
@@ -1630,14 +1733,25 @@ const FB_API={
   mailPeek:async(b,a)=>{ // 선생님: 새 편지(문의) 확인 — 방마다 board 한 번씩만 읽어요
     await fbEnsureTeacher(a,b.pw);const codes=(b.codes||[]).map(c=>String(c).toUpperCase()).slice(0,10);const out=[];
     for(const code of codes){const bd=await a.get('rooms/'+code+'/board/main');const m=(bd&&bd.m)||{};
-      Object.keys(m).forEach(sid=>{(m[sid].ml||[]).forEach(x=>out.push({code,sid,cls:String(m[sid].cls||''),nick:String(m[sid].nick||''),avatar:m[sid].avatar||null,...x}));});}
+      const MS=(bd&&bd.ms)||{};Object.keys(m).forEach(sid=>{(m[sid].ml||[]).forEach(x=>{if(!MS[sid+'_'+x.id])out.push({code,sid,cls:String(m[sid].cls||''),nick:String(m[sid].nick||''),avatar:m[sid].avatar||null,...x});});});}
     out.sort((x,y)=>y.ts-x.ts);return{ok:true,mails:out};
   },
   reply:async(b,a)=>{ // 선생님: 편지에 답장
     await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
     const sid=String(b.sid),p='rooms/'+r.code+'/students/'+sid;if(!(await a.get(p)))throw new Error('학생을 찾을 수 없어요.');
     const mid=String(b.mid||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20),txt=String(b.txt||'').trim().slice(0,300);if(!mid||!txt)throw new Error('답장 내용을 써 주세요.');
-    await a.set(p,{replies:{[mid]:{txt,ts:Date.now()}}},true);return{ok:true};
+    const done=!!b.done;await a.set(p,{replies:{[mid]:{txt,ts:Date.now(),done}}},true);
+    await a.set('rooms/'+r.code+'/board/main',{ms:{[sid+'_'+mid]:done?'d':'r'}},true);
+    const amt=Math.max(0,Math.min(1e7,Math.round(Number(b.coins)||0)));let bonus=null;
+    if(amt){const d=await a.get(p);bonus=Math.min(Number.MAX_SAFE_INTEGER,(Number(d.bonus)||0)+amt);await a.update(p,{bonus});await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{bonus}}},true);}
+    return{ok:true,bonus};
+  },
+  mailMark:async(b,a)=>{ // 선생님: 편지 상태 — r(읽음·다시 안 뜸) / d(건의 적용 완료) / ''(새 편지로)
+    await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
+    const sid=String(b.sid),mid=String(b.mid||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20),st=['r','d'].includes(b.st)?b.st:'';
+    await a.set('rooms/'+r.code+'/board/main',{ms:{[sid+'_'+mid]:st}},true);
+    if(st==='d'||b.st===''||b.undone){const p='rooms/'+r.code+'/students/'+sid,d=await a.get(p);if(d){const rp=(d.replies||{})[mid]||{txt:'',ts:Date.now()};await a.set(p,{replies:{[mid]:Object.assign({},rp,{done:st==='d'})}},true);}}
+    return{ok:true};
   },
   myReplies:async(b,a)=>{ // 학생: 내 편지에 온 답장 확인
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -1725,15 +1839,23 @@ function lock(msg){
 /* ===== 새 편지(문의) 알림 팝업 + 답장 ===== */
 const MAIL_CAT_T={avatar:'🎀 도담이 꾸미기',furn:'🛋 가구',theme:'🎨 방 테마',func:'⚙ 기능 제안',bug:'🐞 불편한 점'};
 function replyModal(m,after){
+  let coins=0;
   modal(`<div style="display:flex;gap:12px;align-items:center">${typeof dodamSVG==='function'?dodamSVG(64,m.avatar||{}):''}<div><h2 style="margin:0">💌 ${esc(m.cls)}반 ${esc(m.nick)} <small class="hint">(${esc(m.sid)})</small></h2><div class="hint">${esc(MAIL_CAT_T[m.cat]||'')} · ${new Date(m.ts).toLocaleString('ko-KR')}</div></div></div>
     <div style="background:#fff8ec;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:17px">${esc(m.txt)}</div>
     <textarea id="rp-t" maxlength="300" rows="3" style="width:100%;font-size:16px" placeholder="답장을 쓰면 학생 화면에 팝업으로 떠요. (300자)"></textarea>
+    <div class="rp-coins"><b>💰 코인도 같이</b> ${[0,10,30,50,100].map(n=>`<button class="chip ${n?'':'on'}" data-c="${n}">${n?'+'+n:'안 줌'}</button>`).join('')}<input type="number" id="rp-cn" min="0" placeholder="직접" style="width:80px"></div>
+    <label class="rp-done"><input type="checkbox" id="rp-done" ${m.st==='d'?'checked':''}> ✅ 건의를 반영했어요 (<b>적용 완료</b>로 표시 · 학생에게도 보여요)</label>
     <p id="rp-m" class="bad" style="min-height:18px;margin:4px 0"></p>
-    <div class="m-actions"><button class="btn ghost" id="rp-later">나중에</button><button class="btn ghost" id="rp-coin">💰 코인 주기</button><button class="btn" id="rp-send">✉️ 답장 보내기</button></div>`);
+    <div class="m-actions"><button class="btn ghost" id="rp-later">나중에 (다시 안 뜸)</button><button class="btn" id="rp-send">✉️ 답장 보내기</button></div>`);
+  const lab=()=>{$('#rp-send').textContent='✉️ 답장 보내기'+(coins?` + 💰${coins}`:'');};
+  $$('.rp-coins .chip').forEach(b=>b.onclick=()=>{coins=+b.dataset.c;$('#rp-cn').value='';$$('.rp-coins .chip').forEach(x=>x.classList.toggle('on',x===b));lab();});
+  $('#rp-cn').oninput=()=>{coins=Math.max(0,Math.round(+$('#rp-cn').value||0));$$('.rp-coins .chip').forEach(x=>x.classList.remove('on'));lab();};
   const done=()=>{closeModal();after&&after();};
-  $('#rp-later').onclick=done;$('#rp-coin').onclick=()=>coinModal({sids:[m.sid]},`${m.nick} (${m.sid})`,()=>{});
-  $('#rp-send').onclick=async()=>{const t=$('#rp-t').value.trim();if(!t){$('#rp-m').textContent='답장을 써 주세요.';return;}$('#rp-send').disabled=true;
-    try{await adminApi({action:'reply',code:m.code,sid:m.sid,mid:m.id,txt:t});toast('✉️ 답장을 보냈어요!','good');done();}catch(e){$('#rp-m').textContent='❌ '+e.message;$('#rp-send').disabled=false;}};
+  $('#rp-later').onclick=async()=>{try{await adminApi({action:'mailMark',code:m.code,sid:m.sid,mid:m.id,st:'r'});}catch(e){}done();};
+  $('#rp-send').onclick=async()=>{const t=$('#rp-t').value.trim(),dn=$('#rp-done').checked;if(!t&&!coins&&!dn){$('#rp-m').textContent='답장을 쓰거나 코인·완료를 골라 주세요.';return;}$('#rp-send').disabled=true;
+    try{if(t)await adminApi({action:'reply',code:m.code,sid:m.sid,mid:m.id,txt:t,coins,done:dn});
+      else{if(coins)await adminApi({action:'bonus',code:m.code,amount:coins,sids:[m.sid]});await adminApi({action:'mailMark',code:m.code,sid:m.sid,mid:m.id,st:dn?'d':'r'});}
+      toast((t?'✉️ 답장':'')+(coins?` 💰${coins}코인`:'')+(dn?' ✅ 완료 표시':'')+' 보냈어요!','good');done();}catch(e){$('#rp-m').textContent='❌ '+e.message;$('#rp-send').disabled=false;}};
   $('#rp-t').focus();
 }
 const MP={q:[],busy:false,timer:null,title:document.title};
@@ -1742,6 +1864,7 @@ function mailChime(){try{const A=window.AudioContext||window.webkitAudioContext;
 function mailNext(){
   if($('#modal'))return;const m=MP.q.shift();if(!m){document.title=MP.title;return;}document.title=MP.q.length?`(📬${MP.q.length}) ${MP.title}`:MP.title;
   const seen=mailSeen()||[];seen.push(m.code+':'+m.sid+':'+m.id);LS.set('dodam-t-mailseen',JSON.stringify(seen.slice(-500)));
+  adminApi({action:'mailMark',code:m.code,sid:m.sid,mid:m.id,st:'r'}).catch(()=>{}); /* 한 번 뜨면 어느 기기에서도 다시 안 떠요 */
   replyModal(m,()=>setTimeout(mailNext,300));
   if(MP.q.length){const h=document.createElement('p');h.className='hint';h.style.textAlign='center';h.textContent=`📬 새 편지가 ${MP.q.length}통 더 있어요.`;const md=$('#modal .modal');if(md)md.appendChild(h);}
 }
@@ -1892,14 +2015,18 @@ async function mail(){
   if(!(await needRooms(el,mail)))return;
   el.innerHTML=`<div class="card">${roomPicker('<button class="btn small ghost" id="ref">↻ 새로고침</button>')}<div class="filters" id="wf"></div></div><div id="wl"></div>`;
   bindRoomPicker(mail);
-  const CAT={avatar:'🎀 도담이 꾸미기',furn:'🛋 가구',theme:'🎨 방 테마',func:'⚙ 기능 제안',bug:'🐞 불편한 점'};
+  const CAT={avatar:'🎀 도담이 꾸미기',furn:'🛋 가구',theme:'🎨 방 테마',func:'⚙ 기능 제안',bug:'🐞 불편한 점'};T.mf=T.mf||'todo';
   const draw=()=>{const d=T.data;
     $('#wf').innerHTML=`<button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>`+d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반</button>`).join('');
     $$('#wf button').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;draw();});
-    const L=[];d.students.filter(s=>T.cls==='all'||s.cls===T.cls).forEach(s=>(s.mail||[]).forEach(m=>L.push({s,m})));L.sort((a,b)=>b.m.ts-a.m.ts);
-    $('#wl').innerHTML=L.length?L.map((x,i)=>`<div class="card"><div class="hint">${esc(x.s.cls)}반 ${esc(x.s.sid)} ${esc(x.s.nick)} · ${esc(CAT[x.m.cat]||'')} · ${new Date(x.m.ts).toLocaleString()}</div><div style="margin:6px 0;font-size:16px">${esc(x.m.txt)}</div>${(x.s.replies||{})[x.m.id]?`<div class="rp-box">👩‍🏫 내 답장 · ${new Date(x.s.replies[x.m.id].ts).toLocaleString('ko-KR')}<br>${esc(x.s.replies[x.m.id].txt)}</div>`:''}<button class="btn small ghost" data-r="${i}">✉️ ${(x.s.replies||{})[x.m.id]?'답장 다시 쓰기':'답장하기'}</button> <button class="btn small" data-i="${i}">💰 채택! 코인 주기</button></div>`).join(''):'<div class="card empty">아직 받은 편지가 없어요.</div>';
-    $$('#wl [data-r]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.r];replyModal({code:T.room,sid:x.s.sid,cls:x.s.cls,nick:x.s.nick,avatar:x.s.avatar,id:x.m.id,ts:x.m.ts,cat:x.m.cat,txt:x.m.txt},async()=>{await load(true);draw();});});
-    $$('#wl [data-i]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i];coinModal({sids:[x.s.sid]},`${x.s.nick} (${x.s.sid})`,()=>{});});
+    const L0=[];d.students.filter(s=>T.cls==='all'||s.cls===T.cls).forEach(s=>(s.mail||[]).forEach(m=>L0.push({s,m,st:(s.mst||{})[m.id]||((s.replies||{})[m.id]?'r':'')})));L0.sort((a,b)=>b.m.ts-a.m.ts);
+    const MC={all:L0.length,todo:L0.filter(x=>x.st!=='d').length,done:L0.filter(x=>x.st==='d').length};
+    const L=L0.filter(x=>T.mf==='done'?x.st==='d':T.mf==='todo'?x.st!=='d':true);
+    const ST={'':'<span class="mst new">🆕 새 편지</span>',r:'<span class="mst">👀 읽음</span>',d:'<span class="mst done">✅ 적용 완료</span>'};
+    $('#wl').innerHTML=`<div class="filters mf">${[['todo','📬 처리 전'],['done','✅ 적용 완료'],['all','전체']].map(([k,t])=>`<button data-mf="${k}" class="${T.mf===k?'on':''}">${t} ${MC[k]}</button>`).join('')}</div>`+(L.length?L.map((x,i)=>`<div class="card ${x.st==='d'?'mail-done':''}"><div class="hint">${ST[x.st]||''} ${esc(x.s.cls)}반 ${esc(x.s.sid)} ${esc(x.s.nick)} · ${esc(CAT[x.m.cat]||'')} · ${new Date(x.m.ts).toLocaleString()}</div><div style="margin:6px 0;font-size:16px">${esc(x.m.txt)}</div>${(x.s.replies||{})[x.m.id]&&x.s.replies[x.m.id].txt?`<div class="rp-box">👩‍🏫 내 답장 · ${new Date(x.s.replies[x.m.id].ts).toLocaleString('ko-KR')}<br>${esc(x.s.replies[x.m.id].txt)}</div>`:''}<button class="btn small" data-r="${i}">✉️ ${(x.s.replies||{})[x.m.id]&&x.s.replies[x.m.id].txt?'답장 다시 쓰기':'답장 + 코인'}</button> <button class="btn small ${x.st==='d'?'ghost':'green'}" data-d="${i}">${x.st==='d'?'↩ 완료 취소':'✅ 적용 완료로'}</button></div>`).join(''):`<div class="card empty">${T.mf==='done'?'아직 적용 완료한 건의가 없어요.':T.mf==='todo'?'처리할 편지가 없어요. 👍':'아직 받은 편지가 없어요.'}</div>`);
+    $$('#wl [data-mf]').forEach(b=>b.onclick=()=>{T.mf=b.dataset.mf;draw();});
+    $$('#wl [data-r]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.r];replyModal({code:T.room,sid:x.s.sid,cls:x.s.cls,nick:x.s.nick,avatar:x.s.avatar,id:x.m.id,ts:x.m.ts,cat:x.m.cat,txt:x.m.txt,st:x.st},async()=>{await load(true);draw();});});
+    $$('#wl [data-d]').forEach(b=>b.onclick=async()=>{const x=L[+b.dataset.d],on=x.st!=='d';b.disabled=true;try{await adminApi({action:'mailMark',code:T.room,sid:x.s.sid,mid:x.m.id,st:on?'d':'r',undone:!on});x.s.mst=x.s.mst||{};x.s.mst[x.m.id]=on?'d':'r';toast(on?'✅ 적용 완료로 바꿨어요. 학생 우체통에도 보여요!':'완료를 취소했어요.','good');draw();}catch(e){toast('❌ '+e.message,'bad');b.disabled=false;}});
   };
   const refresh=async()=>{try{await load(true);draw();setConn(true);}catch(e){$('#wl').innerHTML=`<div class="card bad">❌ ${esc(e.message)}</div>`;}};
   $('#ref').onclick=refresh;refresh();
