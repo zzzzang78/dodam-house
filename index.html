@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796606402">
+<meta name="dodam-build" content="1796606648">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -789,7 +789,7 @@ html,body{background:#fbf6e6}
   <button class="btn small" id="btn-register" style="display:none">🏆 랭킹 등록</button>
   <button class="btn ghost small slot" id="btn-map">🗺<small>지도</small></button>
   <button class="btn ghost small slot" id="btn-shop">🛒<small>상점</small></button>
-  <span class="grp-wrap"><button class="btn ghost small slot" id="btn-grp">👥<small>함께</small></button><span class="grp-pop" id="grp-pop" hidden><button class="btn ghost small slot" id="btn-peers">👀<small>친구들 방</small></button><button class="btn ghost small slot" id="btn-board">🏆<small>반 대항전</small></button><button class="btn ghost small slot" id="btn-play">🎮<small>놀이터</small></button></span></span>
+  <span class="grp-wrap"><button class="btn ghost small slot" id="btn-grp">👥<small>함께</small></button><span class="grp-pop" id="grp-pop" hidden><button class="btn ghost small slot" id="btn-peers">👀<small>친구들 방</small></button><button class="btn ghost small slot" id="btn-board">🏆<small>반 대항전</small></button><button class="btn ghost small slot" id="btn-play">🔎<small>더 알아보기</small></button></span></span>
   <button class="btn ghost small slot" id="btn-keys" title="단축키" style="display:none">⌨<small>단축키</small></button>
   <button class="btn ghost small slot" id="btn-teacher" title="선생님 모드">👩‍🏫<small>교사</small></button>
   <button class="btn ghost small slot" id="btn-reset" title="연습 기록 지우기">↺<small>초기화</small></button>
@@ -1402,7 +1402,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796606402;
+const BUILD_ID=1796606648;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -5612,7 +5612,7 @@ const EXACT={
  }
 };
 
-/* ===================== 🎮 도담이 놀이터: 미니게임 ===================== */
+/* ===================== 🔎 더 알아보기: 미니게임 ===================== */
 const PLAY_CAP=30; /* 놀이터 코인은 하루 30까지 */
 function playToday(){const d=new Date().toLocaleDateString('ko-KR');if(!S.playDay||S.playDay.d!==d)S.playDay={d,c:0};return S.playDay;}
 function playGive(n){const p=playToday(),g=Math.max(0,Math.min(n,PLAY_CAP-p.c));if(S.teacher&&typeof serverURL==='function'&&serverURL())return 0;if(g){p.c+=g;S.coins=(S.coins||0)+g;save();renderHeader&&renderHeader();}return g;}
@@ -5620,10 +5620,10 @@ function playGive(n){const p=playToday(),g=Math.max(0,Math.min(n,PLAY_CAP-p.c));
 async function playGate(ok){if(S.teacher||isDemo()||!isOnline()){ok();return;}
   let m='auto';try{const r=await api({action:'playState',code:SESSION.room});if(r&&r.ok)m=r.play;}catch(e){}
   if(m==='open'||(m==='auto'&&(S.stars||{}).s6>0)){ok();return;}
-  modal(`<div style="text-align:center"><div style="font-size:52px">${m==='closed'?'🔒':'🌱'}</div><h2 style="margin:4px 0">${m==='closed'?'지금은 놀이터가 닫혀 있어요':'놀이터는 조금 이따가!'}</h2><p style="font-size:17px">${m==='closed'?'선생님이 수업 시간 동안 놀이터를 닫아 두었어요.<br>수업 활동을 먼저 해 볼까요?':'<b>6단계 「내 방에게 묻다」</b>를 마치면 놀이터가 열려요.<br>조금만 더 힘내요! 💪'}</p><div class="m-actions" style="justify-content:center"><button class="btn" onclick="closeModal()">알겠어요</button></div></div>`);}
+  modal(`<div style="text-align:center"><div style="font-size:52px">${m==='closed'?'🔒':'🌱'}</div><h2 style="margin:4px 0">${m==='closed'?'지금은 「더 알아보기」가 닫혀 있어요':'「더 알아보기」는 조금 이따가!'}</h2><p style="font-size:17px">${m==='closed'?'선생님이 수업 시간 동안 「더 알아보기」를 닫아 두었어요.<br>수업 활동을 먼저 해 볼까요?':'<b>6단계 「내 방에게 묻다」</b>를 마치면 「더 알아보기」가 열려요.<br>조금만 더 힘내요! 💪'}</p><div class="m-actions" style="justify-content:center"><button class="btn" onclick="closeModal()">알겠어요</button></div></div>`);}
 function renderPlay(){const p=playToday(),best=S.playBest||{};
-  $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>🎮 도담이 놀이터</h2><span class="hint">오늘 놀이터 코인 💰 ${p.c}/${PLAY_CAP}</span><button class="btn ghost small" onclick="go('map')">← 지도</button></div>
-  <div class="bubble big" style="margin:8px 0 14px">${dodamSVG(36,S.avatar)} 공부를 다 했다면 잠깐 놀다 가요! 놀이터 코인은 <b>하루 ${PLAY_CAP}개</b>까지 모을 수 있어요.</div>
+  $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>🔎 더 알아보기</h2><span class="hint">오늘 받은 코인 💰 ${p.c}/${PLAY_CAP}</span><button class="btn ghost small" onclick="go('map')">← 지도</button></div>
+  <div class="bubble big" style="margin:8px 0 14px">${dodamSVG(36,S.avatar)} 본 활동을 다 했다면 더 알아보며 놀아 봐요! 여기서 받는 코인은 <b>하루 ${PLAY_CAP}개</b>까지 모을 수 있어요.</div>
   <div class="play-grid">
     <button class="play-card" data-pg="pack" style="--pc:#ffe0b2"><span class="pi">🚚</span><b>이삿짐 트럭 테트리스</b><small>가구를 트럭에 빈틈없이 실어요 · 공간 활용</small><i>최고 기록 Lv.${best.pack||0}</i></button>
     <button class="play-card" data-pg="sort" style="--pc:#d1f2eb"><span class="pi">⚡</span><b>5초 제자리 정리왕</b><small>물건을 알맞은 자리에 쏙! · 5단계 복습</small><i>최고 점수 ${best.sort||0}</i></button>
@@ -5656,10 +5656,10 @@ function packGame(lv){const L=PACK_LV[lv-1];let pieces=L.p.map((q,i)=>({i,e:q[0]
   const key=e=>{if(e.key==='r'||e.key==='R'||e.key==='ㄱ'){rot();e.preventDefault();}};
   const finish=ok=>{done=true;clearInterval(timer);document.removeEventListener('keydown',key);const used=pieces.filter(p=>p.at).reduce((a,p)=>a+p.w*p.h,0),pct=Math.round(used/(L.W*L.H)*100);
     const earn=ok?playGive(5+lv*2+Math.floor(left/15)):0;if(ok){S.playBest=S.playBest||{};S.playBest.pack=Math.max(S.playBest.pack||0,lv);save();}
-    $('#ac').insertAdjacentHTML('beforeend',`<div class="ac-res" style="text-align:center"><h3>${ok?'🎉 이삿짐을 다 실었어요!':'⏰ 시간 끝!'}</h3><p>트럭 공간 활용 <b>${pct}%</b>${ok?` · 남은 시간 ${left}초`:` · 못 실은 가구 ${pieces.filter(p=>!p.at).length}개`}</p><p>${earn?`💰 +${earn} 코인`:ok?'오늘 놀이터 코인을 다 받았어요 (하루 '+PLAY_CAP+')':''}</p><p class="hint">💡 큰 가구부터 구석에 넣고, 작은 물건으로 빈틈을 채우면 공간을 알뜰하게 쓸 수 있어요. 수납도 마찬가지!</p>
-      <div class="m-actions" style="justify-content:center"><button class="btn ghost" id="pk-again">🔁 다시</button>${ok&&lv<PACK_LV.length?`<button class="btn" id="pk-next">다음 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pk-out">놀이터로</button></div></div>`);
+    $('#ac').insertAdjacentHTML('beforeend',`<div class="ac-res" style="text-align:center"><h3>${ok?'🎉 이삿짐을 다 실었어요!':'⏰ 시간 끝!'}</h3><p>트럭 공간 활용 <b>${pct}%</b>${ok?` · 남은 시간 ${left}초`:` · 못 실은 가구 ${pieces.filter(p=>!p.at).length}개`}</p><p>${earn?`💰 +${earn} 코인`:ok?'오늘 받을 수 있는 코인을 다 받았어요 (하루 '+PLAY_CAP+')':''}</p><p class="hint">💡 큰 가구부터 구석에 넣고, 작은 물건으로 빈틈을 채우면 공간을 알뜰하게 쓸 수 있어요. 수납도 마찬가지!</p>
+      <div class="m-actions" style="justify-content:center"><button class="btn ghost" id="pk-again">🔁 다시</button>${ok&&lv<PACK_LV.length?`<button class="btn" id="pk-next">다음 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pk-out">목록으로</button></div></div>`);
     $('#pk-again').onclick=()=>packGame(lv);if($('#pk-next'))$('#pk-next').onclick=()=>packGame(lv+1);$('#pk-out').onclick=()=>{closeModal();renderPlay();};if(ok)confetti();};
-  modal(`<div class="note ac"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🎮 도담이 놀이터</div><h2>🚚 이삿짐 트럭 테트리스</h2></div></div><div id="ac"></div></div>`,{wide:true});
+  modal(`<div class="note ac"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🔎 더 알아보기</div><h2>🚚 이삿짐 트럭 테트리스</h2></div></div><div id="ac"></div></div>`,{wide:true});
   draw();document.addEventListener('keydown',key);timer=setInterval(()=>{if(!$('#ac')){clearInterval(timer);document.removeEventListener('keydown',key);return;}left--;if(left<=0){left=0;finish(false);}else{const t=$('.pk-time');if(t){t.textContent='⏱ '+left+'초';t.classList.toggle('bad',left<=15);}}},1000);}
 
 /* ---------- 2) 5초 제자리 정리왕 ---------- */
@@ -5669,10 +5669,10 @@ const SORT_ITEMS=[['🧦','양말',0],['🧥','겨울 외투',0],['👟','운동
   ['🪥','칫솔',2],['🧴','샴푸',2],['🧻','휴지',2],['🛁','목욕 장난감',2],['🧼','비누',2],['🪒','면도기',2],
   ['📕','교과서',3],['✏️','연필',3],['📐','자',3],['💻','노트북',3],['🗂️','파일',3],['📓','일기장',3]];
 function sortGame2(){const Q=SORT_ITEMS.slice().sort(()=>Math.random()-.5).slice(0,15);let i=0,score=0,combo=0,best=0,t0=0,timer=null,lock=false;
-  modal(`<div class="note ac"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🎮 도담이 놀이터</div><h2>⚡ 5초 제자리 정리왕</h2></div></div><div id="ac"></div></div>`,{wide:true});
+  modal(`<div class="note ac"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🔎 더 알아보기</div><h2>⚡ 5초 제자리 정리왕</h2></div></div><div id="ac"></div></div>`,{wide:true});
   const key=e=>{const n=+e.key;if(n>=1&&n<=4){pick(n-1);e.preventDefault();}};document.addEventListener('keydown',key);
   const end=()=>{clearInterval(timer);document.removeEventListener('keydown',key);const earn=playGive(Math.round(score/30));S.playBest=S.playBest||{};const nb=score>(S.playBest.sort||0);S.playBest.sort=Math.max(S.playBest.sort||0,score);save();
-    $('#ac').innerHTML=`<div class="ac-res" style="text-align:center"><h3>🧹 정리 끝!</h3><div style="font-size:42px;font-weight:900;color:#ff7043">${score}점</div><p>최고 콤보 ${best} ${nb?'· 🏅 새 최고 기록!':''}</p><p>${earn?`💰 +${earn} 코인`:'오늘 놀이터 코인을 다 받았어요 (하루 '+PLAY_CAP+')'}</p><p class="hint">💡 물건을 <b>쓰는 곳 가까이</b> 두면 동선이 짧아지고 정리도 쉬워져요. (5단계 「물건의 제자리」)</p><div class="m-actions" style="justify-content:center"><button class="btn" id="so-again">🔁 다시</button><button class="btn ghost" id="so-out">놀이터로</button></div></div>`;
+    $('#ac').innerHTML=`<div class="ac-res" style="text-align:center"><h3>🧹 정리 끝!</h3><div style="font-size:42px;font-weight:900;color:#ff7043">${score}점</div><p>최고 콤보 ${best} ${nb?'· 🏅 새 최고 기록!':''}</p><p>${earn?`💰 +${earn} 코인`:'오늘 받을 수 있는 코인을 다 받았어요 (하루 '+PLAY_CAP+')'}</p><p class="hint">💡 물건을 <b>쓰는 곳 가까이</b> 두면 동선이 짧아지고 정리도 쉬워져요. (5단계 「물건의 제자리」)</p><div class="m-actions" style="justify-content:center"><button class="btn" id="so-again">🔁 다시</button><button class="btn ghost" id="so-out">목록으로</button></div></div>`;
     $('#so-again').onclick=sortGame2;$('#so-out').onclick=()=>{closeModal();renderPlay();};if(score>=200)confetti();};
   const show=()=>{if(i>=Q.length)return end();lock=false;const q=Q[i];t0=Date.now();
     $('#ac').innerHTML=`<div class="so-top"><span>${i+1}/${Q.length}</span><b>${score}점</b><span>${combo>1?`🔥 ${combo}콤보`:''}</span></div><div class="so-bar"><i id="so-t"></i></div>
@@ -6094,7 +6094,7 @@ async function publishS6(silent,off){
 function pubStatus(){const t=S.s6&&S.s6.pubTs;return t?`📌 게시됨 · ${new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}<br><small>고친 뒤에는 다시 눌러야 친구들에게 보여요</small>`:'아직 게시하지 않았어요';}
 /* 새로 생긴 기능 소개 (한 번만) */
 const NEWS_ID='2026-12-07';
-function newsCard(force){if(!force&&(S.seenNews===NEWS_ID||navigator.webdriver))return;const N=[['🐾','반려동물 키우기','6단계 내 방 왼쪽 아래에서 강아지·고양이를 데려와요. 필요한 가구를 갖추면 행복해져요!'],['📁','내 방 여러 버전','6단계 왼쪽 위 📁에서 A~E안을 만들고 ⚖️ 비교해서 최종안을 골라요. 여러 개 게시도 돼요.'],['📚','소품 올려놓기','LP·화분·시계 같은 소품을 책상·식탁·침대 위에 올릴 수 있어요. 크기도 −/＋로 조절!'],['🧊','3D로 미리 보기','가구 카드의 🧊를 누르면 사기 전에 3D로 돌려 볼 수 있어요.'],['✍️','칭찬 한 줄','친구 방에 스티커와 함께 왜 좋은지 한 줄 칭찬을 남겨요. 3곳에 쓰면 💰 30!'],['💫','오라 칸','상점 ✨ 효과·배경에서 오라를 직접 끼우고 뺄 수 있어요.'],['🎮','도담이 놀이터','6단계를 마치면 아래 🎮 놀이터에서 미니게임을 할 수 있어요.']];
+function newsCard(force){if(!force&&(S.seenNews===NEWS_ID||navigator.webdriver))return;const N=[['🐾','반려동물 키우기','6단계 내 방 왼쪽 아래에서 강아지·고양이를 데려와요. 필요한 가구를 갖추면 행복해져요!'],['📁','내 방 여러 버전','6단계 왼쪽 위 📁에서 A~E안을 만들고 ⚖️ 비교해서 최종안을 골라요. 여러 개 게시도 돼요.'],['📚','소품 올려놓기','LP·화분·시계 같은 소품을 책상·식탁·침대 위에 올릴 수 있어요. 크기도 −/＋로 조절!'],['🧊','3D로 미리 보기','가구 카드의 🧊를 누르면 사기 전에 3D로 돌려 볼 수 있어요.'],['✍️','칭찬 한 줄','친구 방에 스티커와 함께 왜 좋은지 한 줄 칭찬을 남겨요. 3곳에 쓰면 💰 30!'],['💫','오라 칸','상점 ✨ 효과·배경에서 오라를 직접 끼우고 뺄 수 있어요.'],['🔎','더 알아보기','6단계를 마치면 아래 👥 함께 → 🔎 더 알아보기에서 미니게임을 할 수 있어요.']];
   modal(`<h2 style="margin:0 0 8px;text-align:center">🎁 새로 생긴 것들</h2><div class="news-grid">${N.map(n=>`<div class="news-it"><span>${n[0]}</span><div><b>${n[1]}</b><br><small>${n[2]}</small></div></div>`).join('')}</div><div class="m-actions" style="justify-content:center"><button class="btn" id="nw-ok">좋아요! 😊</button></div>`,{wide:true});
   $('#nw-ok').onclick=()=>{S.seenNews=NEWS_ID;save();closeModal();};}
 /* 로그인할 때: 새 하트·스티커 알림 */
