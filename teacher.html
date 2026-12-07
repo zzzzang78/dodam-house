@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796619072">
+<meta name="dodam-build" content="1796627800">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796619072;
+const BUILD_ID=1796627800;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2229,9 +2229,9 @@ if(fbCfg()&&T.pw){showApp(false);adminApi({action:'adminCheck'}).then(enter).cat
 (function(){
   if(/teacher/.test(location.pathname))return;
   let last=0;const msg=()=>{if(window.eggPop&&!navigator.webdriver)return;const n=Date.now();if(n-last<3000)return;last=n;try{toast('🙅 여기서는 코드 보기를 쓸 수 없어요. 집 짓기에 집중해요!');}catch(e){}};
-  document.addEventListener('keydown',e=>{if(window.DEV_OPEN)return;const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
+  document.addEventListener('keydown',e=>{if(window.DEV_OPEN||(window.EGG_ACK&&EGG_ACK()))return;const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
     if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')||(c&&k==='S')){e.preventDefault();e.stopPropagation();msg();}},true);
-  document.addEventListener('contextmenu',e=>{if(window.DEV_OPEN)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;e.preventDefault();msg();},true);
+  document.addEventListener('contextmenu',e=>{if(window.DEV_OPEN||(window.EGG_ACK&&EGG_ACK()))return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;e.preventDefault();msg();},true);
 })();
 
 /* ===== 이스터에그: 개발자 도구를 열어 본 친구들을 위한 비밀 ===== */
@@ -2391,14 +2391,15 @@ function eggSound(){try{const AC=window.AudioContext||window.webkitAudioContext;
   tone(180,900,.18,.28,'sawtooth');tone(900,420,.46,.22,'triangle');
   [0,1,2].forEach(i=>{tone(1250,1250,.78+i*.17,.12,'square');tone(940,940,.86+i*.17,.07,'square');});
 }catch(e){}}
-function eggPop(){const now=Date.now();if(now-EGG_POP_T<4000||document.querySelector('.egg-pop'))return;EGG_POP_T=now;
+const EGG_ACK=()=>{try{return sessionStorage.getItem('egg-ack')==='1';}catch(e){return !!window.__eggAck;}};
+function eggPop(){if(EGG_ACK())return;const now=Date.now();if(now-EGG_POP_T<4000||document.querySelector('.egg-pop'))return;EGG_POP_T=now;
   const av={...((typeof S!=='undefined'&&S&&S.avatar)||{}),shape:'bald',bg:'monitor'};
   const d=document.createElement('div');d.className='egg-pop';
   d.innerHTML=`<div class="egg-pop-in"><div class="egg-pop-dodam">${dodamSVG(340,av)}</div><div class="egg-pop-txt">꺼내줘!!! 😭</div><div class="egg-pop-sub">개발자 도구를 열었더니 컴퓨터 속에 갇혔어…<br>콘솔 속 <b>비밀 암호</b>를 풀면 꺼낼 수 있대! 🔍</div><button class="btn egg-pop-ok">알겠어, 꺼내 줄게!</button></div>`;
   document.body.appendChild(d);document.body.classList.remove('egg-shake');void document.body.offsetWidth;document.body.classList.add('egg-shake');
   eggSound();const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),250);document.body.classList.remove('egg-shake');};
-  d.querySelector('.egg-pop-ok').onclick=close;d.onclick=e=>{if(e.target===d)close();};setTimeout(()=>{if(d.isConnected)close();},6000);}
-window.eggPop=eggPop;
+  d.querySelector('.egg-pop-ok').onclick=()=>{try{sessionStorage.setItem('egg-ack','1');}catch(e){}window.__eggAck=1;close();try{toast('🛠️ 좋아! 이제 <b>F12</b>를 다시 누르면 개발자 도구가 열려요. 콘솔에서 비밀 암호를 찾아 도담이를 꺼내 줘!','good');}catch(e){}};d.onclick=e=>{if(e.target===d)close();};setTimeout(()=>{if(d.isConnected)close();},6000);}
+window.eggPop=eggPop;window.EGG_ACK=EGG_ACK;
 
 /* --- 개발자 도구를 열었는지 알아채기 --- */
 (function(){
