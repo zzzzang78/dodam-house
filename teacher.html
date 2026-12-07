@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796606648">
+<meta name="dodam-build" content="1796607127">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -78,7 +78,7 @@ table.tb{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
 .mst{display:inline-block;border-radius:999px;padding:1px 8px;background:#eee;font-size:12px;font-weight:700;color:#555}.mst.new{background:#ffe3ec;color:#c2185b}.mst.done{background:#d9f5e0;color:#1b7a36}
 .card.mail-done{opacity:.75;background:#f6fbf7}.btn.green{background:#43a047;color:#fff}.filters.mf{margin-bottom:10px}
 .play-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 14px}
-</style>
+.sus{margin-left:3px;cursor:help}</style>
 </head>
 <body>
 <header><div class="logo"><span id="logo-svg"></span>도담이네 집 짓기 <small>교사용</small></div>
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796606648;
+const BUILD_ID=1796607127;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1685,7 +1685,7 @@ async function fbRoom(a,code){
   code=String(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{3,8}$/.test(code))return null;
   const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait),tsid:String(r.tsid||''),play:['open','closed'].includes(r.play)?r.play:'auto'}:null;
 }
-const fbPub=(sid,x)=>({sid:String(sid),cls:String(x.cls||''),nick:String(x.nick||''),xp:Number(x.xp)||0,coins:Number(x.coins)||0,stars:(x.stars||[]).concat([0,0,0,0,0,0,0,0]).slice(0,8),badges:Number(x.badges)||0,last:Number(x.last)||0,bonus:Number(x.bonus)||0,avatar:x.avatar||null,hasPin:!!x.hasPin,exs:Number(x.exs)||0,exn:Number(x.exn)||0,pet:x.pet||null,pubv:Number(x.pubv)||0,play:x.play||null});
+const fbPub=(sid,x)=>({sid:String(sid),cls:String(x.cls||''),nick:String(x.nick||''),xp:Number(x.xp)||0,coins:Number(x.coins)||0,stars:(x.stars||[]).concat([0,0,0,0,0,0,0,0]).slice(0,8),badges:Number(x.badges)||0,last:Number(x.last)||0,bonus:Number(x.bonus)||0,avatar:x.avatar||null,hasPin:!!x.hasPin,sus:Number(x.sus)||0,exs:Number(x.exs)||0,exn:Number(x.exn)||0,pet:x.pet||null,pubv:Number(x.pubv)||0,play:x.play||null});
 async function fbBoardMap(a,code){const b=await a.get('rooms/'+code+'/board/main');return(b&&b.m)||{};}
 
 const FB_API={
@@ -1762,13 +1762,17 @@ const FB_API={
     const sid=String(b.sid||'').trim(),path='rooms/'+r.code+'/students/'+sid;
     const ex=await a.get(path);if(!ex)throw new Error('학번을 찾을 수 없어요. 다시 로그인해 주세요.');
     if(ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('비밀번호가 맞지 않아요. 다시 로그인해 주세요.');
-    const st=b.state||{},json=JSON.stringify(st);
+    const st=b.state||{};
+    /* 코인이 한 번에 너무 많이 늘면(개발자 도구로 바꾼 경우) 늘어난 만큼 되돌리고 선생님께 표시해요 */
+    let sus=0;{const pv=fbParse(ex.state);if(pv&&typeof pv.coins==='number'&&r.tsid!==sid){const legit=Math.max(0,Math.min((Number(st.bonusClaimed)||0)-(Number(pv.bonusClaimed)||0),Math.max(0,(Number(ex.bonus)||0)-(Number(pv.bonusClaimed)||0))));
+      const cap=pv.coins+1500+legit;if((Number(st.coins)||0)>cap){sus=(Number(st.coins)||0)-cap;st.coins=cap;}}}
+    const json=JSON.stringify(st);
     if(json.length>58000)throw new Error('저장할 내용이 너무 커요. 가구 수나 방 버전을 줄여 주세요.');
     const stars=FB_STAGES.map(id=>Math.max(0,Math.min(3,Number((st.stars||{})[id])||0)));
     const nick=String(st.nick||ex.nick).slice(0,10),xp=fbXp(st),coins=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Number(st.coins)||0)),now=Date.now(),bonus=Number(ex.bonus)||0;
-    await a.update(path,{nick,last:now,state:json});
-    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,hasPin:true,ml:fbRecentMail(st),exs:Object.values(st.explore||{}).slice(0,40).reduce((q,v)=>q+Math.max(0,Math.min(3,Number(v)||0)),0),exn:Object.keys(st.explore||{}).length,pet:st.pet&&st.pet.kind?{k:String(st.pet.kind).slice(0,8),n:String(st.pet.name||'').slice(0,8),lv:Math.min(10,1+Math.floor((Number(st.pet.aff)||0)/100)),hap:Math.max(0,Math.min(100,Number(st.pet.hap)||0))}:null,pubv:st.s6&&st.s6.pubTs?(Number(st.s6.pubN)||1):0,play:st.playBest?{p:Number(st.playBest.pack)||0,s:Number(st.playBest.sort)||0}:null}}},true);
-    return{ok:true,bonus,noteWait:r.noteWait,replies:ex.replies||{}};
+    await a.update(path,sus?{nick,last:now,state:json,sus:now,susN:(Number(ex.susN)||0)+1}:{nick,last:now,state:json});
+    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,hasPin:true,...(sus?{sus:now}:{}),ml:fbRecentMail(st),exs:Object.values(st.explore||{}).slice(0,40).reduce((q,v)=>q+Math.max(0,Math.min(3,Number(v)||0)),0),exn:Object.keys(st.explore||{}).length,pet:st.pet&&st.pet.kind?{k:String(st.pet.kind).slice(0,8),n:String(st.pet.name||'').slice(0,8),lv:Math.min(10,1+Math.floor((Number(st.pet.aff)||0)/100)),hap:Math.max(0,Math.min(100,Number(st.pet.hap)||0))}:null,pubv:st.s6&&st.s6.pubTs?(Number(st.s6.pubN)||1):0,play:st.playBest?{p:Number(st.playBest.pack)||0,s:Number(st.playBest.sort)||0}:null}}},true);
+    return{ok:true,bonus,noteWait:r.noteWait,replies:ex.replies||{},fixCoins:sus?st.coins:undefined};
   },
   board:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -2062,9 +2066,9 @@ async function status(){
     <div class="card"><div class="row"><div class="filters"><button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>${d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반 (${d.students.filter(s=>s.cls===c).length})</button>`).join('')}</div>
       <span style="margin-left:auto"></span><button class="btn small ghost" id="cp-tsv">📋 표 복사 (엑셀 붙여넣기)</button><button class="btn small ghost" id="dl-csv">⬇ CSV 저장</button></div>
     <div style="overflow:auto"><table class="tb"><tr><th></th><th>반</th><th>학번</th><th>닉네임</th>${STAGE_COLS.map(c=>`<th>${c[1]}</th>`).join('')}<th>⭐XP</th><th>📖탐험</th><th>📌게시</th><th>❤️/✍️</th><th>🐾반려</th><th>💰코인</th><th>배지</th><th>칭찬</th><th>마지막 접속</th><th>관리</th></tr>
-    ${list.map(s=>`<tr><td><span class="dot ${now-s.last<5*60000?'on':''}"></span></td><td>${esc(s.cls)}</td><td>${esc(s.sid)}</td><td class="l">${esc(s.nick)}</td>${s.stars.map(v=>`<td class="st${v}">${v?'★'.repeat(v):'·'}</td>`).join('')}<td><b>${s.xp}</b></td><td>${s.exn?`${s.exn}개 ★${s.exs}`:'·'}</td><td>${s.pubv?(s.pubv>1?'✅ '+s.pubv+'개':'✅'):'·'}${s.hidden?' 🙈':''}</td><td>${(s.hearts||0)+' / '+(s.cmtN||0)}</td><td>${s.pet?`${({dog:'🐶',cat:'🐱',rabbit:'🐰',hamster:'🐹',fish:'🐠'})[s.pet.k]||'🐾'} Lv.${s.pet.lv} · ${s.pet.hap}%`:'·'}</td><td>${s.coins}</td><td>${s.badges}</td><td>${s.bonus||''}</td><td>${fmtAgo(s.last)}</td>
+    ${list.map(s=>`<tr><td><span class="dot ${now-s.last<5*60000?'on':''}"></span></td><td>${esc(s.cls)}</td><td>${esc(s.sid)}</td><td class="l">${esc(s.nick)}</td>${s.stars.map(v=>`<td class="st${v}">${v?'★'.repeat(v):'·'}</td>`).join('')}<td><b>${s.xp}</b></td><td>${s.exn?`${s.exn}개 ★${s.exs}`:'·'}</td><td>${s.pubv?(s.pubv>1?'✅ '+s.pubv+'개':'✅'):'·'}${s.hidden?' 🙈':''}</td><td>${(s.hearts||0)+' / '+(s.cmtN||0)}</td><td>${s.pet?`${({dog:'🐶',cat:'🐱',rabbit:'🐰',hamster:'🐹',fish:'🐠'})[s.pet.k]||'🐾'} Lv.${s.pet.lv} · ${s.pet.hap}%`:'·'}</td><td>${s.coins}${s.sus?`<span class="sus" title="${new Date(s.sus).toLocaleString('ko-KR')}에 코인이 갑자기 많이 늘어서 되돌렸어요 (개발자 도구로 바꾼 것 같아요)">⚠️</span>`:''}</td><td>${s.badges}</td><td>${s.bonus||''}</td><td>${fmtAgo(s.last)}</td>
       <td><button class="iconbtn" title="칭찬 코인" data-coin="${esc(s.sid)}" data-n="${esc(s.nick)}">💰</button><button class="iconbtn" title="비밀번호 초기화" data-pin="${esc(s.sid)}" data-n="${esc(s.nick)}">🔑</button><button class="iconbtn" title="삭제" data-del="${esc(s.sid)}" data-n="${esc(s.nick)}">🗑</button></td></tr>`).join('')||`<tr><td colspan="20" class="empty">아직 들어온 학생이 없어요. 방 코드 <b>${d.room.code}</b>를 알려 주세요.</td></tr>`}</table></div>
-    <p class="hint">★ = 받은 별 · 🟢 = 5분 안에 저장한 학생 · 🔑 비밀번호를 잊은 학생은 초기화하면 다음 로그인 때 새 비밀번호를 정해요.</p></div>`;
+    <p class="hint">★ = 받은 별 · ⚠️ = 코인을 몰래 바꾸려 한 기록(자동으로 되돌렸어요) · 🟢 = 5분 안에 저장한 학생 · 🔑 비밀번호를 잊은 학생은 초기화하면 다음 로그인 때 새 비밀번호를 정해요.</p></div>`;
     $$('.filters button').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;draw();});
     $$('[data-play]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setPlay',code:T.room,mode:b.dataset.play});d.room.play=r.play;toast({auto:'🌱 6단계를 마친 학생만 「더 알아보기」에 들어가요.',open:'✅ 모든 학생이 「더 알아보기」에 들어갈 수 있어요.',closed:'🔒 「더 알아보기」를 닫았어요.'}[r.play],'good');draw();}catch(e){toast('❌ '+e.message,'bad');}});
     const rowsOf=L=>[['반','학번','닉네임',...STAGE_COLS.map(c=>c[1]),'경험치','탐험 완료','탐험 별','게시 버전','받은 하트','받은 칭찬','반려동물','코인','배지','칭찬코인','방이름','중요한 조건','좋은 점','보완할 점','자기평가1','자기평가2']].concat(L.map(s=>[s.cls,s.sid,s.nick,...s.stars,s.xp,s.exn||0,s.exs||0,s.pubv||0,s.hearts||0,(s.cmts||[]).filter(c=>!c.h).map(c=>c.t).join(' / '),s.pet?`${s.pet.n} Lv.${s.pet.lv} 행복도 ${s.pet.hap}%`:'',s.coins,s.badges,s.bonus,s.s6&&s.s6.roomName||'',s.s6&&s.s6.cond||'',s.s6&&s.s6.good||'',s.s6&&s.s6.bad||'',s.s6&&s.s6.ev1||'',s.s6&&s.s6.ev2||'']));
@@ -2214,6 +2218,15 @@ if(fbCfg()&&T.pw){showApp(false);adminApi({action:'adminCheck'}).then(enter).cat
   }
   setTimeout(check,8000);setInterval(check,180000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+})();
+
+/* 개발자 도구 단축키·우클릭 막기 (학생 화면 전용, 완전히 막을 수는 없어요) */
+(function(){
+  if(/teacher/.test(location.pathname))return;
+  let last=0;const msg=()=>{const n=Date.now();if(n-last<3000)return;last=n;try{toast('🙅 여기서는 코드 보기를 쓸 수 없어요. 집 짓기에 집중해요!');}catch(e){}};
+  document.addEventListener('keydown',e=>{const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
+    if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')||(c&&k==='S')){e.preventDefault();e.stopPropagation();msg();}},true);
+  document.addEventListener('contextmenu',e=>{const t=e.target;if(t&&t.closest&&t.closest('input,textarea'))return;e.preventDefault();msg();},true);
 })();
 
 </script>
