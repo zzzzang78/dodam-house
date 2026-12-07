@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796609927">
+<meta name="dodam-build" content="1796618484">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1409,7 +1409,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796609927;
+const BUILD_ID=1796618484;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -5938,7 +5938,7 @@ function renderShop(){try{const a=migrateHead(S),b=migrateAura(S);if(a||b)save()
     let items='';
     if(tab==='avatar'){
       const card=(key,v,nm,p,thumb)=>{const id=key+':'+v,own=!p||owns(id),eq=cur(av,key)===v,sel=pv[key]===v;
-        return`<div class="shop-it ${eq?'eq':''} ${sel?'sel':''}" data-pv="${key}" data-v="${v}" ${eq&&v!==avDefault(key)?'title="두 번 누르면 벗어요"':''}>${tierTag(p)}${thumb}<b>${nm}</b>${eq?(v!==avDefault(key)?'<span class="tag">사용 중 · 두 번 눌러 벗기</span>':'<span class="tag">사용 중</span>'):own?`<button class="btn small" data-eq="${key}" data-v="${v}">입기</button>`:`<button class="btn small blue" data-buy="${id}" data-p="${p}" data-n="${nm}" data-k="${key}" data-v="${v}">💰 ${p}</button>`}</div>`;};
+        return`<div class="shop-it ${eq?'eq':''} ${sel?'sel':''}" data-pv="${key}" data-v="${v}" ${eq&&v!==avDefault(key)?'title="누르면 벗어요"':''}>${tierTag(p)}${thumb}<b>${nm}</b>${eq?(v!==avDefault(key)?'<span class="tag">사용 중 · 누르면 벗기</span>':'<span class="tag">사용 중</span>'):own?`<button class="btn small" data-eq="${key}" data-v="${v}">입기</button>`:`<button class="btn small blue" data-buy="${id}" data-p="${p}" data-n="${nm}" data-k="${key}" data-v="${v}">💰 ${p}</button>`}</div>`;};
       const rowT=(title,key,map)=>(window.EGG_LOCK&&EGG_LOCK(key))?`<div class="sec-title">${title}</div><div class="egg-lock">🔒 도담이가 컴퓨터 속에 갇혀서 ${key==='bg'?'배경':'지붕'}을 바꿀 수 없어요… <small>(비밀 암호를 푼 대가 😎)</small></div>`:`<div class="sec-title">${title}</div><div class="shop-grid">${Object.entries(map).filter(([v])=>!(typeof SECRET_AV!=='undefined'&&SECRET_AV[key+':'+v])||owns(key+':'+v)).map(([v,[n,p]])=>card(key,v,n,p,`<div class="th">${dodamSVG(64,{...av,[key]:v})}</div>`)).join('')}</div>`;
       const rowC=(title,key,map)=>`<div class="sec-title">${title}</div><div class="shop-grid">${Object.entries(map).map(([v,[n,p]])=>card(key,v,n,p,`<div class="sw-big" style="background:${v}"></div>`)).join('')}</div>`;
       const rowA=()=>`<div class="sec-title">👓 얼굴·핀 액세서리</div><div class="shop-grid">${card('acc','','없음',0,`<div class="th">${dodamSVG(64,{...av,acc:''})}</div>`)}${Object.entries(ACCS).map(([k,a])=>card('acc',k,a.n,a.p,`<div class="th">${dodamSVG(64,{...av,acc:k})}</div>`)).join('')}</div>`;
@@ -5952,7 +5952,7 @@ function renderShop(){try{const a=migrateHead(S),b=migrateAura(S);if(a||b)save()
         :sub==='outfit'?rowT('🧣 목 장식','neck',NECKS)+rowT('🪽 날개','wing',WINGS)
         :sub==='friend'?rowT('🎈 손에 든 것','hold',HOLDS)+rowT('🐥 반려 친구','pet',PETS)
         :rowAura()+rowT('✨ 반짝 효과','fx',FXS)+rowT('🌈 배경','bg',BGS)+rowT('🌷 주변 장식','deco',DECOS);
-      items=`<div class="cat-tabs sub-tabs">${SUBS.map(([k,t])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${t}</button>`).join('')}</div><p class="hint" style="margin:2px 0 8px">👆 카드를 누르면 도담이가 <b>미리 입어봐요</b>. 마음에 들면 입기·구입을 눌러요!</p>`+items;
+      items=`<div class="cat-tabs sub-tabs">${SUBS.map(([k,t])=>`<button data-sub="${k}" class="${sub===k?'on':''}">${t}</button>`).join('')}</div><p class="hint" style="margin:2px 0 8px">👆 <b>가진 아이템</b>은 누르면 바로 입고 저장돼요. 입은 걸 한 번 더 누르면 벗어요. <b>안 가진 아이템</b>은 미리 입어 볼 수 있어요!</p>`+items;
     }else if(tab==='furn'){
       const gs=[['all','🛍 전체'],...Object.entries(SG)];
       const list=Object.entries(FURN).filter(([k,f])=>f.prem&&(fsub==='all'||f.sg===fsub)).sort((a,b)=>a[1].prem-b[1].prem);
@@ -5970,7 +5970,7 @@ function renderShop(){try{const a=migrateHead(S),b=migrateAura(S);if(a||b)save()
     }
     const chg=Object.entries(pv).filter(([k,v])=>cur(av,k)!==v),unowned=chg.filter(([k,v])=>PRICE(k,v)&&!owns(k+':'+v)),total=unowned.reduce((s,[k,v])=>s+PRICE(k,v),0);
     const pvBox=chg.length?`<div class="pv-box">👀 미리 입어보는 중: <b>${chg.map(([k,v])=>NAME(k,v)).join(' · ')}</b><div class="row" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn small ${unowned.length?'blue':''}" id="pv-go">${unowned.length?`🛒 모두 사서 입기 💰 ${total}`:'👗 이대로 입기'}</button><button class="btn small ghost" id="pv-reset">↩ 원래대로</button></div></div>`:'';
-    $('#screen').innerHTML=`<div class="shop-page"><div class="shop-head"><div class="pv-stage">${dodamSVG(150,view)}</div><div><h2>🛒 도담이 상점</h2><div class="shop-coins">내 코인 <b>💰 ${fmtC(S.coins)}</b> <button class="btn ghost small" id="nick-buy" style="margin-left:10px;vertical-align:middle">🎫 닉네임 변경권 💰500</button> <button class="btn ghost small" id="av-reset" style="margin-left:10px;vertical-align:middle">🔄 처음 모습으로</button></div>${pvBox}<p class="hint">💰 코인 얻는 법: 미션을 <b>처음</b> 할 때 정답·발견·콤보마다 · 스테이지 클리어 · 별을 더 받을 때 · 배지 · 선생님의 칭찬 코인</p></div></div>
+    $('#screen').innerHTML=`<div class="shop-page"><div class="shop-head"><div class="pv-stage">${dodamSVG(150,view)}</div><div><h2>🛒 도담이 상점</h2><div class="shop-coins">내 코인 <b>💰 ${fmtC(S.coins)}</b> <button class="btn ghost small" id="nick-buy" style="margin-left:10px;vertical-align:middle">🎫 닉네임 변경권 💰500</button> <button class="btn ghost small" id="av-undo" style="margin-left:10px;vertical-align:middle" ${AV_HIST.length?'':'disabled'}>↩ 되돌리기</button> <button class="btn ghost small" id="av-reset" style="margin-left:4px;vertical-align:middle">🧺 모두 벗기</button></div>${pvBox}<p class="hint">💰 코인 얻는 법: 미션을 <b>처음</b> 할 때 정답·발견·콤보마다 · 스테이지 클리어 · 별을 더 받을 때 · 배지 · 선생님의 칭찬 코인</p></div></div>
       <div class="cat-tabs shop-tabs"><button data-t="avatar" class="${tab==='avatar'?'on':''}">🏠 도담이 꾸미기</button><button data-t="furn" class="${tab==='furn'?'on':''}">✨ 특별 가구</button><button data-t="theme" class="${tab==='theme'?'on':''}">🎨 방 테마</button></div>
       <div class="panel">${items}</div><div style="text-align:center;margin-top:10px"><button class="btn ghost" onclick="go('map')">🗺 지도로 돌아가기</button></div></div>`;
     $$('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
@@ -5978,24 +5978,31 @@ function renderShop(){try{const a=migrateHead(S),b=migrateAura(S);if(a||b)save()
     $$('[data-fsub]').forEach(b=>b.onclick=()=>{fsub=b.dataset.fsub;draw();});
     $$('[data-p3]').forEach(b=>b.onclick=e=>{e.stopPropagation();preview3D(b.dataset.p3);});
     $$('[data-tsub]').forEach(b=>b.onclick=()=>{tsub=b.dataset.tsub;draw();});
-    $$('[data-pv]').forEach(c=>c.onclick=e=>{if(e.target.closest('button'))return;const k=c.dataset.pv,v=c.dataset.v,now=Date.now();
-      /* 더블클릭: 입고 있는 아이템이면 벗기 */
-      if(SHOP_LASTCLK.k===k&&SHOP_LASTCLK.v===v&&now-SHOP_LASTCLK.t<450){SHOP_LASTCLK={};const d0=avDefault(k);if(cur(S.avatar,k)===v&&v!==d0){S.avatar={...S.avatar,[k]:d0};delete pv[k];save();toast('👋 벗었어요!','good');draw();return;}}
-      SHOP_LASTCLK={k,v,t:now};if(pv[k]===v)delete pv[k];else pv[k]=v;draw();});
-    $$('[data-aura]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.avatar={...S.avatar,aura:b.dataset.aura};save();toast(b.dataset.aura==='none'?'💫 오라를 뺐어요':'💫 오라를 끼웠어요!','good');draw();});
-    $$('[data-eq]').forEach(b=>b.onclick=()=>{S.avatar={...S.avatar,[b.dataset.eq]:b.dataset.v};delete pv[b.dataset.eq];save();draw();});
+    $$('[data-pv]').forEach(c=>c.onclick=e=>{if(e.target.closest('button'))return;const k=c.dataset.pv,v=c.dataset.v,d0=avDefault(k),p=PRICE(k,v),own=!p||owns(k+':'+v);
+      if(window.EGG_LOCK&&EGG_LOCK(k))return;
+      /* 입고 있는 걸 누르면 바로 벗기 */
+      if(cur(S.avatar,k)===v){if(v!==d0){avSet({...S.avatar,[k]:d0},'👋 벗었어요! (↩ 되돌리기로 다시 입을 수 있어요)');delete pv[k];draw();}return;}
+      /* 가진 아이템은 누르면 바로 입고 저장 */
+      if(own){delete pv[k];avSet({...S.avatar,[k]:v},'✨ 입었어요! 바로 저장됐어요');draw();return;}
+      /* 안 가진 아이템은 미리 입어 보기 */
+      if(pv[k]===v)delete pv[k];else pv[k]=v;draw();});
+    $$('[data-aura]').forEach(b=>b.onclick=e=>{e.stopPropagation();avSet({...S.avatar,aura:b.dataset.aura});toast(b.dataset.aura==='none'?'💫 오라를 뺐어요':'💫 오라를 끼웠어요!','good');draw();});
+    $$('[data-eq]').forEach(b=>b.onclick=()=>{delete pv[b.dataset.eq];avSet({...S.avatar,[b.dataset.eq]:b.dataset.v},'✨ 입었어요! 바로 저장됐어요');draw();});
     {const nb=$('#nick-buy');if(nb)nb.onclick=()=>{const P=500,can=(S.coins||0)>=P;
       modal(`<h2 style="margin-top:0">🎫 닉네임 변경권</h2><p>지금 닉네임: <b>${esc(S.nick||'')}</b></p><label class="hint">새 닉네임 (10글자 이하)</label><input id="nn-in" maxlength="10" value="${esc(S.nick||'')}" style="width:100%;padding:10px;font-size:18px;border:2px solid var(--line);border-radius:10px;margin-top:4px"><p class="hint" style="margin:8px 0 0">가격 <b>💰 ${P}</b> · 내 코인 <b>💰 ${fmtC(S.coins)}</b><br>친구들이 보는 순위표·친구들 화면의 이름이 바뀌어요. 친구가 기분 나쁠 이름은 쓰지 않아요!</p>${can?'':`<p class="hint" style="color:#d9534f">코인이 ${fmtC(P-(S.coins||0))}개 부족해요.</p>`}<p id="nn-m" class="hint" style="color:#d9534f;min-height:1.2em"></p><div class="m-actions"><button class="btn ghost" id="nn-no">취소</button><button class="btn" id="nn-yes" ${can?'':'disabled'}>💰 ${P} 쓰고 바꾸기</button></div>`);
       const inp=$('#nn-in');inp.focus();inp.select();$('#nn-no').onclick=closeModal;
       const go2=()=>{const v=inp.value.trim();if(!v){$('#nn-m').textContent='새 닉네임을 써 주세요.';return;}if(v.length>10){$('#nn-m').textContent='10글자 이하로 써 주세요.';return;}if(v===S.nick){$('#nn-m').textContent='지금 닉네임과 같아요.';return;}if((S.coins||0)<P)return;
         const old=S.nick||'';S.coins-=P;S.nick=v;S.nickLog=(S.nickLog||[]).concat({from:old,to:v,t:Date.now()}).slice(-20);save();closeModal();toast(`🎫 이제 <b>${esc(v)}</b>(으)로 불러요!`,'good');confetti();draw();};
       $('#nn-yes').onclick=go2;inp.onkeydown=e=>{if(e.key==='Enter')go2();};};}
-    {const rs=$('#av-reset');if(rs)rs.onclick=()=>{modal(`<div style="text-align:center"><h2 style="margin:0 0 8px">🔄 처음 모습으로 돌릴까요?</h2><div style="display:flex;justify-content:center;gap:18px;align-items:center;margin:8px 0">${dodamSVG(90,S.avatar)}<span style="font-size:28px">➜</span>${dodamSVG(90,{})}</div><p class="hint">입고 있던 것만 벗어요. <b>산 아이템은 그대로</b> 남아서 언제든 다시 입을 수 있어요.</p><div class="m-actions"><button class="btn ghost" id="rs-no">취소</button><button class="btn" id="rs-yes">처음 모습으로</button></div></div>`);
-      $('#rs-no').onclick=closeModal;$('#rs-yes').onclick=()=>{S.avatar={roof:'#ffa88a',body:'#fff0c4',acc:'',aura:'none'};pv={};save();closeModal();toast('🔄 처음 모습으로 돌아왔어요!','good');draw();};};}
+    {const rs=$('#av-reset');if(rs)rs.onclick=()=>{const bare={};AV_KEEP.forEach(k=>{if(S.avatar[k]!==undefined)bare[k]=S.avatar[k];});bare.acc='';bare.aura='none';
+      if(window.EGG_LOCK){['shape','bg'].forEach(k=>{if(EGG_LOCK(k)&&S.avatar[k]!==undefined)bare[k]=S.avatar[k];});}
+      modal(`<div style="text-align:center"><h2 style="margin:0 0 8px">🧺 입은 아이템을 모두 벗을까요?</h2><div style="display:flex;justify-content:center;gap:18px;align-items:center;margin:8px 0">${dodamSVG(90,S.avatar)}<span style="font-size:28px">➜</span>${dodamSVG(90,bare)}</div><p class="hint">모자·장식·배경·오라 같은 아이템만 벗어요. <b>색깔과 모양은 그대로</b>예요.<br>산 아이템은 그대로 남고, <b>↩ 되돌리기</b>로 바로 다시 입을 수 있어요.</p><div class="m-actions"><button class="btn ghost" id="rs-no">취소</button><button class="btn" id="rs-yes">모두 벗기</button></div></div>`);
+      $('#rs-no').onclick=closeModal;$('#rs-yes').onclick=()=>{pv={};avSet(bare,'🧺 모두 벗었어요! (↩ 되돌리기로 다시 입을 수 있어요)');closeModal();draw();};};}
+    {const ub=$('#av-undo');if(ub)ub.onclick=()=>{if(avUndo()){pv={};toast('↩ 방금 전 모습으로 되돌렸어요','good');draw();}};}
     $$('[data-buy]').forEach(b=>b.onclick=()=>buyPrompt(b.dataset.buy,+b.dataset.p,b.dataset.n,()=>{if(b.dataset.k){S.avatar={...S.avatar,[b.dataset.k]:b.dataset.v};delete pv[b.dataset.k];}const m=/^set:(.+)$/.exec(b.dataset.buy);if(m&&WSETS[m[1]])S.owned=(S.owned||[]).concat(ownIds(WSETS[m[1]]).filter(i=>!owns(i)));save();draw();}));
     if($('#pv-reset'))$('#pv-reset').onclick=()=>{pv={};draw();};
     if($('#pv-go'))$('#pv-go').onclick=()=>{
-      const equip=()=>{S.avatar={...S.avatar,...pv};pv={};save();draw();};
+      const equip=()=>{avSet({...S.avatar,...pv},'✨ 입었어요! 바로 저장됐어요');pv={};draw();};
       if(!unowned.length){equip();return;}
       const can=(S.coins||0)>=total;
       modal(`<div style="text-align:center"><h2 style="margin:0 0 8px">🛒 한꺼번에 구입할까요?</h2><div style="margin:8px 0;line-height:1.8">${unowned.map(([k,v])=>`<div><b>${NAME(k,v)}</b> <span class="hint">💰 ${PRICE(k,v)}</span></div>`).join('')}</div><div style="font-size:18px">합계 <b>💰 ${total}</b> · 내 코인 <b>💰 ${fmtC(S.coins)}</b></div>${can?'':`<p class="hint">코인이 ${total-(S.coins||0)}개 부족해요.</p>`}<div class="m-actions"><button class="btn ghost" id="b-no">취소</button><button class="btn" id="b-yes" ${can?'':'disabled'}>구입하고 입기</button></div></div>`);
@@ -6172,6 +6179,11 @@ function teacherMenu(){
   $('#tm-mode').onclick=()=>{closeModal();setTimeout(toggleTeacher,50);};
 }
 let SHOP_LASTCLK={};
+/* 상점: 입기·벗기는 누르는 즉시 저장 + 되돌리기(최근 20번) */
+let AV_HIST=[];
+function avSet(nv,msg){AV_HIST.push(JSON.stringify(S.avatar||{}));if(AV_HIST.length>20)AV_HIST.shift();S.avatar=nv;save();if(msg)toast(msg,'good');}
+function avUndo(){if(!AV_HIST.length)return false;try{S.avatar=JSON.parse(AV_HIST.pop());save();return true;}catch(e){return false;}}
+const AV_KEEP=['roof','body','shape','bshape','face','eyes','cheeks','outline','rbc'];
 function avDefault(k){return({roof:'#ffa88a',body:'#fff0c4',acc:'',cheekc:'#ff9e9e',cheeks:'oval',bshape:'box',outline:'soft',rbc:'def'})[k]??(AV_DEF[k]||'none');}
 /* ---------- 시작 ---------- */
 function init(){
