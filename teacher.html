@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796692487">
+<meta name="dodam-build" content="1796693066">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796692487;
+const BUILD_ID=1796693066;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2351,6 +2351,7 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
       '  🧩 조각 3 — 여기 콘솔에 도담이.조각3() 을 입력해 봐\n'+
       '세 조각을 순서대로 이어서 암호("…") 라고 입력하면 특별한 선물이 있어 🎁\n🎮 보너스: 전설의 게임 비밀 커맨드를 지도 화면에서 눌러 봐. (힌트: 코나미 · ↑↑↓↓…)',
       'color:#3b3433;font-size:12.5px;line-height:1.6');
+    try{if(typeof S!=='undefined'&&S&&S.easter&&S.easter.trap&&!S.easter.solved)console.log('%c🖥️ 도담이가 컴퓨터 속에 갇혀 있어! 위 조각 3개를 찾아 암호("…")를 입력하면 탈출할 수 있어!','background:#1d2b53;color:#7dffb0;font-size:14px;font-weight:700;padding:4px 8px');}catch(e){}
     console.log('%c⚠️ 여기서 코인이나 별 숫자를 바꾸면 서버가 다 알아채요. 정직한 건축가가 최고의 건축가!','color:#d9534f;font-size:12px');
   };
   window.__eggHello=hello;try{setTimeout(hello,1200);}catch(e){}
@@ -2406,13 +2407,8 @@ window.eggPop=eggPop;window.EGG_ACK=EGG_ACK;
   if(/teacher/.test(location.pathname)||navigator.webdriver)return;
   /* 1) 단축키: F12, Ctrl+Shift+I/J/C, Ctrl+U */
   document.addEventListener('keydown',e=>{const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
-    if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')){eggPop();setTimeout(eggTrap,300);}},true);
-  /* 2) 메뉴로 열어도: 콘솔이 열려 있으면 표 그리기가 확 느려지는 걸로 알아채요 */
-  const big=Array.from({length:60},(_,i)=>({a:i,b:'도담이'+i,c:i*3}));let hit=0;
-  const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.avatar||S.teacher)return;
-    const t0=performance.now();console.table(big);const t1=performance.now();console.log(big);const t2=performance.now();console.clear();
-    const tb=t1-t0,lg=Math.max(.05,t2-t1);hit=(tb>4&&tb>lg*8)?hit+1:0;
-    if(hit>=2){clearInterval(t);eggTrap();eggPop();setTimeout(()=>{try{window.__eggHello&&window.__eggHello();}catch(e){}},200);}},1500);
+    if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')){eggPop();setTimeout(eggTrap,300);setTimeout(()=>{try{window.__eggHello&&window.__eggHello();}catch(er){}},700);}},true);
+  /* 콘솔 안내는 지우지 않고, 개발자 도구를 열 때마다 맨 아래에 다시 보여 줘요 */
 })();
 
 /* --- 코나미 커맨드: ↑↑↓↓←→←→BA --- */
