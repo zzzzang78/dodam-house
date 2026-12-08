@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796693315">
+<meta name="dodam-build" content="1796698434">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796693315;
+const BUILD_ID=1796698434;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2331,8 +2331,15 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
 (function(){
   if(/teacher/.test(location.pathname))return;
   /* 조각 3은 거꾸로 숨겨 뒀어요 */
-  const P3=['다','선','이','집'];
-  const SECRET_HASH=4203476215; /* 정답 그 자체는 여기 없어요 */
+  /* 학생마다 다른 암호: 반 코드 + 학번으로 조각을 골라요 (친구 답을 베껴도 안 풀려요) */
+  const W1=['기초가','기둥이','벽돌이','지붕이','창문이','계단이','마루가','현관이','대들보가'],W2=['튼튼해야','반듯해야','단단해야','든든해야','꼼꼼해야','곧아야'],W3=['집이 선다','집이 산다','방이 빛난다','꿈이 자란다','행복이 온다','웃음이 핀다','하루가 편하다'];
+  const seedStr=()=>{try{if(typeof SESSION!=='undefined'&&SESSION&&SESSION.sid)return String(SESSION.room||'')+'|'+SESSION.sid;}catch(e){}return 'guest|'+((typeof S!=='undefined'&&S&&S.nick)||'');};
+  const pieces=()=>{const sd=seedStr(),mix=t=>{let x=h(sd+'#'+t);x^=x>>>15;x=Math.imul(x,0x2c1b3c6d)>>>0;x^=x>>>12;return x>>>0;};return[W1[mix('a')%W1.length],W2[mix('b')%W2.length],W3[mix('c')%W3.length]];};
+  /* 조각 1·2를 화면 코드(Elements)에 심어요 */
+  let _seed='';const plant=()=>{const sd=seedStr();if(sd===_seed)return;_seed=sd;const[a,b]=pieces();
+    document.querySelectorAll('[data-egg-c]').forEach(n=>n.remove());const cm=document.createComment(' 🧩 암호 조각 1/3 : '+a+' ');const mk=document.createElement('template');mk.setAttribute('data-egg-c','1');
+    document.documentElement.insertBefore(cm,document.head);window.__eggCm&&window.__eggCm.remove&&window.__eggCm.remove();window.__eggCm=cm;document.body.setAttribute('data-secret-piece-2',b);};
+  setInterval(plant,1500);setTimeout(plant,300);
   const h=s=>{let x=0;for(const c of s)x=(Math.imul(x,31)+c.codePointAt(0))|0;return x>>>0;};
   const norm=s=>String(s||'').replace(/[\s'"`.,!?~]/g,'');
   const hello=()=>{
@@ -2346,9 +2353,9 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
     console.log('%c'+art,'color:#ff8a65;font-weight:700;font-size:13px;line-height:1.35');
     console.log('%c🔍 비밀 퀘스트','background:#3b3433;color:#5cff8a;font-size:15px;font-weight:700;padding:4px 10px;border-radius:6px');
     console.log('%c이 사이트 안에 암호 조각 3개가 숨어 있어.\n'+
-      '  🧩 조각 1 — 집의 설계도(페이지 소스) 맨 위 주석을 살펴봐\n'+
-      '  🧩 조각 2 — Elements 탭에서 <body> 태그를 자세히 봐\n'+
-      '  🧩 조각 3 — 여기 콘솔에 도담이.조각3() 을 입력해 봐\n'+
+      '  🧩 조각 1 — Elements(요소) 탭 맨 위, <head> 바로 위의 주석을 살펴봐\n'+
+      '  🧩 조각 2 — Elements(요소) 탭에서 <body> 태그를 자세히 봐\n'+
+      '  🧩 조각 3 — 여기 콘솔에 도담이.조각3() 을 입력해 봐\n  (조각은 친구마다 달라! 친구 답을 베끼면 안 풀려 😎)\n'+
       '세 조각을 순서대로 이어서 암호("…") 라고 입력하면 특별한 선물이 있어 🎁\n🎮 보너스: 전설의 게임 비밀 커맨드를 지도 화면에서 눌러 봐. (힌트: 코나미 · ↑↑↓↓…)',
       'color:#3b3433;font-size:12.5px;line-height:1.6');
     try{if(typeof S!=='undefined'&&S&&S.easter&&S.easter.trap&&!S.easter.solved)console.log('%c🖥️ 도담이가 컴퓨터 속에 갇혀 있어! 위 조각 3개를 찾아 암호("…")를 입력하면 탈출할 수 있어!','background:#1d2b53;color:#7dffb0;font-size:14px;font-weight:700;padding:4px 8px');}catch(e){}
@@ -2356,14 +2363,14 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
   };
   window.__eggHello=hello;try{setTimeout(hello,1200);}catch(e){}
   window['도담이']={
-    조각3(){console.log('%c🧩 조각 3: '+P3.join(''),'font-size:14px;font-weight:700;color:#5c9ded');
+    조각3(){console.log('%c🧩 조각 3: '+[...pieces()[2].replace(/\s/g,'')].reverse().join(''),'font-size:14px;font-weight:700;color:#5c9ded');
       console.log('%c…어라? 글자가 이상하지? 집은 아래부터 짓는 거야. 거꾸로 읽어 봐!','color:#7a6f6b');return '🤔';},
     안녕(){console.log('도담이: 안녕! 오늘도 멋진 집 짓자 🏠');return '👋';}
   };
   window['암호']=function(ans){
     const a=norm(ans);
     if(!a){console.log('사용법: 암호("조각1조각2조각3")');return '🔒';}
-    if(h(a)!==SECRET_HASH){console.log('%c땡! 🙅 조각을 다시 확인해 봐. (띄어쓰기는 상관없어)','color:#d9534f;font-size:13px');return '❌';}
+    if(a!==norm(pieces().join(''))){console.log('%c땡! 🙅 조각을 다시 확인해 봐. (띄어쓰기는 상관없어 · 친구 암호는 나랑 달라!)','color:#d9534f;font-size:13px');return '❌';}
     if(typeof S==='undefined'||!S){console.log('먼저 로그인해야 선물을 받을 수 있어!');return '🔑';}
     const done=!!(S.easter&&S.easter.solved);
     if(!done){S.easter=Object.assign({},S.easter,{solved:Date.now()});S.owned=S.owned||[];['shape:bald','bg:monitor'].forEach(x=>{if(!S.owned.includes(x))S.owned.push(x);});try{save();renderHeader();}catch(e){}}
