@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796693066">
+<meta name="dodam-build" content="1796693315">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796693066;
+const BUILD_ID=1796693315;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2409,6 +2409,9 @@ window.eggPop=eggPop;window.EGG_ACK=EGG_ACK;
   document.addEventListener('keydown',e=>{const k=(e.key||'').toUpperCase(),c=e.ctrlKey||e.metaKey;
     if(k==='F12'||(c&&(e.shiftKey||e.altKey)&&['I','J','C'].includes(k))||(c&&k==='U')){eggPop();setTimeout(eggTrap,300);setTimeout(()=>{try{window.__eggHello&&window.__eggHello();}catch(er){}},700);}},true);
   /* 콘솔 안내는 지우지 않고, 개발자 도구를 열 때마다 맨 아래에 다시 보여 줘요 */
+  /* 2) 크롬 메뉴로 열어도: 개발자 도구가 열려 있으면 debugger 줄에서 잠깐 멈추는 걸로 알아채요 (아직 안 갇힌 학생만, 한 번 걸리면 끝) */
+  const dbg=setInterval(()=>{try{if(typeof S==='undefined'||!S||!S.avatar||S.teacher||window.IS_T)return;if(S.easter&&(S.easter.trap||S.easter.solved)){clearInterval(dbg);return;}
+    const t0=performance.now();(function(){debugger;})();if(performance.now()-t0>120){clearInterval(dbg);eggTrap();eggPop();setTimeout(()=>{try{window.__eggHello&&window.__eggHello();}catch(e){}},400);}}catch(e){}},1500);
 })();
 
 /* --- 코나미 커맨드: ↑↑↓↓←→←→BA --- */
