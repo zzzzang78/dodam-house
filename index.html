@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796689499">
+<meta name="dodam-build" content="1796689963">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -800,6 +800,15 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 @keyframes eggDance{0%{transform:translateY(0) rotate(-14deg) scale(1)}100%{transform:translateY(-34px) rotate(14deg) scale(1.08)}}
 @keyframes eggPop{0%{transform:scale(1)}100%{transform:scale(1.12)}}
 #hud .hdr-btns{margin-left:auto}#hud .hdr-btns .btn.slot{width:auto;min-width:50px;padding-left:7px;padding-right:7px}#hud .hdr-btns .slot small{white-space:nowrap}
+/* 6단계 왼쪽 칸 정리 */
+.steps .cat-tabs{gap:3px}.steps .cat-tabs button{flex:0 0 auto;padding:3px 7px;font-size:12.5px;border-width:1.5px}.steps .step-body h3{margin:2px 0 6px}
+.s6-quick .pet-box,.s6-quick .pub-box{margin:0;padding:0;border:none;background:none}
+.s6-quick{display:flex;gap:6px;margin:6px 0 8px;align-items:stretch}.s6-quick>div{flex:1;min-width:0}
+.s6-quick .btn{width:100%;height:100%;padding:6px 4px;font-size:14px;white-space:nowrap}.s6-quick #pub-st{display:none}
+.s6-quick .pet-card{width:100%;height:100%;padding:4px 6px;font-size:12px;gap:4px}.s6-quick .pet-card .pe{font-size:20px}.s6-quick .pet-card small{font-size:11px}
+.steps .ver-bar{padding:6px 8px;margin-bottom:0}.steps .ver-t{font-size:13px;margin-bottom:4px}
+.rk-fold summary{cursor:pointer;font-weight:800;margin:10px 0 4px;list-style:none}.rk-fold summary::-webkit-details-marker{display:none}
+.rk-fold summary::before{content:'▸ ';color:var(--muted)}.rk-fold[open] summary::before{content:'▾ '}.rk-fold summary small{font-weight:500;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body data-secret-piece-2="튼튼해야">
@@ -1433,7 +1442,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796689499;
+const BUILD_ID=1796689963;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2525,7 +2534,7 @@ function petOverlay(svg,E){const P=S.pet;clearTimeout(PET_T);if(!P||!PETS_K[P.ki
 function petItems(E){const P=S.pet;if(!P||!FURN['pet_'+P.kind]||!PET_POS)return E.items;const f=FURN['pet_'+P.kind];return E.items.concat({id:'_pet',type:'pet_'+P.kind,x:Math.round(PET_POS[0]-f.w/2),y:Math.round(PET_POS[1]-f.h/2),rot:Math.floor(Math.random()*4)});}
 /* 6단계 왼쪽 아래 카드 */
 function petBox(an){const box=$('#pet-box');if(!box||!S.s6)return;const P=S.pet;
-  if(!P){box.innerHTML=`<button class="btn small" id="pet-open" style="width:100%">🐾 반려동물 키우기</button>`;}
+  if(!P){box.innerHTML=`<button class="btn small" id="pet-open">🐾 반려동물</button>`;}
   else{const K=PETS_K[P.kind],ev=petEval(S.s6.room,S.s6.items);if(ev&&P.hap!==ev.hap){P.hap=ev.hap;save();}box.innerHTML=`<button class="pet-card" id="pet-open"><span class="pe">${K.e}</span><span><b>${esc(P.name||K.n)}</b> <small>Lv.${petLv(P)}</small><br><small>${ev?petMood(ev.hap):''} · 행복도 ${ev?ev.hap:0}%</small></span>${petCareLeft()?'<i class="dot">!</i>':''}</button>`;}
   $('#pet-open').onclick=()=>petModal();}
 const petToday=()=>new Date().toLocaleDateString('ko-KR');
@@ -4159,12 +4168,12 @@ function render3DOld(cv,room,items,view,size){
 }
 
 /* ---------- 2D 평면 이미지 (결과 카드·비교용) ---------- */
-function warnPanelHTML(an,room,items){
+function warnPanelHTML(an,room,items,fold){
   const kinds=new Set(an.warnings.map(w=>w.k));
   const area=room.W*room.H,used=items.filter(i=>!FURN[i.type].rug&&!FURN[i.type].float).reduce((a,i)=>{const r=rectOf(i);return a+r.w*r.h;},0);
   return `<div class="sec-title">⚠️ 배치 점검 <span class="cnt ${an.warnings.length?'':'z'}">${an.warnings.length}</span></div>
   <ul class="warns">${an.warnings.length?an.warnings.map((w,i)=>`<li data-w="${i}">${RULE_KINDS[w.k].icon} ${w.msg}</li>`).join(''):'<li class="okmsg">✅ 문제없어요! 멋진 배치예요.</li>'}</ul>
-  <div class="sec-title">✔️ 가구 배치 원칙</div><ul class="rk">${Object.entries(RULE_KINDS).map(([k,v])=>`<li>${kinds.has(k)?'❌':'✅'} ${v.t}</li>`).join('')}</ul>
+  ${fold?`<details class="rk-fold" ${window.RK_OPEN?'open':''} ontoggle="window.RK_OPEN=this.open"><summary>✔️ 가구 배치 원칙 <small>${Object.keys(RULE_KINDS).length-kinds.size}/${Object.keys(RULE_KINDS).length} 지킴 · 눌러서 보기</small></summary>`:'<div class="sec-title">✔️ 가구 배치 원칙</div>'}<ul class="rk">${Object.entries(RULE_KINDS).map(([k,v])=>`<li>${kinds.has(k)?'❌':'✅'} ${v.t}</li>`).join('')}</ul>${fold?'</details>':''}
   <div class="sec-title" style="margin-top:8px">📏 방 정보</div><div class="kv">크기 ${room.W}×${room.H}cm (${(area/10000).toFixed(1)}㎡)<br>가구 ${items.length}개 · 바닥 사용 ${Math.round(used/area*100)}%<br>💰 가구 가격 합계 약 <b>${items.reduce((a,i)=>a+priceOf(i),0)}만 원</b></div>`;
 }
 function bindWarnClicks(box,an,ed){$$('[data-w]',box).forEach(li=>li.onclick=()=>{const w=an.warnings[+li.dataset.w];if(w.ids[0]){ed.E.sel=w.ids[0];ed.render();}});}
@@ -4348,16 +4357,15 @@ RENDER.s6=(body)=>{
   ['room','items','before'].forEach(k=>Object.defineProperty(d,k,{get(){return d.rooms[d.cur][k];},set(v){d.rooms[d.cur][k]=v;},enumerable:true,configurable:true}));
   if(!d.name&&isOnline())d.name=`${SESSION.cls}반 ${SESSION.sid} ${S.nick||''}`.trim();d.items=(d.items||[]).filter(i=>FURN[i.type]);if(!FCAT[d.cat])d.cat='store';
   cleanup=()=>{if(ed)ed.destroy();save();};
-  body.innerHTML=`<div class="studio"><div class="panel steps"><button class="btn purple small t-only" id="cm-redo" style="margin-bottom:6px">🧩 의뢰인 미션 보기</button>${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div id="ver-host">${verBarHTML(d)}</div><div class="step-tabs">${[1,2,3,4,5].map(n=>`<button class="stab" data-step="${n}">${n}단계</button>`).join('')}</div><div class="step-body" id="sb"></div>
-    <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div>
-    <div class="pub-box"><button class="btn small pink" id="st-pub" style="width:100%">📌 친구들 방에 게시하기</button><div class="hint" id="pub-st"></div></div><div class="pet-box" id="pet-box"></div></div>
+  body.innerHTML=`<div class="studio"><div class="panel steps"><button class="btn purple small t-only" id="cm-redo" style="margin-bottom:6px">🧩 의뢰인 미션 보기</button>${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div id="ver-host">${verBarHTML(d)}</div><div class="s6-quick"><div class="pub-box"><button class="btn small pink" id="st-pub">📌 게시하기</button><div class="hint" id="pub-st"></div></div><div class="pet-box" id="pet-box"></div></div><div class="step-tabs">${[1,2,3,4,5].map(n=>`<button class="stab" data-step="${n}">${n}단계</button>`).join('')}</div><div class="step-body" id="sb"></div>
+    <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div></div>
     <div class="center" style="display:flex;flex-direction:column;min-height:0"><div id="rtabs"></div><div id="ed-host" style="display:flex;flex-direction:column;min-height:0;flex:1"></div></div><div class="panel" id="s6r"></div></div>`;
-  ed=window.S6ED=createEditor($('#ed-host'),{pet:true,room:d.room,items:d.items,onCommit:it=>{d.items=it;save();try{rtabs();}catch(e){}const eh=$('#ed-host');if(eh){eh.classList.remove('popd');void eh.offsetWidth;eh.classList.add('popd');}},onChange:an=>{try{petBox(an);}catch(e){}const box=$('#s6r');if(!box)return;box.innerHTML=warnPanelHTML(an,d.room,d.items).replace('⚠️ 배치 점검','💡 배치 도우미 <small style="font-weight:500;color:var(--muted)">참고만 · 별 감점 없음</small>')+`<p class="hint" style="margin:4px 0 0">내 방은 내 마음대로! 책장으로 공간을 나눠도 괜찮아요. 도우미 의견은 참고만 해요.</p><div class="tips" style="margin-top:10px"><b>🌟 나의 주거 공간 구성 꿀팁</b><br>· 비워요: 쓸모없는 물건 비우기<br>· 조명을 활용해요: 분위기 만들기<br>· 공간을 구분해요: 커튼·가구로 구분<br>· 위치를 바꿔요: 나만의 공간 만들기<br>· 소품을 활용해요: 좋아하는 물건으로</div>`;if(ed)bindWarnClicks(box,an,ed);}});
+  ed=window.S6ED=createEditor($('#ed-host'),{pet:true,room:d.room,items:d.items,onCommit:it=>{d.items=it;save();try{rtabs();}catch(e){}const eh=$('#ed-host');if(eh){eh.classList.remove('popd');void eh.offsetWidth;eh.classList.add('popd');}},onChange:an=>{try{petBox(an);}catch(e){}const box=$('#s6r');if(!box)return;box.innerHTML=warnPanelHTML(an,d.room,d.items,true).replace('⚠️ 배치 점검','💡 배치 도우미 <small style="font-weight:500;color:var(--muted)">참고만 · 별 감점 없음</small>')+`<p class="hint" style="margin:4px 0 0">내 방은 내 마음대로! 책장으로 공간을 나눠도 괜찮아요. 도우미 의견은 참고만 해요.</p><details class="tips rk-fold" style="margin-top:10px" ${window.TIP_OPEN?'open':''} ontoggle="window.TIP_OPEN=this.open"><summary><b>🌟 나의 주거 공간 구성 꿀팁</b></summary>· 비워요: 쓸모없는 물건 비우기<br>· 조명을 활용해요: 분위기 만들기<br>· 공간을 구분해요: 커튼·가구로 구분<br>· 위치를 바꿔요: 나만의 공간 만들기<br>· 소품을 활용해요: 좋아하는 물건으로</details>`;if(ed)bindWarnClicks(box,an,ed);}});
   d.items=ed.items;
   const setStep=n=>{d.step=n;save();$$('.stab').forEach(b=>{b.classList.toggle('on',+b.dataset.step===n);});$('#st-prev').disabled=n===1;T$('#st-next',n===5?'🎴 결과 카드':'다음 ▶');STEP[n]();};
   $$('.stab').forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
   verBind(d,()=>{if(ed)ed.destroy();ed=null;RENDER.s6(body);});
-  const pubUI=()=>{const e=$('#pub-st');if(e)e.innerHTML=pubStatus();const b=$('#st-pub');if(b)b.textContent=d.pubTs?'📌 지금 모습으로 다시 게시':'📌 친구들 방에 게시하기';};pubUI();
+  const pubUI=()=>{const e=$('#pub-st');if(e)e.innerHTML=pubStatus();const b=$('#st-pub');if(b){b.textContent=d.pubTs?'📌 다시 게시':'📌 게시하기';b.title=(d.pubTs?'지금 모습으로 친구들 방에 다시 올려요':'친구들 방에 올려요')+(e?' · '+e.textContent:'');}};pubUI();
   $('#st-pub').onclick=async()=>{if(d.rooms.reduce((a,r)=>a+r.items.length,0)<3){toast('가구를 3개 이상 놓은 뒤에 게시해 주세요.','bad');return;}const b=$('#st-pub');b.disabled=true;await publishS6(false);b.disabled=false;pubUI();};
   $('#cm-redo').onclick=()=>{if(cleanup){cleanup();cleanup=null;}d.mission={client:null,sel:[],done:false,why:'',tries:0,res:{}};save();RENDER.s6(body);};
   $('#st-prev').onclick=()=>setStep(Math.max(1,d.step-1));
@@ -4570,7 +4578,7 @@ function verInit(d){if(!d.vers){d.ver='A';d.vers={A:verSnap(d)};}if(!d.ver||!d.v
 function verLoad(d,k){const v=d.vers[k];if(!v)return;d.rooms=JSON.parse(JSON.stringify(v.rooms)).map(r=>({...r,before:null}));d.home=v.home;d.plan=v.plan?JSON.parse(JSON.stringify(v.plan)):null;d.cur=Math.min(v.cur||0,d.rooms.length-1);d.roomName=v.roomName||'';d.roomMeaning=v.roomMeaning||'';d.space=v.space||d.space;d.ver=k;}
 const verName=(d,k)=>`${k}안${d.vers[k]&&d.vers[k].label?' · '+d.vers[k].label:''}`;
 function verBarHTML(d){verInit(d);const ks=VER_L.filter(k=>d.vers[k]);
-  return `<div class="ver-bar"><div class="ver-t">📁 내 방 버전 <small class="hint">여러 가지로 만들어 비교해 봐요</small></div><div class="ver-row">${ks.map(k=>`<button class="ver-b ${d.ver===k?'on':''}" data-ver="${k}" title="${esc(verName(d,k))}">${d.finalVer===k?'⭐':''}${k}${d.vers[k].label?`<small>${esc(d.vers[k].label.slice(0,6))}</small>`:''}</button>`).join('')}${ks.length<VER_L.length?'<button class="ver-b add" id="ver-add" title="새 버전 만들기">＋</button>':''}${ks.length>1?'<button class="ver-b cmp" id="ver-cmp" title="버전 비교하기">⚖️ 비교</button>':''}</div></div>`;}
+  return `<div class="ver-bar"><div class="ver-t">📁 내 방 버전</div><div class="ver-row">${ks.map(k=>`<button class="ver-b ${d.ver===k?'on':''}" data-ver="${k}" title="${esc(verName(d,k))}">${d.finalVer===k?'⭐':''}${k}${d.vers[k].label?`<small>${esc(d.vers[k].label.slice(0,6))}</small>`:''}</button>`).join('')}${ks.length<VER_L.length?'<button class="ver-b add" id="ver-add" title="새 버전 만들기">＋</button>':''}${ks.length>1?'<button class="ver-b cmp" id="ver-cmp" title="버전 비교하기">⚖️ 비교</button>':''}</div></div>`;}
 function verBind(d,rerender){
   const stash=()=>{d.vers[d.ver]=verSnap(d);};
   $$('[data-ver]').forEach(b=>b.onclick=()=>{const k=b.dataset.ver;if(k===d.ver){verRename(d,k,rerender);return;}stash();verLoad(d,k);save();toast(`📁 ${esc(verName(d,k))}으로 바꿨어요`,'good');rerender();});
