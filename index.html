@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796688871">
+<meta name="dodam-build" content="1796689292">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -817,6 +817,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
   <button class="btn ghost small slot" id="btn-map">🏠<small>홈</small></button>
   <button class="btn ghost small slot" id="btn-dodam">🎨<small>도담이</small></button>
   <button class="btn ghost small slot" id="btn-shop">🛒<small>상점</small></button>
+  <button class="btn ghost small slot" id="btn-myroom" title="스테이지 6 · 내 방 꾸미기 (방 버전 A~E)">🛋<small>내 방</small></button>
   <button class="btn ghost small slot" id="btn-peers">👀<small>친구들 방</small></button>
   <button class="btn ghost small slot" id="btn-board">🏆<small>대항전</small></button>
   <button class="btn ghost small slot" id="btn-play">🔎<small>알아보기</small></button>
@@ -1432,7 +1433,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796688871;
+const BUILD_ID=1796689292;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6280,7 +6281,7 @@ function avDefault(k){return({roof:'#ffa88a',body:'#fff0c4',acc:'',cheekc:'#ff9e
 /* ---------- 시작 ---------- */
 function init(){
   $('#logo').onclick=()=>SESSION&&go('map');$('#btn-map').onclick=()=>SESSION&&go('map');
-  $('#btn-shop').onclick=()=>{if(!SESSION)return;window.SHOP_START='furn';go('shop');};{const bd=$('#btn-dodam');if(bd)bd.onclick=()=>{if(!SESSION)return;window.SHOP_START='avatar';go('shop');};}$('#btn-board').onclick=()=>SESSION&&go('board');{const bp=$('#btn-play');if(bp)bp.onclick=()=>SESSION&&playGate(()=>go('play'));}{const g=$('#btn-grp'),pp=$('#grp-pop');if(g&&pp){g.onclick=e=>{e.stopPropagation();pp.hidden=!pp.hidden;};pp.addEventListener('click',()=>{pp.hidden=true;});document.addEventListener('click',e=>{if(!e.target.closest('.grp-wrap'))pp.hidden=true;});}}$('#btn-peers').onclick=()=>SESSION&&go('peers');
+  $('#btn-shop').onclick=()=>{if(!SESSION)return;window.SHOP_START='furn';go('shop');};{const mr=$('#btn-myroom');if(mr)mr.onclick=()=>{if(!SESSION)return;go('s6');};}{const bd=$('#btn-dodam');if(bd)bd.onclick=()=>{if(!SESSION)return;window.SHOP_START='avatar';go('shop');};}$('#btn-board').onclick=()=>SESSION&&go('board');{const bp=$('#btn-play');if(bp)bp.onclick=()=>SESSION&&playGate(()=>go('play'));}{const g=$('#btn-grp'),pp=$('#grp-pop');if(g&&pp){g.onclick=e=>{e.stopPropagation();pp.hidden=!pp.hidden;};pp.addEventListener('click',()=>{pp.hidden=true;});document.addEventListener('click',e=>{if(!e.target.closest('.grp-wrap'))pp.hidden=true;});}}$('#btn-peers').onclick=()=>SESSION&&go('peers');
   $('#btn-register').onclick=()=>accountModal('register');
   $('#btn-logout').onclick=logout;$('#btn-teacher').onclick=teacherMenu;
   $('#btn-keys').onclick=()=>modal(`<h2 style="margin-top:0">⌨ 단축키 안내</h2><div class="kbd">
