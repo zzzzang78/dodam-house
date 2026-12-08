@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796688037">
+<meta name="dodam-build" content="1796688871">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -494,11 +494,11 @@ body.on-map header{display:none}body.login-mode #hud{display:none}
 #hud{flex:0 0 auto;height:60px;background:#fff;border-top:4px solid #ffd98a;display:flex;align-items:center;gap:12px;padding:0 14px}
 #hud .lv,.win .lv{background:#ff9f43;color:#fff;border-radius:12px;padding:3px 10px;font-size:17px;white-space:nowrap}
 .hud-nick{font-weight:700;font-size:18px;white-space:nowrap}
-#hud .xp{flex:1;min-width:120px;height:22px;background:#ffeccc;border-radius:999px;position:relative;overflow:hidden;border:2px solid #ffd98a}
+#hud .xp{flex:0 1 220px;max-width:220px;min-width:90px;height:22px;background:#ffeccc;border-radius:999px;position:relative;overflow:hidden;border:2px solid #ffd98a}
 #hud .xp i{position:absolute;left:0;top:0;bottom:0;background:#ffb347;border-radius:999px;transition:width .5s}
 #hud .xp span{position:absolute;inset:0;text-align:center;font-size:14px;line-height:18px}
 #hud .hdr-btns{margin-left:0;gap:6px;align-items:center;flex:0 0 auto;display:flex}
-#hud .xp{flex:1 1 100px}
+#hud .xp{flex:0 1 200px}
 @media (max-width:1100px){.btn.slot{width:42px;height:44px}.hud-nick{display:none}}
 .btn.slot{position:static;flex:0 0 auto;width:48px;height:48px;padding:0;border-radius:14px;flex-direction:column;justify-content:center;font-size:21px;gap:0;background:#e8f3fc;border:3px solid #b9d9f3;color:var(--ink);box-shadow:0 3px 0 #b9d9f3}
 .btn.slot small{font-size:12px;line-height:1;margin-top:1px}
@@ -799,6 +799,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .egg-txt{margin-top:10px;font-size:26px;font-weight:900;color:#ff8a65;text-shadow:0 2px 0 #fff,0 0 12px #fff;animation:eggPop .6s ease-in-out infinite alternate}
 @keyframes eggDance{0%{transform:translateY(0) rotate(-14deg) scale(1)}100%{transform:translateY(-34px) rotate(14deg) scale(1.08)}}
 @keyframes eggPop{0%{transform:scale(1)}100%{transform:scale(1.12)}}
+#hud .hdr-btns{margin-left:auto}#hud .hdr-btns .btn.slot{width:auto;min-width:50px;padding-left:7px;padding-right:7px}#hud .hdr-btns .slot small{white-space:nowrap}
 </style>
 </head>
 <body data-secret-piece-2="튼튼해야">
@@ -813,9 +814,12 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
   <div class="xp" title="경험치: 별 1개 100, 배지 1개 50"><i id="hud-xpbar"></i><span id="hud-xp"></span></div>
   <div class="hdr-btns">
   <button class="btn small" id="btn-register" style="display:none">🏆 랭킹 등록</button>
-  <button class="btn ghost small slot" id="btn-map">🗺<small>지도</small></button>
+  <button class="btn ghost small slot" id="btn-map">🏠<small>홈</small></button>
+  <button class="btn ghost small slot" id="btn-dodam">🎨<small>도담이</small></button>
   <button class="btn ghost small slot" id="btn-shop">🛒<small>상점</small></button>
-  <span class="grp-wrap"><button class="btn ghost small slot" id="btn-grp">👥<small>함께</small></button><span class="grp-pop" id="grp-pop" hidden><button class="btn ghost small slot" id="btn-peers">👀<small>친구들 방</small></button><button class="btn ghost small slot" id="btn-board">🏆<small>반 대항전</small></button><button class="btn ghost small slot" id="btn-play">🔎<small>더 알아보기</small></button></span></span>
+  <button class="btn ghost small slot" id="btn-peers">👀<small>친구들 방</small></button>
+  <button class="btn ghost small slot" id="btn-board">🏆<small>대항전</small></button>
+  <button class="btn ghost small slot" id="btn-play">🔎<small>알아보기</small></button>
   <button class="btn ghost small slot" id="btn-keys" title="단축키" style="display:none">⌨<small>단축키</small></button>
   <button class="btn ghost small slot" id="btn-teacher" title="선생님 모드">👩‍🏫<small>교사</small></button>
   <button class="btn ghost small slot" id="btn-reset" title="연습 기록 지우기">↺<small>초기화</small></button>
@@ -1428,7 +1432,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796688037;
+const BUILD_ID=1796688871;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6015,7 +6019,7 @@ function buyPrompt(id,price,label,after){
 }
 /* ---------- 상점 ---------- */
 function renderShop(){try{const a=migrateHead(S),b=migrateAura(S);if(a||b)save();}catch(e){}
-  let tab='avatar',sub='color',fsub='all',tsub='set',pv={};
+  let tab=window.SHOP_START||'avatar',sub='color',fsub='all',tsub='set',pv={};window.SHOP_START=null;
   const SUBS=[['color','🎨 색'],['face','😊 얼굴'],['hat','🎩 머리'],['roof','🏠 지붕·몸'],['outfit','🧣 옷'],['friend','🎈 손·친구'],['scene','✨ 효과·배경']];
   const PRICE=(key,v)=>key==='acc'?(ACCS[v]?ACCS[v].p:0):key==='roof'?(ROOFS[v]||[0,0])[1]:key==='body'?(BODIES[v]||[0,0])[1]:((AV_TABLES[key]||{})[v]||[0,0])[1];
   const NAME=(key,v)=>key==='acc'?(ACCS[v]?ACCS[v].e+' '+ACCS[v].n:'없음'):key==='roof'?(ROOFS[v]||['색'])[0]+' 지붕':key==='body'?(BODIES[v]||['색'])[0]+' 몸':((AV_TABLES[key]||{})[v]||[v])[0];
@@ -6276,7 +6280,7 @@ function avDefault(k){return({roof:'#ffa88a',body:'#fff0c4',acc:'',cheekc:'#ff9e
 /* ---------- 시작 ---------- */
 function init(){
   $('#logo').onclick=()=>SESSION&&go('map');$('#btn-map').onclick=()=>SESSION&&go('map');
-  $('#btn-shop').onclick=()=>SESSION&&go('shop');$('#btn-board').onclick=()=>SESSION&&go('board');{const bp=$('#btn-play');if(bp)bp.onclick=()=>SESSION&&playGate(()=>go('play'));}{const g=$('#btn-grp'),pp=$('#grp-pop');if(g&&pp){g.onclick=e=>{e.stopPropagation();pp.hidden=!pp.hidden;};pp.addEventListener('click',()=>{pp.hidden=true;});document.addEventListener('click',e=>{if(!e.target.closest('.grp-wrap'))pp.hidden=true;});}}$('#btn-peers').onclick=()=>SESSION&&go('peers');
+  $('#btn-shop').onclick=()=>{if(!SESSION)return;window.SHOP_START='furn';go('shop');};{const bd=$('#btn-dodam');if(bd)bd.onclick=()=>{if(!SESSION)return;window.SHOP_START='avatar';go('shop');};}$('#btn-board').onclick=()=>SESSION&&go('board');{const bp=$('#btn-play');if(bp)bp.onclick=()=>SESSION&&playGate(()=>go('play'));}{const g=$('#btn-grp'),pp=$('#grp-pop');if(g&&pp){g.onclick=e=>{e.stopPropagation();pp.hidden=!pp.hidden;};pp.addEventListener('click',()=>{pp.hidden=true;});document.addEventListener('click',e=>{if(!e.target.closest('.grp-wrap'))pp.hidden=true;});}}$('#btn-peers').onclick=()=>SESSION&&go('peers');
   $('#btn-register').onclick=()=>accountModal('register');
   $('#btn-logout').onclick=logout;$('#btn-teacher').onclick=teacherMenu;
   $('#btn-keys').onclick=()=>modal(`<h2 style="margin-top:0">⌨ 단축키 안내</h2><div class="kbd">
