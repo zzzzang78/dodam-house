@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796698434">
+<meta name="dodam-build" content="1796698702">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -689,7 +689,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796698434;
+const BUILD_ID=1796698702;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2332,9 +2332,17 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
   if(/teacher/.test(location.pathname))return;
   /* 조각 3은 거꾸로 숨겨 뒀어요 */
   /* 학생마다 다른 암호: 반 코드 + 학번으로 조각을 골라요 (친구 답을 베껴도 안 풀려요) */
-  const W1=['기초가','기둥이','벽돌이','지붕이','창문이','계단이','마루가','현관이','대들보가'],W2=['튼튼해야','반듯해야','단단해야','든든해야','꼼꼼해야','곧아야'],W3=['집이 선다','집이 산다','방이 빛난다','꿈이 자란다','행복이 온다','웃음이 핀다','하루가 편하다'];
+  /* 수업(주거 공간)과 이어지는, 그 자체로 말이 되는 문장만 써요: [조각1, 조각2, 조각3] */
+  const SENT=[['기초가','튼튼해야','집이 선다'],['기둥이','곧아야','지붕을 받친다'],['지붕이','튼튼해야','비를 막는다'],['단열이','잘돼야','겨울이 따뜻하다'],
+    ['창문이','넓어야','햇빛이 잘 든다'],['환기를','자주 해야','공기가 맑다'],['습기를','막아야','곰팡이가 안 생긴다'],['부엌은','환기가 잘돼야','냄새가 빠진다'],
+    ['동선이','짧아야','움직이기 편하다'],['통로를','비워 둬야','다니기 안전하다'],['문 앞을','비워 둬야','문이 잘 열린다'],['창 앞을','가리지 않아야','햇빛이 들어온다'],
+    ['전선을','정리해야','걸려 넘어지지 않는다'],['욕실 바닥이','미끄럽지 않아야','다치지 않는다'],['계단에','난간이 있어야','오르내리기 안전하다'],
+    ['정리를','잘해야','공간이 넓어진다'],['수납을','잘해야','방이 깔끔하다'],['자주 쓰는 물건은','가까이 둬야','꺼내기 편하다'],['무거운 물건은','아래에 둬야','떨어지지 않는다'],
+    ['큰 가구는','벽에 붙여야','공간이 넓어 보인다'],['큰 가구를','먼저 놓아야','배치가 쉽다'],['벽지가','밝아야','방이 넓어 보인다'],['조명이','따뜻해야','마음이 편하다'],
+    ['공부 공간은','조용해야','집중이 잘된다'],['쉬는 공간은','아늑해야','피로가 풀린다'],['책상은','창가에 둬야','빛이 잘 든다'],['현관이','깔끔해야','집이 환해 보인다'],
+    ['비슷한 공간은','가까이 둬야','생활이 편하다'],['한 공간을','여러 용도로 써야','좁은 집도 넓게 쓴다'],['자투리 공간을','활용해야','수납이 늘어난다']];
   const seedStr=()=>{try{if(typeof SESSION!=='undefined'&&SESSION&&SESSION.sid)return String(SESSION.room||'')+'|'+SESSION.sid;}catch(e){}return 'guest|'+((typeof S!=='undefined'&&S&&S.nick)||'');};
-  const pieces=()=>{const sd=seedStr(),mix=t=>{let x=h(sd+'#'+t);x^=x>>>15;x=Math.imul(x,0x2c1b3c6d)>>>0;x^=x>>>12;return x>>>0;};return[W1[mix('a')%W1.length],W2[mix('b')%W2.length],W3[mix('c')%W3.length]];};
+  const pieces=()=>{let x=h(seedStr()+'#s');x^=x>>>15;x=Math.imul(x,0x2c1b3c6d)>>>0;x^=x>>>12;return SENT[(x>>>0)%SENT.length];};
   /* 조각 1·2를 화면 코드(Elements)에 심어요 */
   let _seed='';const plant=()=>{const sd=seedStr();if(sd===_seed)return;_seed=sd;const[a,b]=pieces();
     document.querySelectorAll('[data-egg-c]').forEach(n=>n.remove());const cm=document.createComment(' 🧩 암호 조각 1/3 : '+a+' ');const mk=document.createElement('template');mk.setAttribute('data-egg-c','1');
@@ -2364,7 +2372,7 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
   window.__eggHello=hello;try{setTimeout(hello,1200);}catch(e){}
   window['도담이']={
     조각3(){console.log('%c🧩 조각 3: '+[...pieces()[2].replace(/\s/g,'')].reverse().join(''),'font-size:14px;font-weight:700;color:#5c9ded');
-      console.log('%c…어라? 글자가 이상하지? 집은 아래부터 짓는 거야. 거꾸로 읽어 봐!','color:#7a6f6b');return '🤔';},
+      console.log('%c…어라? 글자 순서가 뒤집혀 있네! 맨 끝 글자부터 거꾸로 읽어 봐.','color:#7a6f6b');return '🤔';},
     안녕(){console.log('도담이: 안녕! 오늘도 멋진 집 짓자 🏠');return '👋';}
   };
   window['암호']=function(ans){
@@ -2374,7 +2382,7 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
     if(typeof S==='undefined'||!S){console.log('먼저 로그인해야 선물을 받을 수 있어!');return '🔑';}
     const done=!!(S.easter&&S.easter.solved);
     if(!done){S.easter=Object.assign({},S.easter,{solved:Date.now()});S.owned=S.owned||[];['shape:bald','bg:monitor'].forEach(x=>{if(!S.owned.includes(x))S.owned.push(x);});try{save();renderHeader();}catch(e){}}
-    console.log('%c🎉 정답! "'+String(ans).trim()+'" — 건축도, 공부도 마찬가지야.','background:#fff4c2;color:#3b3433;font-size:14px;font-weight:700;padding:4px 8px');
+    console.log('%c🎉 정답! "'+pieces().join(' ')+'" — 주거 생활의 지혜 하나 획득!','background:#fff4c2;color:#3b3433;font-size:14px;font-weight:700;padding:4px 8px');
     console.log(done?'이미 탈출했어! 상점에서 마음대로 입고 벗을 수 있어 😎':'%c🔓 탈출 성공! 도담이가 컴퓨터에서 풀려났어.\n[💻 컴퓨터에 갇힌 도담이] 배경과 [✨ 지붕 벗기기]는 이제 네 아이템이야.\n상점에서 마음대로 입고 벗을 수 있어. 코드를 끝까지 파헤친 진짜 개발자의 증표! 😎',done?'':'font-size:13px;line-height:1.6');
     try{if(!done){toast('🔓 암호 해독 성공! 컴퓨터 탈출! <b>지붕 벗기기 · 컴퓨터 배경</b>은 이제 상점에서 마음대로 입고 벗을 수 있어요 😎','good');confetti();}}catch(e){}
     return '🔓';
