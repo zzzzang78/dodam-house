@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796690974">
+<meta name="dodam-build" content="1796691408">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -802,6 +802,8 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 #hud .hdr-btns{margin-left:auto}#hud .hdr-btns .btn.slot{width:auto;min-width:50px;padding-left:7px;padding-right:7px}#hud .hdr-btns .slot small{white-space:nowrap}
 .sb-opt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.sb-opt label{font-size:13px;font-weight:800;color:#8a5a2b;display:flex;align-items:center;gap:4px}
 .sb-opt select{font:inherit;font-size:13px;font-weight:700;padding:3px 6px;border:2px solid var(--line);border-radius:8px;background:#fff;color:#3b3433;max-width:170px}
+.steps .stab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 3px;font-size:12px;overflow:hidden;line-height:1.15;min-width:0}
+.steps .stab i{font-style:normal;font-size:18px;line-height:1}.steps .stab span{white-space:nowrap;letter-spacing:-.3px}
 /* 6단계 왼쪽 칸 정리 */
 .steps .cat-tabs{gap:3px}.steps .cat-tabs button{flex:0 0 auto;padding:3px 7px;font-size:12.5px;border-width:1.5px}.steps .step-body h3{margin:2px 0 6px}
 .s6-quick .pet-box,.s6-quick .pub-box{margin:0;padding:0;border:none;background:none}
@@ -1444,7 +1446,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796690974;
+const BUILD_ID=1796691408;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -4365,7 +4367,7 @@ RENDER.s6=(body)=>{
   ['room','items','before'].forEach(k=>Object.defineProperty(d,k,{get(){return d.rooms[d.cur][k];},set(v){d.rooms[d.cur][k]=v;},enumerable:true,configurable:true}));
   if(!d.name&&isOnline())d.name=`${SESSION.cls}반 ${SESSION.sid} ${S.nick||''}`.trim();d.items=(d.items||[]).filter(i=>FURN[i.type]);if(!FCAT[d.cat])d.cat='store';
   cleanup=()=>{if(ed)ed.destroy();save();};
-  body.innerHTML=`<div class="studio"><div class="panel steps"><button class="btn purple small t-only" id="cm-redo" style="margin-bottom:6px">🧩 의뢰인 미션 보기</button>${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div id="ver-host">${verBarHTML(d)}</div><div class="s6-quick"><div class="pub-box"><button class="btn small pink" id="st-pub">📌 게시하기</button><div class="hint" id="pub-st"></div></div><div class="pet-box" id="pet-box"></div></div><div class="step-tabs">${[1,2,3,4,5].map(n=>`<button class="stab" data-step="${n}">${n}단계</button>`).join('')}</div><div class="step-body" id="sb"></div>
+  body.innerHTML=`<div class="studio"><div class="panel steps"><button class="btn purple small t-only" id="cm-redo" style="margin-bottom:6px">🧩 의뢰인 미션 보기</button>${isGuest()&&serverURL()?'<div class="guest-note">💡 예전 시간에 꾸민 방을 이어서 하려면 먼저 위쪽 <b>🏆 랭킹 등록</b>(학번 입력)을 해 주세요.</div>':''}<div id="ver-host">${verBarHTML(d)}</div><div class="s6-quick"><div class="pub-box"><button class="btn small pink" id="st-pub">📌 게시하기</button><div class="hint" id="pub-st"></div></div><div class="pet-box" id="pet-box"></div></div><div class="step-tabs">${[['📏','공간','꾸미고 싶은 공간과 방 크기'],['🎨','스타일','어떤 느낌으로 꾸밀까?'],['🎯','조건','꼭 지키고 싶은 조건'],['🛋️','가구','가구 고르고 배치하기'],['✍️','마무리','좋은 점과 보완할 점']].map(([ic,t,d],i)=>`<button class="stab" data-step="${i+1}" title="${i+1}. ${d}"><i>${ic}</i><span>${t}</span></button>`).join('')}</div><div class="step-body" id="sb"></div>
     <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div></div>
     <div class="center" style="display:flex;flex-direction:column;min-height:0"><div id="rtabs"></div><div id="ed-host" style="display:flex;flex-direction:column;min-height:0;flex:1"></div></div><div class="panel" id="s6r"></div></div>`;
   ed=window.S6ED=createEditor($('#ed-host'),{pet:true,room:d.room,items:d.items,onCommit:it=>{d.items=it;save();try{rtabs();}catch(e){}const eh=$('#ed-host');if(eh){eh.classList.remove('popd');void eh.offsetWidth;eh.classList.add('popd');}},onChange:an=>{try{petBox(an);}catch(e){}const box=$('#s6r');if(!box)return;box.innerHTML=warnPanelHTML(an,d.room,d.items,true).replace('⚠️ 배치 점검','💡 배치 도우미 <small style="font-weight:500;color:var(--muted)">참고만 · 별 감점 없음</small>')+`<p class="hint" style="margin:4px 0 0">내 방은 내 마음대로! 책장으로 공간을 나눠도 괜찮아요. 도우미 의견은 참고만 해요.</p><details class="tips rk-fold" style="margin-top:10px" ${window.TIP_OPEN?'open':''} ontoggle="window.TIP_OPEN=this.open"><summary><b>🌟 나의 주거 공간 구성 꿀팁</b></summary>· 비워요: 쓸모없는 물건 비우기<br>· 조명을 활용해요: 분위기 만들기<br>· 공간을 구분해요: 커튼·가구로 구분<br>· 위치를 바꿔요: 나만의 공간 만들기<br>· 소품을 활용해요: 좋아하는 물건으로</details>`;if(ed)bindWarnClicks(box,an,ed);}});
