@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796776535">
+<meta name="dodam-build" content="1796777873">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -766,7 +766,7 @@ html,body{background:#fbf6e6}
 .pet-mv{transition:transform 1.6s ease-in-out}
 .play-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.play-card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:var(--pc);border:3px solid #fff;border-radius:18px;padding:16px;box-shadow:0 4px 0 rgba(0,0,0,.08);cursor:pointer;font:inherit;color:var(--ink);text-decoration:none;transition:transform .15s}.play-card:hover{transform:translateY(-3px)}.play-card .pi{font-size:40px}.play-card b{font-size:18px}.play-card small{color:var(--sub)}.play-card i{font-style:normal;font-size:13px;font-weight:700;background:#fff;border-radius:99px;padding:1px 9px;margin-top:4px}
 .pk-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.pk-time{font-weight:900;font-size:18px}.pk-wrap{display:flex;gap:14px;align-items:flex-start}.pk-grid{flex:1;display:grid;background:#cfd8dc;border:6px solid #607d8b;border-radius:10px;gap:2px;padding:2px;max-width:560px}.pk-c{background:#f5f5f5;border-radius:3px;position:relative;cursor:pointer;aspect-ratio:1}.pk-c.gh-ok{background:#c8e6c9!important}.pk-c.gh-no{background:#ffcdd2!important}.pk-e{position:absolute;left:0;top:0;display:grid;place-items:center;font-size:26px;pointer-events:none;z-index:2}
-.pk-list{width:200px;display:flex;flex-wrap:wrap;gap:6px}.pk-p{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 7px;cursor:pointer;font:inherit;font-size:13px;display:flex;align-items:center;gap:4px}.pk-p span{font-size:20px}.pk-p small{color:var(--sub)}.pk-p.on{border-color:#ff9800;background:#fff3e0}.pk-p.used{opacity:.35}
+.pk-list{width:330px;max-height:62vh;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}.pk-p{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 7px;cursor:pointer;font:inherit;font-size:13px;display:flex;align-items:center;gap:4px}.pk-p span{font-size:20px}.pk-p small{color:var(--sub)}.pk-p.on{border-color:#ff9800;background:#fff3e0}.pk-p.used{opacity:.35}
 .so-top{display:flex;justify-content:space-between;font-size:17px}.so-bar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:6px 0 10px}.so-bar i{display:block;height:100%;background:linear-gradient(90deg,#66bb6a,#ffca28,#ef5350);width:100%}.so-item{text-align:center;margin:8px 0 14px}.so-item span{font-size:70px;display:block;line-height:1.1}.so-item b{font-size:22px}
 .so-bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.so-bin{border:3px solid var(--line);background:#fff;border-radius:16px;padding:12px 4px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}.so-bin span{font-size:36px}.so-bin small{position:absolute;top:4px;left:8px;color:var(--sub)}.so-bin:hover{border-color:#90caf9}.so-bin.right{border-color:#43a047;background:#e8f5e9}.so-bin.wrong{border-color:#e53935;background:#ffebee}
 .cmt-in{margin-top:10px}.cmt-list{display:flex;flex-direction:column;gap:4px;margin:6px 0}.cmt{background:#fffdf5;border:1.5px solid #f2e4b8;border-radius:10px;padding:5px 9px;font-size:14px;line-height:1.4;text-align:left}.cmt.mine{border-color:#b39ddb;background:#f7f2ff}.peer-room .cmt{font-size:12.5px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -846,6 +846,36 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .opn{font-weight:700;font-size:13px;min-width:44px;color:#6d4c41}.opx{border:none;background:#ffe3df;border-radius:8px;padding:4px 7px;cursor:pointer}
 .oppos{width:100%;margin:2px 0 2px}
 .tb.tuck{background:#fff3c4}.tb.tuck.on{background:#c8e6c9}
+.pk-lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.pk-lv{position:relative;border:2px solid #eadfcb;background:#fff;border-radius:12px;padding:10px 4px;cursor:pointer;font:inherit}.pk-lv b{display:block;font-size:17px}.pk-lv small{color:#8a7d74}.pk-lv.done{background:#e8f5e9;border-color:#81c784}.pk-lv i{position:absolute;top:2px;right:6px;font-style:normal;color:#2e7d32}.pk-lv:disabled{opacity:.45;cursor:not-allowed}
+.pkx-head{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#fff3d6,#e3f2fd);border-radius:18px;padding:14px 18px;margin-bottom:14px}
+.pkx-truck{font-size:46px;animation:pkxDrive 2.4s ease-in-out infinite}
+@keyframes pkxDrive{0%,100%{transform:translateX(0)}50%{transform:translateX(8px) rotate(-2deg)}}
+.pkx-kick{font-size:12.5px;font-weight:700;color:#8a7d74}.pkx-head h2{margin:2px 0}.pkx-head p{margin:0;color:#6d5f55;font-size:14px}
+.pkx-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.pkx-mode{position:relative;text-align:left;border:2px solid #eee4d6;background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
+.pkx-mode:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.pkx-mode.on{border-color:var(--mc);background:var(--mb);box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 25%,transparent)}
+.pkx-mi{font-size:28px;display:block}.pkx-mode b{font-size:18px;color:var(--mc)}.pkx-mode small{display:block;color:#7a6f68;font-size:12.5px;line-height:1.4;margin-top:2px}
+.pkx-mode em{position:absolute;top:10px;right:12px;font-style:normal;font-weight:800;font-size:12px;color:var(--mc);background:#fff;border-radius:999px;padding:1px 8px;border:1.5px solid var(--mc)}
+.pkx-sub{font-weight:700;margin:0 0 8px}
+.pkx-lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pkx-lv{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #eee4d6;background:#fff;border-radius:14px;padding:10px 6px 8px;cursor:pointer;font:inherit;transition:transform .15s}
+.pkx-lv:hover:not(:disabled){transform:translateY(-2px);border-color:var(--mc)}
+.pkx-n{width:30px;height:30px;border-radius:50%;background:var(--mc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.pkx-lv.lock .pkx-n{background:#cfc6ba}
+.pkx-mini{width:70%;background:repeating-linear-gradient(90deg,#d6dde2 0 6px,#eef2f4 6px 8px),#eef2f4;border:3px solid #78909c;border-radius:4px}
+.pkx-lv.done{background:var(--mb);border-color:var(--mc)}.pkx-lv.done .pkx-mini{background:linear-gradient(135deg,#ffcc80,#a5d6a7,#90caf9)}
+.pkx-lv small{font-size:11.5px;color:#7a6f68}.pkx-lv i{position:absolute;top:6px;right:8px;font-style:normal;color:var(--mc);font-weight:900}
+.pkx-lv:disabled{opacity:.55;cursor:not-allowed}
+.pk-top{background:var(--mb,#f5f5f5);border-radius:14px;padding:8px 12px;gap:10px!important}
+.pk-badge{background:var(--mc);color:#fff;font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px}
+.pk-cnt{font-weight:700;color:#5d4f45}
+.pk-bar{flex:1;min-width:120px;height:10px;background:#fff;border-radius:999px;overflow:hidden;border:1.5px solid rgba(0,0,0,.08)}
+.pk-bar i{display:block;height:100%;background:var(--mc);border-radius:999px;transition:width 1s linear}
+.pk-help{margin:0 0 8px;font-size:13px;color:#7a6f68}
+.pk-p.wait{opacity:.55}
+.pkx-game .pk-grid{border-color:#546e7a;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+@media (max-width:700px){.pkx-modes{grid-template-columns:1fr}.pkx-lvs{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -1496,7 +1526,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796776535;
+const BUILD_ID=1796777873;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6155,37 +6185,58 @@ function renderPlay(){const p=playToday(),best=S.playBest||{};
     <button class="play-card" data-pg="pet" style="--pc:#fde2e4"><span class="pi">🐾</span><b>반려동물 돌보기</b><small>6단계 내 방에서 반려동물을 키워요</small><i>${S.pet&&typeof PETS_K!=='undefined'&&PETS_K[S.pet.kind]?PETS_K[S.pet.kind].e+' '+esc(S.pet.name)+' Lv.'+petLv(S.pet):'아직 없어요'}</i></button>
     <button class="play-card" onclick="gkMenu()" style="--pc:#e8f7ec"><span class="pi">🕵️</span><b>기가콩의 용돈 실종 사건</b><small>소비생활 탐정 게임 · 클리어하면 최대 1000코인</small><i>기가콩 출동대</i></button>
   </div></div>`;
-  $$('[data-pg]').forEach(b=>b.onclick=()=>{const g=b.dataset.pg;if(g==='pack')packGame(1);else if(g==='sort')sortGame2();else{go('s6');setTimeout(()=>{try{closeModal();petModal();}catch(e){}},900);}});}
+  $$('[data-pg]').forEach(b=>b.onclick=()=>{const g=b.dataset.pg;if(g==='pack')packPick();else if(g==='sort')sortGame2();else{go('s6');setTimeout(()=>{try{closeModal();petModal();}catch(e){}},900);}});}
 
 /* ---------- 1) 이삿짐 트럭 테트리스 ---------- */
 const PACK_LV=[
   {W:6,H:4,t:90,p:[['🛏️','침대',2,4],['🗄️','서랍장',2,2],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',1,2],['📚','책장',1,3],['🪴','화분',1,1]]},
   {W:7,H:5,t:100,p:[['🛏️','침대',2,4],['🛋️','소파',3,2],['🗄️','옷장',2,2],['🖥️','책상',2,2],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',2,1],['📚','책장',1,3],['🧺','바구니',1,1],['🪴','화분',1,1]]},
-  {W:9,H:5,t:110,p:[['🛏️','침대',2,4],['🛋️','소파',3,2],['🧊','냉장고',2,2],['🗄️','옷장',2,3],['🖥️','책상',2,2],['🍽️','식탁',2,2],['🪑','의자',1,1],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',2,1],['📺','TV',3,1],['🧺','바구니',1,1]]}];
-function packGame(lv){const L=PACK_LV[lv-1];let pieces=L.p.map((q,i)=>({i,e:q[0],n:q[1],w:q[2],h:q[3],at:null})),sel=0,left=L.t,timer=null,hover=null,done=false;
+  {W:9,H:5,t:110,p:[['🛏️','침대',2,4],['🛋️','소파',3,2],['🧊','냉장고',2,2],['🗄️','옷장',2,3],['🖥️','책상',2,2],['🍽️','식탁',2,2],['🪑','의자',1,1],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',2,1],['📺','TV',3,1],['🧺','바구니',1,1]]},
+  {W:8,H:6,t:120,p:[['🛏️', '침대', 2, 4], ['📚', '책장', 1, 3], ['📦', '상자', 1, 2], ['🧳', '여행가방', 1, 2], ['🪴', '화분', 1, 1], ['🛋️', '3인 소파', 4, 2], ['🗄️', '서랍장', 2, 2], ['🛋️', '코너 소파', 3, 3], ['🪑', '의자', 1, 1], ['🗄️', '옷장', 3, 2]]},
+  {W:9,H:6,t:130,p:[['🗄️', '서랍장', 2, 2], ['🏓', '탁구대', 3, 3], ['🛋️', '3인 소파', 2, 4], ['🪴', '화분', 1, 1], ['📚', '책장', 3, 1], ['🪑', '의자', 1, 1], ['📦', '상자', 1, 2], ['🗄️', '옷장', 3, 2], ['🛋️', '코너 소파', 3, 3], ['🛏️', '침대', 2, 4]]},
+  {W:10,H:6,t:140,p:[['🧹', '청소기 상자', 3, 1], ['📚', '책장', 3, 1], ['🛏️', '침대', 4, 2], ['🪑', '의자', 1, 1], ['🪞', '전신거울', 1, 3], ['🛋️', '3인 소파', 2, 4], ['🛋️', '코너 소파', 3, 3], ['🛋️', '코너 소파', 3, 3], ['🗄️', '서랍장', 2, 2], ['🏓', '탁구대', 3, 3]]},
+  {W:10,H:7,t:150,p:[['🏓', '탁구대', 3, 3], ['🎿', '스키', 1, 4], ['🎹', '피아노', 3, 2], ['🛋️', '코너 소파', 3, 3], ['🛋️', '코너 소파', 3, 3], ['🏓', '탁구대', 3, 3], ['🗄️', '옷장', 3, 2], ['🪜', '사다리', 4, 1], ['🛋️', '소파', 3, 2], ['📚', '책장', 1, 3], ['🪞', '전신거울', 1, 3]]},
+  {W:11,H:7,t:165,p:[['🍽️', '6인 식탁', 4, 2], ['🗄️', '서랍장', 2, 2], ['🛋️', '코너 소파', 3, 3], ['🪜', '사다리', 4, 1], ['📦', '상자', 1, 2], ['🛏️', '침대', 4, 2], ['🏓', '탁구대', 3, 3], ['📚', '책장', 3, 1], ['🛋️', '3인 소파', 2, 4], ['🗄️', '옷장', 2, 3], ['🎿', '스키', 1, 4], ['🗄️', '큰 옷장', 2, 4], ['🧳', '여행가방', 1, 2]]},
+  {W:12,H:7,t:180,p:[['🪞', '전신거울', 1, 3], ['🗄️', '큰 옷장', 2, 4], ['🛋️', '소파', 2, 3], ['🪑', '의자', 1, 1], ['🧹', '청소기 상자', 3, 1], ['🛏️', '침대', 4, 2], ['🛏️', '침대', 2, 4], ['🍽️', '6인 식탁', 4, 2], ['🛋️', '3인 소파', 4, 2], ['🛋️', '3인 소파', 4, 2], ['📚', '책장', 3, 1], ['🗄️', '옷장', 2, 3], ['🛋️', '코너 소파', 3, 3], ['🪜', '사다리', 4, 1]]},
+  {W:12,H:8,t:200,p:[['🛋️', '코너 소파', 3, 3], ['🧹', '청소기 상자', 3, 1], ['📦', '상자', 1, 2], ['🗄️', '큰 옷장', 2, 4], ['📚', '책장', 3, 1], ['🧳', '여행가방', 1, 2], ['🎹', '피아노', 2, 3], ['🛋️', '3인 소파', 4, 2], ['🍽️', '6인 식탁', 2, 4], ['🪞', '전신거울', 1, 3], ['🛏️', '침대', 4, 2], ['🏓', '탁구대', 3, 3], ['🛏️', '침대', 4, 2], ['🗄️', '옷장', 2, 3], ['🪑', '의자', 1, 1], ['🗄️', '옷장', 3, 2], ['🛋️', '소파', 2, 3]]}];
+/* 모드(쉬움·보통·어려움) + 단계 고르기: 모드마다 깬 단계 다음까지 열려요 */
+const PACK_MODES={easy:{n:'쉬움',i:'🌱',t:1.8,k:.6,d:'시간이 넉넉해요. 천천히 생각하며 넣어요.',c:'#43a047',bg:'#e8f5e9'},
+  normal:{n:'보통',i:'🙂',t:1,k:1,d:'기본 시간. 가구를 골라 원하는 순서로 넣어요.',c:'#1e88e5',bg:'#e3f2fd'},
+  hard:{n:'어려움',i:'🔥',t:.65,k:1.5,d:'시간이 짧고, 가구가 나오는 순서대로만 넣을 수 있어요!',c:'#e53935',bg:'#ffebee'}};
+const packBest=m=>{const b=S.playBest||{};return (m==='normal'?b.pack:b['pack_'+m])||0;};
+function packPick(mode){mode=PACK_MODES[mode]?mode:(PACK_MODES[S.packMode]?S.packMode:'normal');S.packMode=mode;const M=PACK_MODES[mode],best=packBest(mode),all=S.teacher||window.IS_T;
+  modal(`<div class="pkx"><div class="pkx-head"><div class="pkx-truck">🚚</div><div><div class="pkx-kick">🔎 더 알아보기 · 공간 활용</div><h2>이삿짐 트럭 테트리스</h2><p>가구를 트럭에 빈틈없이 실어요. 큰 것부터 구석에!</p></div></div>
+    <div class="pkx-modes">${Object.entries(PACK_MODES).map(([k,m])=>`<button class="pkx-mode ${k===mode?'on':''}" data-md="${k}" style="--mc:${m.c};--mb:${m.bg}"><span class="pkx-mi">${m.i}</span><b>${m.n}</b><small>${m.d}</small><em>${packBest(k)}/${PACK_LV.length}</em></button>`).join('')}</div>
+    <div class="pkx-sub"><b style="color:${M.c}">${M.i} ${M.n}</b> 단계 고르기 <span class="hint">· 깬 단계 다음까지 열려요</span></div>
+    <div class="pkx-lvs" style="--mc:${M.c};--mb:${M.bg}">${PACK_LV.map((L,i)=>{const n=i+1,open=n<=best+1||all,done=n<=best;const cells=L.p.reduce((a,q)=>a+q[2]*q[3],0),full=cells===L.W*L.H;
+      return `<button class="pkx-lv ${done?'done':''} ${open?'':'lock'}" data-lv="${n}" ${open?'':'disabled'}><span class="pkx-n">${open?n:'🔒'}</span><span class="pkx-mini" style="aspect-ratio:${L.W}/${L.H}"></span><small>${L.W}×${L.H} · ${L.p.length}개${full?' · 꽉!':''}</small>${done?'<i>✔</i>':''}</button>`;}).join('')}</div>
+    <div class="m-actions"><button class="btn ghost" id="pk-back">← 놀이 목록</button></div></div>`,{wide:true});
+  $$('[data-md]').forEach(b=>b.onclick=()=>{S.packMode=b.dataset.md;save();packPick(b.dataset.md);});
+  $$('[data-lv]').forEach(b=>b.onclick=()=>packGame(+b.dataset.lv,mode));$('#pk-back').onclick=()=>{closeModal();renderPlay();};}
+function packGame(lv,mode){mode=PACK_MODES[mode]?mode:'normal';const M=PACK_MODES[mode],HARD=mode==='hard';const L=PACK_LV[lv-1];let pieces=L.p.map((q,i)=>({i,e:q[0],n:q[1],w:q[2],h:q[3],at:null})),sel=0,T0=Math.round(L.t*M.t),left=T0,timer=null,hover=null,done=false;
   const grid=()=>{const g=Array.from({length:L.H},()=>Array(L.W).fill(-1));pieces.forEach(p=>{if(!p.at)return;for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)g[p.at[1]+y][p.at[0]+x]=p.i;});return g;};
   const fits=(p,x,y)=>{if(x<0||y<0||x+p.w>L.W||y+p.h>L.H)return false;const g=grid();for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)if(g[y+j][x+i]>=0)return false;return true;};
-  const cur=()=>pieces.find(p=>p.i===sel&&!p.at)||pieces.find(p=>!p.at);
+  const cur=()=>HARD?pieces.find(p=>!p.at):(pieces.find(p=>p.i===sel&&!p.at)||pieces.find(p=>!p.at));
   const C=['#ffcc80','#a5d6a7','#90caf9','#f48fb1','#ce93d8','#fff59d','#80cbc4','#bcaaa4','#ffab91','#b39ddb','#e6ee9c','#81d4fa'];
   const draw=()=>{const g=grid(),c=cur();if(c)sel=c.i;
     let cells='';for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){const v=g[y][x];let gh='';if(c&&hover&&!done){const ok=fits(c,hover[0],hover[1]);if(x>=hover[0]&&x<hover[0]+c.w&&y>=hover[1]&&y<hover[1]+c.h)gh=ok?'gh-ok':'gh-no';}
       cells+=`<div class="pk-c ${gh}" data-x="${x}" data-y="${y}" style="${v>=0?`background:${C[v%C.length]}`:''}">${v>=0&&pieces[v].at[0]===x&&pieces[v].at[1]===y?`<span class="pk-e" style="width:${pieces[v].w*100}%;height:${pieces[v].h*100}%">${pieces[v].e}</span>`:''}</div>`;}
-    $('#ac').innerHTML=`<div class="pk-top"><b>Lv.${lv}</b> 🚚 트럭 ${L.W}×${L.H}칸 <span class="pk-time ${left<=15?'bad':''}">⏱ ${left}초</span><span class="hint">칸 클릭: 놓기 · 놓은 가구 클릭: 빼기 · <b>R</b>·우클릭: 돌리기</span></div>
+    $('#ac').innerHTML=`<div class="pk-top" style="--mc:${M.c};--mb:${M.bg}"><span class="pk-badge">${M.i} ${M.n}</span><b>Lv.${lv}</b><span class="pk-cnt">📦 ${pieces.filter(p=>p.at).length}/${pieces.length}</span><span class="pk-time ${left<=15?'bad':''}">⏱ ${left}초</span><div class="pk-bar"><i style="width:${left/T0*100}%"></i></div></div><p class="pk-help">칸 클릭: 놓기 · 놓은 가구 클릭: 빼기 · <b>R</b>·우클릭: 돌리기${HARD?' · 🔥 가구는 <b>나오는 순서대로</b>만!':''}</p>
       <div class="pk-wrap"><div class="pk-grid" style="grid-template-columns:repeat(${L.W},1fr);aspect-ratio:${L.W}/${L.H}">${cells}</div>
-      <div class="pk-list">${pieces.map(p=>`<button class="pk-p ${p.at?'used':''} ${p.i===sel&&!p.at?'on':''}" data-p="${p.i}" ${p.at?'disabled':''}><span>${p.e}</span>${p.n}<small>${p.w}×${p.h}</small></button>`).join('')}<button class="btn small ghost" id="pk-rot">🔄 돌리기 (R)</button></div></div>`;
-    $$('.pk-p').forEach(b=>b.onclick=()=>{sel=+b.dataset.p;draw();});$('#pk-rot').onclick=rot;
+      <div class="pk-list">${pieces.map(p=>`<button class="pk-p ${p.at?'used':''} ${p.i===sel&&!p.at?'on':''} ${HARD&&!p.at&&p.i!==sel?'wait':''}" data-p="${p.i}" ${p.at?'disabled':''}><span>${p.e}</span>${p.n}<small>${p.w}×${p.h}</small></button>`).join('')}<button class="btn small ghost" id="pk-rot">🔄 돌리기 (R)</button></div></div>`;
+    $$('.pk-p').forEach(b=>b.onclick=()=>{if(HARD){toast('🔥 어려움 모드는 나오는 순서대로만 넣을 수 있어요!');return;}sel=+b.dataset.p;draw();});$('#pk-rot').onclick=rot;
     $$('.pk-c').forEach(el=>{const x=+el.dataset.x,y=+el.dataset.y;el.onmouseenter=()=>{if(hover&&hover[0]===x&&hover[1]===y)return;hover=[x,y];draw2();};el.oncontextmenu=e=>{e.preventDefault();rot();};
       el.onclick=()=>{if(done)return;const v=grid()[y][x];if(v>=0){pieces[v].at=null;sel=v;draw();return;}const p=cur();if(p&&fits(p,x,y)){p.at=[x,y];if(pieces.every(q=>q.at))finish(true);else draw();}else toast('여기에는 안 들어가요. 돌려 보거나 다른 곳에!');};});};
   let raf=0;const draw2=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);};
   const rot=()=>{const p=cur();if(!p)return;[p.w,p.h]=[p.h,p.w];draw();};
   const key=e=>{if(e.key==='r'||e.key==='R'||e.key==='ㄱ'){rot();e.preventDefault();}};
   const finish=ok=>{done=true;clearInterval(timer);document.removeEventListener('keydown',key);const used=pieces.filter(p=>p.at).reduce((a,p)=>a+p.w*p.h,0),pct=Math.round(used/(L.W*L.H)*100);
-    const earn=ok?playGive(5+lv*2+Math.floor(left/15)):0;if(ok){S.playBest=S.playBest||{};S.playBest.pack=Math.max(S.playBest.pack||0,lv);save();}
+    const earn=ok?playGive(Math.max(1,Math.round((5+lv*2+Math.floor(left/15))*M.k))):0;if(ok){S.playBest=S.playBest||{};const bk=mode==='normal'?'pack':'pack_'+mode;S.playBest[bk]=Math.max(S.playBest[bk]||0,lv);save();}
     $('#ac').insertAdjacentHTML('beforeend',`<div class="ac-res" style="text-align:center"><h3>${ok?'🎉 이삿짐을 다 실었어요!':'⏰ 시간 끝!'}</h3><p>트럭 공간 활용 <b>${pct}%</b>${ok?` · 남은 시간 ${left}초`:` · 못 실은 가구 ${pieces.filter(p=>!p.at).length}개`}</p><p>${earn?`💰 +${earn} 코인`:ok?'오늘 받을 수 있는 코인을 다 받았어요 (하루 '+PLAY_CAP+')':''}</p><p class="hint">💡 큰 가구부터 구석에 넣고, 작은 물건으로 빈틈을 채우면 공간을 알뜰하게 쓸 수 있어요. 수납도 마찬가지!</p>
-      <div class="m-actions" style="justify-content:center"><button class="btn ghost" id="pk-again">🔁 다시</button>${ok&&lv<PACK_LV.length?`<button class="btn" id="pk-next">다음 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pk-out">목록으로</button></div></div>`);
-    $('#pk-again').onclick=()=>packGame(lv);if($('#pk-next'))$('#pk-next').onclick=()=>packGame(lv+1);$('#pk-out').onclick=()=>{closeModal();renderPlay();};if(ok)confetti();};
-  modal(`<div class="note ac"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🔎 더 알아보기</div><h2>🚚 이삿짐 트럭 테트리스</h2></div></div><div id="ac"></div></div>`,{wide:true});
-  draw();document.addEventListener('keydown',key);timer=setInterval(()=>{if(!$('#ac')){clearInterval(timer);document.removeEventListener('keydown',key);return;}left--;if(left<=0){left=0;finish(false);}else{const t=$('.pk-time');if(t){t.textContent='⏱ '+left+'초';t.classList.toggle('bad',left<=15);}}},1000);}
+      <div class="m-actions" style="justify-content:center"><button class="btn ghost" id="pk-again">🔁 다시</button>${ok&&lv<PACK_LV.length?`<button class="btn" id="pk-next">다음 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pk-out">단계 고르기</button></div></div>`);
+    $('#pk-again').onclick=()=>packGame(lv,mode);if($('#pk-next'))$('#pk-next').onclick=()=>packGame(lv+1,mode);$('#pk-out').onclick=()=>packPick(mode);if(ok)confetti();};
+  modal(`<div class="note ac pkx-game"><div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🔎 더 알아보기</div><h2>🚚 이삿짐 트럭 테트리스</h2></div></div><div id="ac"></div></div>`,{wide:true});
+  draw();document.addEventListener('keydown',key);timer=setInterval(()=>{if(!$('#ac')){clearInterval(timer);document.removeEventListener('keydown',key);return;}left--;if(left<=0){left=0;finish(false);}else{const t=$('.pk-time');if(t){t.textContent='⏱ '+left+'초';t.classList.toggle('bad',left<=15);}const br=$('.pk-bar i');if(br)br.style.width=(left/T0*100)+'%';}},1000);}
 
 /* ---------- 2) 5초 제자리 정리왕 ---------- */
 const SORT_BINS=[['👕','옷장·현관'],['🍳','주방'],['🪥','욕실'],['📚','책상·책장']];
@@ -6242,7 +6293,7 @@ function save(){S.coins=Math.min(MAX_COINS,Math.max(0,Math.floor(Number(S.coins)
   if(isOnline()){dirty=true;clearTimeout(syncT);syncT=setTimeout(syncNow,(avCh?400:urgent?3000+Math.random()*6000:120000+Math.random()*60000));if(!syncing)setSync('pending');}}
 let TDODAM=null;try{TDODAM=JSON.parse(localStorage.getItem('dodam-v2-td')||'null');}catch(e){}
 function api(body){const p=isDemo()?demoApi(body):dodamApi(body);
-  if(body&&(body.action==='login'||body.action==='save'))p.then(r=>{if(r&&r.ok){const dv=r.room?r.room.dev:r.dev;window.DEV_OPEN=dv==='open';const it=r.student?r.student.isT:r.isT;if(it!==undefined)window.IS_T=!!it;}}).catch(()=>{});
+  if(body&&(body.action==='login'||body.action==='save'))p.then(r=>{if(r&&r.ok){const dv=r.room?r.room.dev:r.dev;window.DEV_OPEN=dv==='open';const it=r.student?r.student.isT:r.isT;if(it!==undefined){window.IS_T=!!it;if(it)setTimeout(teacherFill,300);}}}).catch(()=>{});
   if(body&&(body.action==='login'||body.action==='peers'))p.then(r=>{if(r&&r.ok){const td=r.room?r.room.tdodam:r.tdodam;if(td!==undefined){TDODAM=td||null;try{localStorage.setItem('dodam-v2-td',JSON.stringify(TDODAM));}catch(e){}}}}).catch(()=>{});
   return p;}
 /* 지도에 선생님 도담이 (선생님이 정해 둔 계정) */
@@ -6759,6 +6810,13 @@ function openMail(){
       S.mail=(S.mail||[]).concat({id:'m'+Date.now().toString(36),ts:Date.now(),cat,txt:txt.slice(0,200)}).slice(-10);save();toast('💌 편지를 보냈어요! 선생님이 읽어 볼 거예요.','good');view();};};
   view();
 }
+
+/* 👩‍🏫 선생님 계정은 모든 단계를 별 3개로 클리어한 상태로 (미리 둘러보기 편하게) */
+function teacherFill(){try{if(!window.IS_T||!S||!S.stars)return;let ch=0;
+  STAGES.forEach(s=>{if((S.stars[s.id]||0)<3){S.stars[s.id]=3;ch=1;}if(BADGES[s.id]&&!S.badges.includes(s.id)){S.badges.push(s.id);ch=1;}});
+  if(typeof EXPLORE!=='undefined'){S.explore=S.explore||{};EXPLORE.forEach(t=>{if((S.explore[t.id]||0)<3){S.explore[t.id]=3;ch=1;}});}
+  S.playBest=S.playBest||{};['pack','pack_easy','pack_hard'].forEach(k=>{if((S.playBest[k]||0)<PACK_LV.length){S.playBest[k]=PACK_LV.length;ch=1;}});
+  if(ch){save();try{renderHeader();if(current==='map')go('map');}catch(e){}toast('👩‍🏫 선생님 계정: 모든 단계를 별 3개로 열어 두었어요.','good');}}catch(e){console.warn(e);}}
 
 /* ===== 상점 희귀 등급 연출: 카드 테두리·반짝임 + 레어/전설 획득 연출 ===== */
 (function(){
