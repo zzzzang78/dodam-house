@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796777873">
+<meta name="dodam-build" content="1796778455">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -707,7 +707,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796777873;
+const BUILD_ID=1796778455;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1792,8 +1792,15 @@ const FB_API={
     const stars=FB_STAGES.map(id=>Math.max(0,Math.min(3,Number((st.stars||{})[id])||0)));
     const nick=String(st.nick||ex.nick).slice(0,10),xp=fbXp(st),coins=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Number(st.coins)||0)),now=Date.now(),bonus=Number(ex.bonus)||0;
     await a.update(path,sus?{nick,last:now,state:json,sus:now,susN:(Number(ex.susN)||0)+1}:{nick,last:now,state:json});
-    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,avs:JSON.stringify(st.avatar||{}),hasPin:true,...(sus?{sus:now}:{}),ml:fbRecentMail(st),exs:Object.values(st.explore||{}).slice(0,40).reduce((q,v)=>q+Math.max(0,Math.min(3,Number(v)||0)),0),exn:Object.keys(st.explore||{}).length,pet:st.pet&&st.pet.kind?{k:String(st.pet.kind).slice(0,8),n:String(st.pet.name||'').slice(0,8),lv:Math.min(10,1+Math.floor((Number(st.pet.aff)||0)/100)),hap:Math.max(0,Math.min(100,Number(st.pet.hap)||0))}:null,pubv:st.s6&&st.s6.pubTs?(Number(st.s6.pubN)||1):0,play:st.playBest?{p:Number(st.playBest.pack)||0,s:Number(st.playBest.sort)||0}:null}}},true);
+    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,avs:JSON.stringify(st.avatar||{}),hasPin:true,...(sus?{sus:now}:{}),ml:fbRecentMail(st),exs:Object.values(st.explore||{}).slice(0,40).reduce((q,v)=>q+Math.max(0,Math.min(3,Number(v)||0)),0),exn:Object.keys(st.explore||{}).length,pet:st.pet&&st.pet.kind?{k:String(st.pet.kind).slice(0,8),n:String(st.pet.name||'').slice(0,8),lv:Math.min(10,1+Math.floor((Number(st.pet.aff)||0)/100)),hap:Math.max(0,Math.min(100,Number(st.pet.hap)||0))}:null,pubv:st.s6&&st.s6.pubTs?(Number(st.s6.pubN)||1):0,play:st.playBest?{p:Number(st.playBest.pack)||0,s:Number(st.playBest.sort)||0,pe:Number(st.playBest.pack_easy)||0,ph:Number(st.playBest.pack_hard)||0,tn:Number(st.playBest.pkt_normal)||0,te:Number(st.playBest.pkt_easy)||0,th:Number(st.playBest.pkt_hard)||0}:null}}},true);
     return{ok:true,bonus,noteWait:r.noteWait,dev:r.dev,isT:r.tsid===sid,replies:ex.replies||{},fixCoins:sus?st.coins:undefined};
+  },
+  pkRank:async(b,a)=>{ // 이삿짐 테트리스 랭킹: 모드별 깬 단계 → 먼저 깬 순서, 상위 5명
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const m=await fbBoardMap(a,r.code),md=['e','n','h'].includes(b.m)?b.m:'n',me=String(b.sid||''),L=[];
+    Object.keys(m).forEach(k=>{if(k===r.tsid)return;const e=m[k]||{},p=e.play||{};const lv=Math.min(10,Number(md==='n'?p.p:p['p'+md])||0);if(lv<=0)return;L.push({nick:String(e.nick||'').slice(0,12),cls:String(e.cls||''),lv,t:Number(p['t'+md])||9e15,me:k===me});});
+    L.sort((x,y)=>y.lv-x.lv||x.t-y.t);
+    return{ok:true,top:L.slice(0,5).map(x=>({nick:x.nick,cls:x.cls,lv:x.lv,me:x.me})),myRank:L.findIndex(x=>x.me)+1,total:L.length};
   },
   board:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
@@ -2084,7 +2091,7 @@ async function status(){
     const avg=d.students.length?Math.round(d.students.reduce((a,s)=>a+s.xp,0)/d.students.length):0;
     const s6done=d.students.filter(s=>s.stars[6]>0).length;
     const DM=d.room.dev==='open'?'open':'block',devBar=`<div class="card play-ctl"><b>🛠️ 개발자 도구(F12)</b> ${[['block','🔒 막기 (기본)'],['open','🔓 풀기 · 비밀 퀘스트 도전']].map(([k,t])=>`<button class="btn small ${DM===k?'':'ghost'}" data-dev="${k}">${t}</button>`).join('')} <span class="hint">풀면 학생들이 F12·우클릭으로 코드를 볼 수 있어요. 콘솔 속 비밀 암호를 풀면 도담이가 컴퓨터에 갇혀요 😎 (코인 조작은 여전히 자동으로 막혀요)</span></div>`;
-    const PM=d.room.play||'auto',playBar=`<div class="card play-ctl"><b>🔎 더 알아보기·기가콩</b> ${[['auto','🌱 6단계 마치면 열림 (기본)'],['open','✅ 모두 열기'],['closed','🔒 닫기 (수업 중)']].map(([k,t])=>`<button class="btn small ${PM===k?'':'ghost'}" data-play="${k}">${t}</button>`).join('')} <span class="hint">수업 시간에는 닫아 두고, 끝나고 열어 주세요.</span></div>`;
+    const PM=d.room.play||'auto',playBar=`<div class="card play-ctl"><b>🕹️ 도담이 오락실·기가콩</b> ${[['auto','🌱 6단계 마치면 열림 (기본)'],['open','✅ 모두 열기'],['closed','🔒 닫기 (수업 중)']].map(([k,t])=>`<button class="btn small ${PM===k?'':'ghost'}" data-play="${k}">${t}</button>`).join('')} <span class="hint">수업 시간에는 닫아 두고, 끝나고 열어 주세요.</span></div>`;
     $('#st-body').innerHTML=playBar+devBar+`<div class="stats"><div class="stat"><b>${d.students.length}</b><span>참여 학생</span></div><div class="stat"><b>${online}</b><span>🟢 지금 접속 중 (5분 이내)</span></div><div class="stat"><b>${avg}</b><span>평균 경험치</span></div><div class="stat"><b>${s6done}</b><span>「내 방에게 묻다」 완료</span></div></div>
     <div class="card"><div class="row"><div class="filters"><button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>${d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반 (${d.students.filter(s=>s.cls===c).length})</button>`).join('')}</div>
       <span style="margin-left:auto"></span><button class="btn small ghost" id="cp-tsv">📋 표 복사 (엑셀 붙여넣기)</button><button class="btn small ghost" id="dl-csv">⬇ CSV 저장</button></div>
@@ -2094,7 +2101,7 @@ async function status(){
     <p class="hint">★ = 받은 별 · ⚠️ = 코인을 몰래 바꾸려 한 기록(자동으로 되돌렸어요) · 🟢 = 5분 안에 저장한 학생 · 🔑 비밀번호를 잊은 학생은 초기화하면 다음 로그인 때 새 비밀번호를 정해요.</p></div>`;
     $$('.filters button').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;draw();});
     $$('[data-dev]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setDev',code:T.room,mode:b.dataset.dev});d.room.dev=r.dev;toast(r.dev==='open'?'🔓 개발자 도구를 풀었어요. 학생이 새로고침하면 적용돼요':'🔒 개발자 도구를 다시 막았어요. 학생이 새로고침하면 적용돼요','good');$$('[data-dev]').forEach(x=>x.classList.toggle('ghost',x.dataset.dev!==r.dev));}catch(e){toast('❌ '+e.message,'bad');}});
-    $$('[data-play]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setPlay',code:T.room,mode:b.dataset.play});d.room.play=r.play;toast({auto:'🌱 6단계를 마친 학생만 「더 알아보기」에 들어가요.',open:'✅ 모든 학생이 「더 알아보기」에 들어갈 수 있어요.',closed:'🔒 「더 알아보기」를 닫았어요.'}[r.play],'good');draw();}catch(e){toast('❌ '+e.message,'bad');}});
+    $$('[data-play]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setPlay',code:T.room,mode:b.dataset.play});d.room.play=r.play;toast({auto:'🌱 6단계를 마친 학생만 「도담이 오락실」에 들어가요.',open:'✅ 모든 학생이 「도담이 오락실」에 들어갈 수 있어요.',closed:'🔒 「도담이 오락실」를 닫았어요.'}[r.play],'good');draw();}catch(e){toast('❌ '+e.message,'bad');}});
     const rowsOf=L=>[['반','학번','닉네임',...STAGE_COLS.map(c=>c[1]),'경험치','탐험 완료','탐험 별','게시 버전','받은 하트','받은 칭찬','반려동물','코인','배지','칭찬코인','방이름','중요한 조건','좋은 점','보완할 점','자기평가1','자기평가2']].concat(L.map(s=>[s.cls,s.sid,s.nick,...s.stars,s.xp,s.exn||0,s.exs||0,s.pubv||0,s.hearts||0,(s.cmts||[]).filter(c=>!c.h).map(c=>c.t).join(' / '),s.pet?`${s.pet.n} Lv.${s.pet.lv} 행복도 ${s.pet.hap}%`:'',s.coins,s.badges,s.bonus,s.s6&&s.s6.roomName||'',s.s6&&s.s6.cond||'',s.s6&&s.s6.good||'',s.s6&&s.s6.bad||'',s.s6&&s.s6.ev1||'',s.s6&&s.s6.ev2||'']));
     const fullList=async()=>{const r=await adminApi({action:'teacher',code:T.room,full:true});const ids=new Set(list.map(s=>s.sid));return r.students.filter(s=>ids.has(s.sid));};
     $('#cp-tsv').onclick=async()=>{let L;try{L=await fullList();}catch(e){toast('❌ '+e.message,'bad');return;}copyText(rowsOf(L).map(r=>r.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n'),'표를 복사했어요. 엑셀·구글 시트에 붙여넣으세요!');};
