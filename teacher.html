@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796774705">
+<meta name="dodam-build" content="1796775057">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -706,7 +706,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796774705;
+const BUILD_ID=1796775057;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2386,11 +2386,15 @@ const _dodamSVGegg2=(size,av)=>{const det=av&&(av.shape==='detective'||av.hat===
       'color:#3b3433;font-size:12.5px;line-height:1.6');
     try{if(typeof S!=='undefined'&&S&&S.easter&&S.easter.trap&&!S.easter.solved)console.log('%c🖥️ 도담이가 컴퓨터 속에 갇혀 있어! 위 조각 3개를 찾아 암호("…")를 입력하면 탈출할 수 있어!','background:#1d2b53;color:#7dffb0;font-size:14px;font-weight:700;padding:4px 8px');}catch(e){}
     console.log('%c⚠️ 여기서 코인이나 별 숫자를 바꾸면 서버가 다 알아채요. 정직한 건축가가 최고의 건축가!','color:#d9534f;font-size:12px');
+    console.log('%c📜 이 안내를 실수로 지웠다면? 콘솔에 도움말() 을 입력하면 다시 나와요.','color:#5c9ded;font-size:12px;font-weight:700');
   };
   window.__eggHello=hello;try{setTimeout(hello,1200);}catch(e){}
+  /* 콘솔을 실수로 지웠을 때: 도움말() 로 안내를 다시 보여 줘요 */
+  window['도움말']=function(){hello();return '📜';};
   window['도담이']={
     조각3(){console.log('%c🧩 조각 3: '+[...pieces()[2].replace(/\s/g,'')].reverse().join(''),'font-size:14px;font-weight:700;color:#5c9ded');
       console.log('%c…어라? 글자 순서가 뒤집혀 있네! 맨 끝 글자부터 거꾸로 읽어 봐.','color:#7a6f6b');return '🤔';},
+    도움말(){hello();return '📜';},
     안녕(){console.log('도담이: 안녕! 오늘도 멋진 집 짓자 🏠');return '👋';}
   };
   window['암호']=function(ans){
@@ -2473,6 +2477,7 @@ window.eggPop=eggPop;window.EGG_ACK=EGG_ACK;
 (function(){
   if(/teacher/.test(location.pathname))return;
   let base=null,ref=null,grace=0;
+  window.eggCoinGrace=()=>{grace=Date.now()+3000;};
   if(typeof applyBonus==='function'){const _ab=applyBonus;applyBonus=function(){const b0=typeof S!=='undefined'&&S?S.bonusClaimed:0;const r=_ab.apply(this,arguments);if(typeof S!=='undefined'&&S&&S.bonusClaimed!==b0)base=Number(S.coins)||0;return r;};}
   setInterval(()=>{
     if(typeof S==='undefined'||!S||S.teacher){base=null;return;}
