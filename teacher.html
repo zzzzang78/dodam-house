@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796778848">
+<meta name="dodam-build" content="1796779251">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -708,20 +708,23 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 /* ✨ 선생님 예시 방: 아늑 + 게이밍 무드 (400×400) */
 function demoRoom(){const room=makeRoom(400,400,'bottom','top');room.door={wall:'bottom',pos:20,width:90,type:'swing'};
   room.windows=[{wall:'top',pos:130,width:200},{wall:'right',pos:30,width:100}];room.outlets=[{wall:'top',pos:385},{wall:'right',pos:290}];room.switches=[{wall:'bottom',pos:125}];
-  room.floor='wood';room.wall='#e8eaf6';room.light='warm';
+  room.floor='wood';room.wall='#4a4a4a';room.light='warm';
   const it=(id,type,x,y,rot,o)=>Object.assign({id:'dm'+id,type,x,y,rot},o||{});
+  const B='#212121',W={tex:'walnut'};
   const items=[
-    it(1,'sbed',0,0,0,{col:'#7986cb'}),it(2,'pillowset',27,18,0,{col:'#f8bbd0'}),it(3,'teddy',22,112,0),
-    it(4,'side',0,205,0,{col:'#d7c4a3'}),it(5,'mushlamp',8,210,0),it(10,'flamp',0,252,0),
-    it(6,'gdesk',258,0,0,{col:'#37474f'}),it(7,'monitor',298,4,0),it(8,'gchair',296,38,2,{col:'#e53935'}),
-    it(13,'rrug',170,140,0,{col:'#ffd54f'}),it(14,'tv',360,150,1,{col:'#546e7a'}),it(15,'beanbag',195,170,0,{col:'#ba68c8'}),
-    it(9,'bookshelf',230,370,2,{col:'#d7c4a3'}),it(11,'wardrobe',310,340,2,{col:'#f5f0e6'}),it(12,'bplant',160,345,0)
+    it(1,'sbed',0,0,0,{col:B,tex:'leather'}),it(2,'pillowset',27,18,0,{col:'#9e9e9e'}),
+    it(4,'side',0,205,0,{...W}),it(5,'candle',8,212,0),it(17,'deskclock',26,214,0),it(10,'arclamp',0,252,0,{col:B}),
+    it(6,'desk',258,0,0,{spec:'140',...W}),it(7,'monitor',298,4,0),it(18,'btspeaker',368,10,0,{col:B}),it(8,'gchair',296,38,2,{col:B}),
+    it(13,'rug',170,140,0,{col:'#424242'}),it(14,'tv',360,150,1,{col:B}),
+    it(15,'armchair',195,170,0,{col:B,tex:'leather'}),it(20,'rtable',165,255,0,{...W}),it(21,'lpplayer',170,262,0,{col:B}),
+    it(9,'bookshelf',230,370,2,{...W}),it(11,'wardrobe',310,340,2,{col:B}),it(12,'rubber',160,345,0),
+    it(22,'poster',0,300,3,{col:'#212121'}),it(23,'clock',330,394,2,{col:B})
   ].filter(i=>FURN[i.type]);
   return{room,items};}
 
 </script>
 <script>
-const BUILD_ID=1796778848;
+const BUILD_ID=1796779251;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
