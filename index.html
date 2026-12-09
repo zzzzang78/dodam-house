@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796778455">
+<meta name="dodam-build" content="1796778848">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1548,9 +1548,23 @@ const EX_XP=30;let MAX_XP=8*3*100+8*50,MAX_LV=1+Math.floor(MAX_XP/300);
 const exStarSum=st=>Object.values((st&&st.explore)||{}).reduce((a,v)=>a+Math.max(0,Math.min(3,Number(v)||0)),0);
 function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(id=>s+=Math.max(0,Math.min(3,(st.stars||{})[id]||0)));return s*100+Math.min(8,(st.badges||[]).length)*50+exStarSum(st)*EX_XP;}
 
+/* ✨ 선생님 예시 방: 아늑 + 게이밍 무드 (400×400) */
+function demoRoom(){const room=makeRoom(400,400,'bottom','top');room.door={wall:'bottom',pos:20,width:90,type:'swing'};
+  room.windows=[{wall:'top',pos:130,width:200},{wall:'right',pos:30,width:100}];room.outlets=[{wall:'top',pos:385},{wall:'right',pos:290}];room.switches=[{wall:'bottom',pos:125}];
+  room.floor='wood';room.wall='#e8eaf6';room.light='warm';
+  const it=(id,type,x,y,rot,o)=>Object.assign({id:'dm'+id,type,x,y,rot},o||{});
+  const items=[
+    it(1,'sbed',0,0,0,{col:'#7986cb'}),it(2,'pillowset',27,18,0,{col:'#f8bbd0'}),it(3,'teddy',22,112,0),
+    it(4,'side',0,205,0,{col:'#d7c4a3'}),it(5,'mushlamp',8,210,0),it(10,'flamp',0,252,0),
+    it(6,'gdesk',258,0,0,{col:'#37474f'}),it(7,'monitor',298,4,0),it(8,'gchair',296,38,2,{col:'#e53935'}),
+    it(13,'rrug',170,140,0,{col:'#ffd54f'}),it(14,'tv',360,150,1,{col:'#546e7a'}),it(15,'beanbag',195,170,0,{col:'#ba68c8'}),
+    it(9,'bookshelf',230,370,2,{col:'#d7c4a3'}),it(11,'wardrobe',310,340,2,{col:'#f5f0e6'}),it(12,'bplant',160,345,0)
+  ].filter(i=>FURN[i.type]);
+  return{room,items};}
+
 </script>
 <script>
-const BUILD_ID=1796778455;
+const BUILD_ID=1796778848;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -4416,6 +4430,14 @@ const MOODS=[
   {id:'free',i:'✨',n:'나만의 스타일',d:'자유롭게 꾸미기',rec:[]}
 ];
 const COND_CHIPS=['공부에 집중할 수 있어야 해요','친구와 놀 공간이 필요해요','수납공간이 많아야 해요','피규어를 장식할 공간이 필요해요','햇빛이 잘 들었으면 좋겠어요','침대 옆에 아늑한 공간이 있었으면 해요','운동할 공간이 필요해요','반려동물이 쉴 곳이 필요해요'];
+/* 🏙 선생님 예시 집: 아파트 각 방에 더할 가구 [종류,x,y,방향,색] */
+const DEMO_APT={
+  '안방':{wall:'#f3ece4',it:[['qbed',100,0,0,'#a1887f'],['pillowset',148,15,0,'#ffe0b2'],['side',55,0,0,'#d7c4a3'],['mushlamp',62,5,0],['wardrobe3',150,340,2,'#f5f0e6'],['vanity',0,280,3,'#f8bbd0'],['rrug',120,215,0,'#d7c4a3'],['plant',300,0,0]]},
+  '서재(작은방)':{wall:'#e8f5e9',it:[['wdesk',0,20,3,'#d7c4a3'],['hchair',55,72,1,'#4db6ac'],['laptop',10,60,3],['bookshelf',270,20,1,'#a1887f'],['bookshelf',270,110,1,'#a1887f'],['armchair',190,205,0,'#aed581'],['flamp',258,285,0],['ovalrug',100,80,0,'#fff3e0']]},
+  '거실':{wall:'#fdf6ec',outlets:[{wall:'bottom',pos:250},{wall:'left',pos:270}],it:[['sofa3',140,0,0,'#7986cb'],['ctable',200,160,0,'#d7c4a3'],['tvstand',170,410,2,'#546e7a'],['rug',150,105,1,'#ffe082'],['bplant',440,0,0],['flamp',95,0,0],['armchair',30,140,3,'#ffb74d']]},
+  '주방·식당':{it:[['dtable',220,150,0,'#d7c4a3',{spec:'2'}],['dchair',240,228,2,'#f5f0e6'],['dchair',302,168,1,'#f5f0e6']]},
+  '현관':{it:[['umbrella',130,108,0]]}
+};
 const BATH=['화장실',200,230,'bottom','top',[['toilet',155,0,0],['basin',90,0,0],['mirrorcab',90,0,0],['tub',0,0,0]],110];
 const ENTRY=['현관',160,140,'bottom',null,[['shoebox',0,0,0],['hatrack',110,0,0]],30];
 const HOMES={
@@ -4577,6 +4599,7 @@ RENDER.s6=(body)=>{
       <div class="opbox"><div class="ophead"><b>🪟 창문 ${d.room.windows.length}개</b><button class="btn small ghost" id="op-wadd" ${d.room.windows.length>=8?'disabled':''}>＋ 창문 추가</button></div>
       ${d.room.windows.length?d.room.windows.map((w,i)=>{const L=wallLen(d.room,w.wall),full=L-20,opts=[60,90,120,150,180,240].filter(v=>v<full),isFull=w.width>=full-60&&!opts.includes(w.width);return `<div class="oprow"><span class="opn">창 ${i+1}</span><select data-ww="${i}">${wallOpts(w.wall)}</select><select data-wwid="${i}">${opts.map(v=>`<option value="${v}" ${w.width===v?'selected':''}>${v}cm${v>=180?' 큰 창':v<=60?' 작은 창':''}</option>`).join('')}<option value="full" ${isFull?'selected':''}>🪟 통창</option></select><button class="opx" data-wx="${i}" title="이 창문 없애기">🗑</button></div><input type="range" class="oppos" data-wp="${i}" min="0" max="${Math.max(0,L-w.width)}" step="10" value="${w.pos}">`;}).join(''):'<p class="hint">창문이 없어요. 창이 없으면 햇빛과 바람이 들어오지 않아요!</p>'}
       <p class="hint" style="margin:2px 0 0">슬라이더로 벽 안에서 자리를 옮겨요. 🗑로 없앨 수 있어요.</p></div>
+      ${(S.teacher||window.IS_T)?'<button class="btn purple small" id="t-demo" style="width:100%;margin:6px 0">✨ 선생님 예시 불러오기<br><small>A안: 게이밍·아늑 내 방 · B안: 아파트 집 전체</small></button>':''}
       <label class="chk" style="display:block;margin:6px 0"><input type="checkbox" id="f-kids" ${d.room.kids?'checked':''}> 👶 어린 동생·반려동물이 함께 쓰는 방이에요 <small>(각진 모서리 가구 경고가 켜져요)</small></label>
       <p class="hint">💡 실제 내 방 크기를 줄자로 재어 오면 더 좋아요! 먼저 <b>지금 내 방 모습</b>을 배치해 두면 나중에 전·후를 비교할 수 있어요.</p>`;
       bindText('f-name','name');{const k=$('#f-kids');if(k)k.onchange=()=>{d.room.kids=k.checked;ed.render();save();};}$('#f-space').onchange=e=>{d.space=e.target.value;save();};
@@ -4588,6 +4611,14 @@ RENDER.s6=(body)=>{
       $$('[data-dt]').forEach(b=>b.onclick=()=>{const t=b.dataset.dt,dr=d.room.door;dr.type=t;if(!DOOR_TYPES[t][2].includes(dr.width))dr.width=DOOR_TYPES[t][2][t==='double'?1:1];const L=wallLen(d.room,dr.wall);dr.pos=clamp(dr.pos,0,Math.max(0,L-dr.width));redraw();say(DOOR_TYPES[t][1]);});
       {const e1=$('#f-dwid');if(e1)e1.onchange=()=>{const dr=d.room.door;dr.width=+e1.value;const L=wallLen(d.room,dr.wall);dr.pos=clamp(dr.pos,0,Math.max(0,L-dr.width));redraw();};}
       const R=d.room,rd=()=>{ed.setRoom(d.room);save();};
+      {const tb=$('#t-demo');if(tb)tb.onclick=()=>{if(d.rooms.some(r=>r.items.length)&&!confirm('지금 꾸민 방이 예시(A안·B안)로 바뀌어요. 불러올까요?'))return;
+        const one=demoRoom(),H=HOMES.apt;
+        const A={rooms:[{name:'내 방',room:one.room,items:one.items}],home:'my',plan:null,cur:0,roomName:'게임과 쉼이 있는 방',roomMeaning:'',space:'내 방',label:'게이밍 아늑 방',memo:{},ts:Date.now()};
+        const B={rooms:H.rooms.map(([n,W,Hh,dw,ww,fx,dp])=>{const r=makeRoom(W,Hh,dw,ww);if(dp!=null)r.door.pos=dp;if(/화장실|현관/.test(n)){r.floor='tile';r.wall=/현관/.test(n)?'#efe6d8':'#e3eef8';}const add=(DEMO_APT[n]||{});if(add.wall)r.wall=add.wall;if(add.floor)r.floor=add.floor;if(add.outlets)r.outlets=add.outlets;
+          return{name:n,room:r,items:(fx||[]).map(([t,x,y,rot])=>({id:uid(),type:t,x,y,rot})).concat((add.it||[]).filter(q=>FURN[q[0]]).map(([t,x,y,rot,col,ex])=>Object.assign({id:uid(),type:t,x,y,rot},col?{col}:{},ex||{})))};}),
+          home:'apt',plan:H.plan.map(q=>q.slice()),cur:2,roomName:'우리 가족 집',roomMeaning:'',space:'거실 한쪽',label:'아파트 집 전체',memo:{},ts:Date.now()};
+        d.vers={A,B};verLoad(d,'A');d.mood='hobby';if(!d.cond)d.cond='침대 옆은 아늑한 휴식, 창가는 게임·공부 공간으로 나누고 싶어요. 바닥은 넓게 비워 동선을 확보했어요.';
+        save();if(cleanup){cleanup();cleanup=null;}RENDER.s6(body);toast('✨ 예시를 불러왔어요! 📁 A안은 내 방, B안은 아파트 집 전체예요.','good');};}
       $('#f-door').onchange=e=>{const dr=R.door;dr.wall=e.target.value;const p=freeSpot(R,dr.wall,dr.width,dr);dr.pos=p<0?clamp(dr.pos,0,Math.max(0,wallLen(R,dr.wall)-dr.width)):p;fixSwitch(R);redraw();};
       $('#f-dpos').oninput=e=>{R.door.pos=+e.target.value;rd();};
       $('#op-dadd').onclick=()=>{if(allDoors(R).length>=4)return;for(const w of['right','left','top','bottom']){const p=freeSpot(R,w,90);if(p>=0){(R.doors2=R.doors2||[]).push({wall:w,pos:p,width:90,type:'swing'});redraw();say('🚪 문을 하나 더 달았어요! 문이 많으면 드나들기 편하지만, 문 앞을 비워야 해서 가구 놓을 자리가 줄어요.');return;}}toast('문을 달 빈 벽이 없어요. 창문을 줄여 보세요.','bad');};
