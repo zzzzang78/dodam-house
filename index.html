@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796779251">
+<meta name="dodam-build" content="1796779467">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -900,6 +900,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .pk-card{background:#fff;border-radius:20px;padding:18px 24px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.18);border:3px solid var(--mc,#ffb74d);max-width:440px}
 .pk-over.win .pk-card h3{font-size:24px;margin:0 0 6px}.pk-auto{font-weight:800;color:var(--mc,#e67e22);margin:6px 0}
 @keyframes pkIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.vtag{display:inline-block;background:#ede7f6;color:#5e35b1;border-radius:999px;padding:0 8px;font-size:12.5px;margin-right:2px}
 </style>
 </head>
 <body>
@@ -1567,7 +1568,7 @@ function demoRoom(){const room=makeRoom(400,400,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796779251;
+const BUILD_ID=1796779467;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2912,7 +2913,7 @@ const FB_API={
       out.forEach(s=>{const c=CM[s.hid]||{};s.cmts=Object.keys(c).filter(f=>c[f]&&c[f].t&&!c[f].h).map(f=>({t:c[f].t,k:c[f].k||'',n:c[f].n||'',cl:c[f].cl||'',ts:c[f].ts||0,mine:f===meH})).sort((x,y)=>y.ts-x.ts);});
       const legacy=out.filter(s=>!W[s.hid]&&s.stars[6]>0);
       for(let i=0;i<legacy.length;i+=10)await Promise.all(legacy.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;if(w)W[s.hid]=fbWork(w);}));
-      out.forEach(s=>{const w=W[s.hid];if(w&&fbWorkN(w)&&(!s.hide||s.hid===meH))s.s6=w;});}
+      out.forEach(s=>{const w=W[s.hid];if(w&&fbWorkN(w)&&(!s.hide||s.hid===meH)){s.s6=w;if(w.vers){s.vh={};w.vers.forEach(v=>{if(!v.v||v.v==='A')return;const hh=HH[s.hid+'v'+v.v]||{};s.vh[v.v]={n:Object.keys(hh).filter(x=>hh[x]===true).length,mine:!!meH&&hh[meH]===true};});}}});}
     const meS=out.find(x=>x.hid===meH);
     out.forEach(s=>delete s.k);out.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||x.cls.localeCompare(y.cls,undefined,{numeric:true})||x.nick.localeCompare(y.nick));
     const td=out.find(x=>x.t);return{ok:true,classes:r.classes,students:out,me:b.cls,myHid:meH,myHearts:meS?meS.hearts:0,tdodam:td?{nick:td.nick,avatar:td.avatar}:null};
@@ -2957,8 +2958,8 @@ const FB_API={
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
     if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
-    const me=await fbHid(r.code,sid),tid=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
-    if(!tid||tid===me)throw new Error('내 방에는 하트를 누를 수 없어요.');
+    const me=await fbHid(r.code,sid),base=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14),vv=String(b.v||'').replace(/[^B-E]/g,'').slice(0,1),tid=base+(vv?'v'+vv:''); /* B안·C안…은 따로 하트 */
+    if(!base||base===me)throw new Error('내 방에는 하트를 누를 수 없어요.');
     await a.set('rooms/'+r.code+'/board/main',{h:{[tid]:{[me]:!!b.on}}},true);return{ok:true};
   },
   teacher:async(b,a)=>{
@@ -6692,7 +6693,7 @@ function stkHTML(s){const e=Object.entries(s.stk||{}).filter(([k])=>STK[k]).sort
 async function peerHeart(s,btn,after){
   if(isMe(s)){toast('내 방에는 하트를 누를 수 없어요. 친구 방에 눌러 주세요! 💕');return;}
   const on=!s.mine;s.mine=on;s.hearts=Math.max(0,(s.hearts||0)+(on?1:-1));if(on)hearts_fx(btn);after&&after();
-  try{const r=await api({action:'heart',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,on});if(!r.ok)throw new Error(r.err);}
+  try{const r=await api({action:'heart',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,v:s.v&&s.v!=='A'?s.v:'',on});if(!r.ok)throw new Error(r.err);}
   catch(e){s.mine=!on;s.hearts=Math.max(0,(s.hearts||0)+(on?-1:1));after&&after();toast('하트를 저장하지 못했어요: '+esc(e.message));}
 }
 async function peerSticker(s,id,after){
@@ -6754,7 +6755,7 @@ async function publishS6(silent,off){
   if(!isOnline()){if(!silent)toast(isDemo()?'체험 모드에서는 게시할 수 없어요.':'랭킹 등록(학번 입력)을 해야 친구들 방에 게시할 수 있어요.','bad');return false;}
   const w=off?null:s6Snapshot();if(!off&&(!w||!w.rooms.some(r=>r.items.length))){if(!silent)toast('가구를 놓은 뒤에 게시해 주세요.','bad');return false;}
   try{const r=await api({action:'publish',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,w});if(!r.ok)throw new Error(r.err);
-    S.s6.pubTs=off?0:(r.ts||Date.now());S.s6.pubN=off?0:((w&&w.vers)?w.vers.length:1);if(off)S.s6.pubOff=1;else delete S.s6.pubOff;save();if(!silent)toast(off?'게시를 내렸어요.':'📌 친구들 방에 게시했어요! 친구들이 하트와 칭찬 스티커를 줄 수 있어요.','good');return true;}
+    S.s6.pubTs=off?0:(r.ts||Date.now());S.s6.pubN=off?0:((w&&w.vers)?w.vers.length:1);if(off)S.s6.pubOff=1;else delete S.s6.pubOff;save();if(!silent)toast(off?'게시를 내렸어요.':(w&&w.vers&&w.vers.length>1?`📌 ${w.vers.map(v=>v.v+'안').join('·')} ${w.vers.length}개를 따로 게시했어요! 안마다 하트를 따로 받아요.`:'📌 친구들 방에 게시했어요! 친구들이 하트와 칭찬 스티커를 줄 수 있어요.'),'good');return true;}
   catch(e){if(!silent)toast('게시하지 못했어요: '+esc(e.message),'bad');return false;}
 }
 function pubStatus(){const t=S.s6&&S.s6.pubTs;return t?`📌 게시됨 · ${new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}<br><small>고친 뒤에는 다시 눌러야 친구들에게 보여요</small>`:'아직 게시하지 않았어요';}
@@ -6785,11 +6786,12 @@ function renderPeers(){
       const x=s=>s.stars.reduce((a,b)=>a+b,0);
       $('#pe-body').innerHTML=list.length?`<div class="dodam-grid">${list.slice().sort((a,b)=>(b.t?1:0)-(a.t?1:0)||x(b)-x(a)).map(s=>s.t?`<div class="dodam-card t-card">${dodamSVG(110,s.avatar)}<b>${esc(s.nick)}</b><small>👩‍🏫 선생님 도담이</small></div>`:`<div class="dodam-card ${s.cls===String(SESSION.cls)&&s.nick===S.nick?'me':''}">${dodamSVG(110,s.avatar)}<b>${esc(s.nick)}</b><small>${esc(s.cls)}반 · ⭐ ${x(s)}</small></div>`).join('')}</div>`:'<div class="nb">아직 친구가 없어요.</div>';
     }else{
-      const ws=list.filter(s=>s.s6),hs=ws.filter(x=>!x.t&&(x.hearts||0)>0).slice().sort((x,y)=>y.hearts-x.hearts).slice(0,3),rank=new Map(hs.map((x,i)=>[x,i]));
+      const ws=[];list.filter(s=>s.s6).forEach(s=>{const V=s.s6.vers;if(V&&V.length>1)V.forEach(v=>{const h=v.v==='A'?{n:s.hearts,mine:s.mine}:((s.vh||{})[v.v]||{n:0,mine:false});ws.push({...s,s6:{...v,pet:s.s6.pet,vers:null},v:v.v,vlabel:v.label,hearts:h.n||0,mine:!!h.mine,cmts:v.final||V[0]===v?s.cmts:[]});});else ws.push(s);}); /* A안·B안은 따로 한 장씩 */
+      const hs=ws.filter(x=>!x.t&&(x.hearts||0)>0).slice().sort((x,y)=>y.hearts-x.hearts).slice(0,3),rank=new Map(hs.map((x,i)=>[x,i]));
       if(sortBy==='pop')ws.sort((x,y)=>(isMe(y)?1:0)-(isMe(x)?1:0)||(y.hearts||0)-(x.hearts||0));else ws.sort((x,y)=>(isMe(y)?1:0)-(isMe(x)?1:0)||(y.t?1:0)-(x.t?1:0));
       const mine=list.find(isMe);
       $('#pe-body').innerHTML=`<div class="pe-sort"><button class="btn small ${sortBy==='pop'?'':'ghost'}" data-s="pop">❤️ 인기순</button><button class="btn small ${sortBy==='cls'?'':'ghost'}" data-s="cls">🏫 반·이름순</button><span class="hint">${mine&&mine.hide?'🙈 선생님이 내 방을 친구들에게서 숨겼어요. 선생님께 여쭤 보세요.':!mine||!mine.s6?'📌 6단계에서 <b>친구들 방에 게시</b>를 누르면 내 방도 여기에 나와요.':''}</span></div>`+
-        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}${s.s6.vers&&s.s6.vers.length>1?` · 📁 버전 ${s.s6.vers.length}개`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?'':` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
+        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>${s.v?`<span class="vtag">📁 ${esc(s.v)}안${s.vlabel?' · '+esc(s.vlabel):''}</span> `:''}「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?'':` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
       $$('#pe-body [data-s]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;draw();});
       $$('#pe-body .pe-c').forEach((el,i)=>{el.appendChild(peerThumb(ws[i].s6,420,300));el.onclick=()=>peerBig(ws[i],()=>draw());});
       $$('#pe-body [data-k]').forEach(b=>b.onclick=()=>peerBig(ws[+b.dataset.k],()=>draw()));
