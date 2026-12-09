@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796698874">
+<meta name="dodam-build" content="1796774705">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -270,7 +270,7 @@ const FURN={
   ftable:{name:'접이식 테이블',g:'책상·테이블',cat:'work',w:80,h:60,z:72,icon:'📐',color:'#e8d39a',clr:{front:50,allowChair:true},shape:'desk',p:7,d:'안 쓸 땐 접어서 보관'},
   wfdesk:{name:'벽걸이 접이식 책상',g:'책상·테이블',cat:'work',w:80,h:40,z:75,icon:'📐',color:'#f5deb3',clr:{front:60,allowChair:true},shape:'desk',p:9,d:'벽에 붙여 접었다 폈다 (붙박이식·접이식)'},
   vanity:{name:'화장대',g:'책상·테이블',cat:'work',w:80,h:40,z:140,icon:'💄',color:'#f8bbd0',clr:{front:50,allowChair:true},shape:'desk',p:18,d:'거울이 달린 단장용 테이블'},
-  standdesk:{name:'높이조절 책상',g:'책상·테이블',cat:'work',w:120,h:60,z:105,icon:'🧍',color:'#cfd8dc',clr:{front:70},shape:'desk',p:35,d:'서서도 앉아서도 쓰는 책상'},
+  standdesk:{name:'스탠딩 책상',g:'책상·테이블',cat:'work',w:120,h:60,z:105,icon:'🧍',color:'#cfd8dc',clr:{front:70},shape:'desk',p:35,d:'서서도 앉아서도 쓰는 책상'},
   drawdesk:{name:'제도용 경사 책상',g:'책상·테이블',cat:'work',w:100,h:60,z:95,icon:'📐',color:'#d7ccc8',clr:{front:70},shape:'desk',p:28,d:'그림·설계에 좋은 비스듬한 책상'},
   chair:{name:'의자(기본)',g:'의자',cat:'work',w:50,h:50,z:85,icon:'🪑',color:'#f29d7e',shape:'chair',p:4,d:'기본 학생 의자'},
   hchair:{name:'높이 조절 의자',g:'의자',cat:'work',w:55,h:55,z:95,icon:'🪑',color:'#ef9a9a',shape:'chair',p:12,d:'바른 자세를 돕는 학생용 의자'},
@@ -435,7 +435,11 @@ const SURF_RE=/침대|책상|테이블|식탁|서랍|수납|선반|협탁|콘솔
 function surfH(f){if(!f)return 0;if(f.surf)return f.surf;if(f.rug||f.float||f.tall||f.top)return 0;if(f.z<30||f.z>115)return 0;return SURF_RE.test((f.g||'')+' '+f.name)?f.z:0;}
 function baseOf(it,items){const f=FURN[it.type];if(!f||!f.top)return 0;const r=rectOf(it),cx=r.x+r.w/2,cy=r.y+r.h/2;let b=0;
   (items||[]).forEach(o=>{if(o===it||o.id===it.id||!FURN[o.type])return;const h=surfH(FURN[o.type])*szOf(o);if(!h)return;const q=rectOf(o);if(cx>q.x&&cx<q.x+q.w&&cy>q.y&&cy<q.y+q.h)b=Math.max(b,h);});return b;}
-function orderItems(items){const L=items.filter(i=>FURN[i.type]);const up=new Set(L.filter(i=>baseOf(i,L)>0));return L.filter(i=>FURN[i.type].rug).concat(L.filter(i=>!FURN[i.type].rug&&!up.has(i)),L.filter(i=>up.has(i)));}
+/* 의자는 책상 아래로 넣을 수 있어요 (겹쳐도 OK) */
+function isChairT(t){const f=FURN[t];return !!f&&(f.shape==='chair'||t==='stoolc');}
+function isDeskT(t){const f=FURN[t];return !!(f&&f.clr&&f.clr.allowChair);}
+function tuckPair(a,b){return (isChairT(a.type)&&isDeskT(b.type))||(isChairT(b.type)&&isDeskT(a.type));}
+function orderItems(items){const L=items.filter(i=>FURN[i.type]);const up=new Set(L.filter(i=>baseOf(i,L)>0));const mid=L.filter(i=>!FURN[i.type].rug&&!up.has(i));return L.filter(i=>FURN[i.type].rug).concat(mid.filter(i=>isChairT(i.type)),mid.filter(i=>!isChairT(i.type)),L.filter(i=>up.has(i)));}
 function effDims(it){const f=FURN[it.type],s=szOf(it),w=s===1?f.w:Math.max(10,Math.round(f.w*s/5)*5),h=s===1?f.h:Math.max(10,Math.round(f.h*s/5)*5);return it.rot%2?[h,w]:[w,h];}
 const itColor=it=>it.col||(typeof toneColor==='function'&&toneColor(it))||FURN[it.type].color;
 const VAXES={
@@ -499,15 +503,19 @@ const RULE_KINDS={
 };
 /* 문 종류별 '비워 둘 자리' — 여닫이·양여닫이·접이문·미닫이 */
 const DOOR_TYPES={swing:['🚪 여닫이','문이 방 안쪽으로 돌며 열려요. 문 너비만큼 앞을 비워야 해요.',[80,90,100]],slide:['↔️ 미닫이','벽을 따라 옆으로 밀어서 열어요. 앞 공간은 거의 필요 없지만, 문짝이 들어갈 옆 벽 앞을 비워야 해요.',[80,90,120]],double:['🚪🚪 양여닫이','문 두 짝이 양쪽으로 열려요. 넓은 문도 앞 공간은 절반만 필요해요.',[120,140,160]],fold:['🪗 접이문','문이 병풍처럼 접히며 열려요. 앞 공간이 조금만 필요해요.',[80,90,120]]};
+/* 문이 여러 개일 수 있어요: room.door(주 출입문) + room.doors2(추가 문) */
+function allDoors(r){return [r.door,...(r.doors2||[])].filter(Boolean);}
+function doorZones(room){return allDoors(room).flatMap(d=>doorZones1({...room,door:d}));}
+function doorDrawSVG(room,floorC){return allDoors(room).map(d=>doorDraw1({...room,door:d},floorC)).join('');}
 function slidePosOf(room){const d=room.door,L=wallLen(room,d.wall);return d.pos+d.width*2<=L?d.pos+d.width:Math.max(0,d.pos-d.width);}
-function doorZones(room){const d=room.door,t=d.type||'swing',w=d.width;
+function doorZones1(room){const d=room.door,t=d.type||'swing',w=d.width;
   if(t==='double')return[{z:wallStrip(room,d.wall,d.pos,w,Math.round(w/2)),msg:'문이 열리는 자리를 막고 있어요.'}];
   if(t==='fold')return[{z:wallStrip(room,d.wall,d.pos,w,Math.round(w*.35)),msg:'접이문이 접히는 자리를 막고 있어요.'}];
   if(t==='slide')return[{z:wallStrip(room,d.wall,d.pos,w,30),msg:'문 앞 드나드는 자리를 막고 있어요.'},{z:wallStrip(room,d.wall,slidePosOf(room),w,14),msg:'미닫이문이 밀려 들어갈 벽 앞을 막고 있어요.'}];
   return[{z:wallStrip(room,d.wall,d.pos,w,w),msg:'문이 열리는 자리를 막고 있어요.'}];}
-function doorDrawSVG(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi=wallInfo(room,d.wall);
+function doorDraw1(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi=wallInfo(room,d.wall);
   const at=(along,inset)=>[wi.p[0]+wi.u[0]*along+wi.n[0]*inset,wi.p[1]+wi.u[1]*along+wi.n[1]*inset];const pt=a=>a.map(v=>v.toFixed(1)).join(',');
-  let s='';doorZones(room).forEach(o=>{s+=`<rect x="${o.z.x}" y="${o.z.y}" width="${o.z.w}" height="${o.z.h}" fill="#ff8a65" opacity=".08"/>`;});
+  let s='';doorZones1(room).forEach(o=>{s+=`<rect x="${o.z.x}" y="${o.z.y}" width="${o.z.w}" height="${o.z.h}" fill="#ff8a65" opacity=".08"/>`;});
   const arc=(hx,dir,r)=>{const pts=[];for(let k=0;k<=12;k++){const a=k/12*Math.PI/2;pts.push(at(hx+dir*r*Math.cos(a),r*Math.sin(a)));}return pts;};
   if(t==='swing'){const A=arc(d.pos,1,w);s+=`<polyline points="${A.map(pt).join(' ')}" fill="none" stroke="#8d6e63" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="${at(d.pos,0)[0]}" y1="${at(d.pos,0)[1]}" x2="${at(d.pos,w)[0]}" y2="${at(d.pos,w)[1]}" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>`;}
   else if(t==='double'){const h=w/2;[[d.pos,1],[d.pos+w,-1]].forEach(([hx,dir])=>{const A=arc(hx,dir,h);s+=`<polyline points="${A.map(pt).join(' ')}" fill="none" stroke="#8d6e63" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="${at(hx,0)[0]}" y1="${at(hx,0)[1]}" x2="${at(hx,h)[0]}" y2="${at(hx,h)[1]}" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>`;});}
@@ -521,7 +529,7 @@ function analyze(room,items){
   const R=new Map(items.map(i=>[i.id,hitRect(i)]));
   const nm=i=>shortName(i.type);
   for(let a=0;a<solid.length;a++)for(let b=a+1;b<solid.length;b++){
-    if(inter(R.get(solid[a].id),R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
+    if(!tuckPair(solid[a],solid[b])&&inter(R.get(solid[a].id),R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
   }
   const dz=wallStrip(room,room.door.wall,room.door.pos,room.door.width,room.door.width);
   items.forEach(i=>{const v=i.v||{};
@@ -535,7 +543,7 @@ function analyze(room,items){
     solid.forEach(i=>{if(FURN[i.type].tall&&inter(R.get(i.id),z))W.push({k:'outlet',ids:[i.id],msg:`${josa(nm(i),'이/가')} ${josa(o.label,'을/를')} 가리고 있어요.`,zone:z});});
   });
   solid.forEach(i=>{if(!FURN[i.type].big)return;const r=R.get(i.id);const t=r.x<=1||r.y<=1||r.x+r.w>=room.W-1||r.y+r.h>=room.H-1;if(!t)W.push({k:'wall',ids:[i.id],msg:`큰 가구인 ${josa(nm(i),'은/는')} 벽면에 붙여야 공간이 넓어져요.`});});
-  const blocked=(zone,self,allowChair)=>!inside(zone,room)||solid.some(o=>o.id!==self.id&&!(allowChair&&o.type==='chair')&&inter(R.get(o.id),zone));
+  const blocked=(zone,self,allowChair)=>!inside(zone,room)||solid.some(o=>o.id!==self.id&&!(allowChair&&isChairT(o.type))&&inter(R.get(o.id),zone));
   const targets=[];
   solid.forEach(i=>{const u=useZones(i,R.get(i.id));if(!u)return;const ok=u.zones.filter(z=>!blocked(z,i,u.allowChair));
     if(!ok.length)W.push({k:'space',ids:[i.id],msg:`${nm(i)} ${u.any?'옆':'앞'}에 사용 공간(${u.depth}cm)이 부족해요.`,zone:u.zones[0]});
@@ -547,7 +555,7 @@ function analyze(room,items){
 }
 function reach(room,solid,R,targets){
   const G=10,nx=Math.ceil(room.W/G),ny=Math.ceil(room.H/G),M=20;
-  const obs=solid.filter(i=>i.type!=='chair').map(i=>R.get(i.id));
+  const obs=solid.filter(i=>!isChairT(i.type)).map(i=>R.get(i.id));
   const bl=new Uint8Array(nx*ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const cx=i*G+G/2,cy=j*G+G/2;let b=cx<15||cy<15||cx>room.W-15||cy>room.H-15;
@@ -579,6 +587,14 @@ function reach(room,solid,R,targets){
 }
 function simplify(p){if(p.length<3)return p;const o=[p[0]];for(let i=1;i<p.length-1;i++){const a=o[o.length-1],b=p[i],c=p[i+1];if((b[0]-a[0])*(c[1]-b[1])!==(b[1]-a[1])*(c[0]-b[0]))o.push(b);}o.push(p[p.length-1]);return o;}
 
+/* 벽 위 빈자리 찾기 (문·창문이 겹치지 않게) */
+function wallSegs(room,wall,self){return [...allDoors(room),...room.windows].filter(o=>o!==self&&o.wall===wall).map(o=>[o.pos,o.pos+o.width]);}
+function freeSpot(room,wall,width,self){const L=wallLen(room,wall),segs=wallSegs(room,wall,self);if(width>L-20)return -1;
+  const c=Math.round((L-width)/2/10)*10,cand=[];for(let k=0;k<=L;k+=10){cand.push(c-k,c+k);}
+  for(const p of cand){if(p<10||p+width>L-10)continue;if(segs.every(([a,b])=>p+width+10<=a||p>=b+10))return p;}return -1;}
+function bigGap(room,wall,self){const L=wallLen(room,wall),segs=wallSegs(room,wall,self).sort((a,b)=>a[0]-b[0]);let best=[10,L-10],bl=-1,x=10;
+  for(const[a,b]of segs.concat([[L-10+20,L]])){const e=a-20;if(e-x>bl){bl=e-x;best=[x,e];}x=Math.max(x,b+20);}return best;}
+function fixSwitch(room){const d=room.door,L=wallLen(room,d.wall);room.switches=[{wall:d.wall,pos:d.pos+d.width+25<=L-5?d.pos+d.width+15:Math.max(5,d.pos-15)}];}
 function makeRoom(W,H,doorWall,winWall){
   const room={W,H,door:{wall:doorWall,pos:30,width:90},windows:[],outlets:[],switches:[],floor:'wood',wall:'#f6efe6',light:'warm'};
   const wl=winWall?wallLen(room,winWall):0;
@@ -690,7 +706,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796698874;
+const BUILD_ID=1796774705;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -741,6 +757,7 @@ function drawPlanCanvas(ctx,room,items,x,y,w,h){
   ctx.strokeStyle='rgba(0,0,0,0.07)';ctx.lineWidth=1;for(let gx=50;gx<W;gx+=50){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}for(let gy=50;gy<H;gy+=50){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
   const ob=openingRects(room);
   room.windows.forEach(o=>{const r=ob.band(o.wall,o.pos,o.width);ctx.fillStyle='#cdeeff';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#4a9fd8';ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h);});
+  (room.doors2||[]).forEach(dd=>{const b=ob.band(dd.wall,dd.pos,dd.width),g=doorGeom({...room,door:dd});ctx.fillStyle=fl.c;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.setLineDash([4,3]);ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.2;ctx.beginPath();g.arc.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#6d4c41';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(g.P[0],g.P[1]);ctx.lineTo(g.open[0],g.open[1]);ctx.stroke();});
   const d=room.door,dr=ob.band(d.wall,d.pos,d.width),dg=doorGeom(room);ctx.fillStyle=fl.c;ctx.fillRect(dr.x,dr.y,dr.w,dr.h);
   ctx.setLineDash([4,3]);ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.2;ctx.beginPath();dg.arc.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle='#6d4c41';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(dg.P[0],dg.P[1]);ctx.lineTo(dg.open[0],dg.open[1]);ctx.stroke();
@@ -1536,7 +1553,7 @@ function petEval(room,items){const P=S.pet;if(!P||!PETS_K[P.kind])return null;co
 const petMood=h=>h>=100?'😍 아주 행복해요!':h>=60?'😊 행복해요':h>=30?'😐 조금 불편해요':'😢 집이 불편해요';
 const petLv=P=>Math.min(10,1+Math.floor((P.aff||0)/100));
 /* 2D 편집기 위에서 돌아다니기 */
-let PET_POS=null,PET_T=null;
+let PET_POS=null,PET_T=null,PET_ROT=0;
 function petOverlay(svg,E){const P=S.pet;clearTimeout(PET_T);if(!P||!PETS_K[P.kind]||typeof S.s6==='undefined')return;
   const ev=petEval(E.room,E.items),K=PETS_K[P.kind],NS='http://www.w3.org/2000/svg';
   const g=document.createElementNS(NS,'g');g.setAttribute('class','pet-sp');g.setAttribute('pointer-events','none');
@@ -1547,9 +1564,9 @@ function petOverlay(svg,E){const P=S.pet;clearTimeout(PET_T);if(!P||!PETS_K[P.ki
   const sz=P.kind==='fish'||P.kind==='hamster'?20:30;
   g.innerHTML=`<g class="pet-mv" style="transform:translate(${PET_POS[0]}px,${PET_POS[1]}px)"><ellipse cx="0" cy="${sz*.38}" rx="${sz*.42}" ry="${sz*.14}" fill="rgba(0,0,0,.15)"/><text x="0" y="${sz*.3}" font-size="${sz}" text-anchor="middle">${K.e}</text><text x="0" y="${-sz*.55}" font-size="11" font-weight="800" text-anchor="middle" fill="#5d4037" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(P.name||K.n)} ${ev&&ev.hap>=60?'💕':''}</text></g>`;
   svg.appendChild(g);
-  if(!fixed){const mv=g.firstChild;const step=()=>{if(!mv.isConnected)return;PET_POS=pick();mv.style.transform=`translate(${PET_POS[0]}px,${PET_POS[1]}px)`;PET_T=setTimeout(step,2600+Math.random()*1800);};PET_T=setTimeout(step,1800);}}
+  if(!fixed){const mv=g.firstChild;const step=()=>{if(!mv.isConnected)return;{const o=PET_POS,n=pick(),dx=n[0]-o[0],dy=n[1]-o[1];PET_ROT=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):(dy>0?0:2);PET_POS=n;}mv.style.transform=`translate(${PET_POS[0]}px,${PET_POS[1]}px)`;PET_T=setTimeout(step,2600+Math.random()*1800);};PET_T=setTimeout(step,1800);}}
 /* 3D에도 같이 */
-function petItems(E){const P=S.pet;if(!P||!FURN['pet_'+P.kind]||!PET_POS)return E.items;const f=FURN['pet_'+P.kind];return E.items.concat({id:'_pet',type:'pet_'+P.kind,x:Math.round(PET_POS[0]-f.w/2),y:Math.round(PET_POS[1]-f.h/2),rot:Math.floor(Math.random()*4)});}
+function petItems(E){const P=S.pet;if(!P||!FURN['pet_'+P.kind]||!PET_POS)return E.items;const f=FURN['pet_'+P.kind];return E.items.concat({id:'_pet',type:'pet_'+P.kind,x:Math.round(PET_POS[0]-f.w/2),y:Math.round(PET_POS[1]-f.h/2),rot:PET_ROT});}
 /* 6단계 왼쪽 아래 카드 */
 function petBox(an){const box=$('#pet-box');if(!box||!S.s6)return;const P=S.pet;
   if(!P){box.innerHTML=`<button class="btn small" id="pet-open">🐾 반려동물</button>`;}

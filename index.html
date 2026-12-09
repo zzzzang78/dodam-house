@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796698874">
+<meta name="dodam-build" content="1796774705">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -840,6 +840,12 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .steps .ver-bar{padding:6px 8px;margin-bottom:0}.steps .ver-t{font-size:13px;margin-bottom:4px}
 .rk-fold summary{cursor:pointer;font-weight:800;margin:10px 0 4px;list-style:none}.rk-fold summary::-webkit-details-marker{display:none}
 .rk-fold summary::before{content:'▸ ';color:var(--muted)}.rk-fold[open] summary::before{content:'▾ '}.rk-fold summary small{font-weight:500;color:var(--muted);font-size:12px}
+.opbox{background:#fbf7ef;border:2px solid #eadfcb;border-radius:12px;padding:8px 10px;margin:8px 0}
+.ophead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}.ophead .btn{padding:4px 10px;font-size:13px}
+.oprow{display:flex;align-items:center;gap:4px;margin-top:6px}.oprow select{flex:1;min-width:0;padding:4px;font-size:13px}
+.opn{font-weight:700;font-size:13px;min-width:44px;color:#6d4c41}.opx{border:none;background:#ffe3df;border-radius:8px;padding:4px 7px;cursor:pointer}
+.oppos{width:100%;margin:2px 0 2px}
+.tb.tuck{background:#fff3c4}.tb.tuck.on{background:#c8e6c9}
 </style>
 </head>
 <body>
@@ -1053,7 +1059,7 @@ const FURN={
   ftable:{name:'접이식 테이블',g:'책상·테이블',cat:'work',w:80,h:60,z:72,icon:'📐',color:'#e8d39a',clr:{front:50,allowChair:true},shape:'desk',p:7,d:'안 쓸 땐 접어서 보관'},
   wfdesk:{name:'벽걸이 접이식 책상',g:'책상·테이블',cat:'work',w:80,h:40,z:75,icon:'📐',color:'#f5deb3',clr:{front:60,allowChair:true},shape:'desk',p:9,d:'벽에 붙여 접었다 폈다 (붙박이식·접이식)'},
   vanity:{name:'화장대',g:'책상·테이블',cat:'work',w:80,h:40,z:140,icon:'💄',color:'#f8bbd0',clr:{front:50,allowChair:true},shape:'desk',p:18,d:'거울이 달린 단장용 테이블'},
-  standdesk:{name:'높이조절 책상',g:'책상·테이블',cat:'work',w:120,h:60,z:105,icon:'🧍',color:'#cfd8dc',clr:{front:70},shape:'desk',p:35,d:'서서도 앉아서도 쓰는 책상'},
+  standdesk:{name:'스탠딩 책상',g:'책상·테이블',cat:'work',w:120,h:60,z:105,icon:'🧍',color:'#cfd8dc',clr:{front:70},shape:'desk',p:35,d:'서서도 앉아서도 쓰는 책상'},
   drawdesk:{name:'제도용 경사 책상',g:'책상·테이블',cat:'work',w:100,h:60,z:95,icon:'📐',color:'#d7ccc8',clr:{front:70},shape:'desk',p:28,d:'그림·설계에 좋은 비스듬한 책상'},
   chair:{name:'의자(기본)',g:'의자',cat:'work',w:50,h:50,z:85,icon:'🪑',color:'#f29d7e',shape:'chair',p:4,d:'기본 학생 의자'},
   hchair:{name:'높이 조절 의자',g:'의자',cat:'work',w:55,h:55,z:95,icon:'🪑',color:'#ef9a9a',shape:'chair',p:12,d:'바른 자세를 돕는 학생용 의자'},
@@ -1218,7 +1224,11 @@ const SURF_RE=/침대|책상|테이블|식탁|서랍|수납|선반|협탁|콘솔
 function surfH(f){if(!f)return 0;if(f.surf)return f.surf;if(f.rug||f.float||f.tall||f.top)return 0;if(f.z<30||f.z>115)return 0;return SURF_RE.test((f.g||'')+' '+f.name)?f.z:0;}
 function baseOf(it,items){const f=FURN[it.type];if(!f||!f.top)return 0;const r=rectOf(it),cx=r.x+r.w/2,cy=r.y+r.h/2;let b=0;
   (items||[]).forEach(o=>{if(o===it||o.id===it.id||!FURN[o.type])return;const h=surfH(FURN[o.type])*szOf(o);if(!h)return;const q=rectOf(o);if(cx>q.x&&cx<q.x+q.w&&cy>q.y&&cy<q.y+q.h)b=Math.max(b,h);});return b;}
-function orderItems(items){const L=items.filter(i=>FURN[i.type]);const up=new Set(L.filter(i=>baseOf(i,L)>0));return L.filter(i=>FURN[i.type].rug).concat(L.filter(i=>!FURN[i.type].rug&&!up.has(i)),L.filter(i=>up.has(i)));}
+/* 의자는 책상 아래로 넣을 수 있어요 (겹쳐도 OK) */
+function isChairT(t){const f=FURN[t];return !!f&&(f.shape==='chair'||t==='stoolc');}
+function isDeskT(t){const f=FURN[t];return !!(f&&f.clr&&f.clr.allowChair);}
+function tuckPair(a,b){return (isChairT(a.type)&&isDeskT(b.type))||(isChairT(b.type)&&isDeskT(a.type));}
+function orderItems(items){const L=items.filter(i=>FURN[i.type]);const up=new Set(L.filter(i=>baseOf(i,L)>0));const mid=L.filter(i=>!FURN[i.type].rug&&!up.has(i));return L.filter(i=>FURN[i.type].rug).concat(mid.filter(i=>isChairT(i.type)),mid.filter(i=>!isChairT(i.type)),L.filter(i=>up.has(i)));}
 function effDims(it){const f=FURN[it.type],s=szOf(it),w=s===1?f.w:Math.max(10,Math.round(f.w*s/5)*5),h=s===1?f.h:Math.max(10,Math.round(f.h*s/5)*5);return it.rot%2?[h,w]:[w,h];}
 const itColor=it=>it.col||(typeof toneColor==='function'&&toneColor(it))||FURN[it.type].color;
 const VAXES={
@@ -1282,15 +1292,19 @@ const RULE_KINDS={
 };
 /* 문 종류별 '비워 둘 자리' — 여닫이·양여닫이·접이문·미닫이 */
 const DOOR_TYPES={swing:['🚪 여닫이','문이 방 안쪽으로 돌며 열려요. 문 너비만큼 앞을 비워야 해요.',[80,90,100]],slide:['↔️ 미닫이','벽을 따라 옆으로 밀어서 열어요. 앞 공간은 거의 필요 없지만, 문짝이 들어갈 옆 벽 앞을 비워야 해요.',[80,90,120]],double:['🚪🚪 양여닫이','문 두 짝이 양쪽으로 열려요. 넓은 문도 앞 공간은 절반만 필요해요.',[120,140,160]],fold:['🪗 접이문','문이 병풍처럼 접히며 열려요. 앞 공간이 조금만 필요해요.',[80,90,120]]};
+/* 문이 여러 개일 수 있어요: room.door(주 출입문) + room.doors2(추가 문) */
+function allDoors(r){return [r.door,...(r.doors2||[])].filter(Boolean);}
+function doorZones(room){return allDoors(room).flatMap(d=>doorZones1({...room,door:d}));}
+function doorDrawSVG(room,floorC){return allDoors(room).map(d=>doorDraw1({...room,door:d},floorC)).join('');}
 function slidePosOf(room){const d=room.door,L=wallLen(room,d.wall);return d.pos+d.width*2<=L?d.pos+d.width:Math.max(0,d.pos-d.width);}
-function doorZones(room){const d=room.door,t=d.type||'swing',w=d.width;
+function doorZones1(room){const d=room.door,t=d.type||'swing',w=d.width;
   if(t==='double')return[{z:wallStrip(room,d.wall,d.pos,w,Math.round(w/2)),msg:'문이 열리는 자리를 막고 있어요.'}];
   if(t==='fold')return[{z:wallStrip(room,d.wall,d.pos,w,Math.round(w*.35)),msg:'접이문이 접히는 자리를 막고 있어요.'}];
   if(t==='slide')return[{z:wallStrip(room,d.wall,d.pos,w,30),msg:'문 앞 드나드는 자리를 막고 있어요.'},{z:wallStrip(room,d.wall,slidePosOf(room),w,14),msg:'미닫이문이 밀려 들어갈 벽 앞을 막고 있어요.'}];
   return[{z:wallStrip(room,d.wall,d.pos,w,w),msg:'문이 열리는 자리를 막고 있어요.'}];}
-function doorDrawSVG(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi=wallInfo(room,d.wall);
+function doorDraw1(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi=wallInfo(room,d.wall);
   const at=(along,inset)=>[wi.p[0]+wi.u[0]*along+wi.n[0]*inset,wi.p[1]+wi.u[1]*along+wi.n[1]*inset];const pt=a=>a.map(v=>v.toFixed(1)).join(',');
-  let s='';doorZones(room).forEach(o=>{s+=`<rect x="${o.z.x}" y="${o.z.y}" width="${o.z.w}" height="${o.z.h}" fill="#ff8a65" opacity=".08"/>`;});
+  let s='';doorZones1(room).forEach(o=>{s+=`<rect x="${o.z.x}" y="${o.z.y}" width="${o.z.w}" height="${o.z.h}" fill="#ff8a65" opacity=".08"/>`;});
   const arc=(hx,dir,r)=>{const pts=[];for(let k=0;k<=12;k++){const a=k/12*Math.PI/2;pts.push(at(hx+dir*r*Math.cos(a),r*Math.sin(a)));}return pts;};
   if(t==='swing'){const A=arc(d.pos,1,w);s+=`<polyline points="${A.map(pt).join(' ')}" fill="none" stroke="#8d6e63" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="${at(d.pos,0)[0]}" y1="${at(d.pos,0)[1]}" x2="${at(d.pos,w)[0]}" y2="${at(d.pos,w)[1]}" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>`;}
   else if(t==='double'){const h=w/2;[[d.pos,1],[d.pos+w,-1]].forEach(([hx,dir])=>{const A=arc(hx,dir,h);s+=`<polyline points="${A.map(pt).join(' ')}" fill="none" stroke="#8d6e63" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="${at(hx,0)[0]}" y1="${at(hx,0)[1]}" x2="${at(hx,h)[0]}" y2="${at(hx,h)[1]}" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>`;});}
@@ -1304,7 +1318,7 @@ function analyze(room,items){
   const R=new Map(items.map(i=>[i.id,hitRect(i)]));
   const nm=i=>shortName(i.type);
   for(let a=0;a<solid.length;a++)for(let b=a+1;b<solid.length;b++){
-    if(inter(R.get(solid[a].id),R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
+    if(!tuckPair(solid[a],solid[b])&&inter(R.get(solid[a].id),R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
   }
   const dz=wallStrip(room,room.door.wall,room.door.pos,room.door.width,room.door.width);
   items.forEach(i=>{const v=i.v||{};
@@ -1318,7 +1332,7 @@ function analyze(room,items){
     solid.forEach(i=>{if(FURN[i.type].tall&&inter(R.get(i.id),z))W.push({k:'outlet',ids:[i.id],msg:`${josa(nm(i),'이/가')} ${josa(o.label,'을/를')} 가리고 있어요.`,zone:z});});
   });
   solid.forEach(i=>{if(!FURN[i.type].big)return;const r=R.get(i.id);const t=r.x<=1||r.y<=1||r.x+r.w>=room.W-1||r.y+r.h>=room.H-1;if(!t)W.push({k:'wall',ids:[i.id],msg:`큰 가구인 ${josa(nm(i),'은/는')} 벽면에 붙여야 공간이 넓어져요.`});});
-  const blocked=(zone,self,allowChair)=>!inside(zone,room)||solid.some(o=>o.id!==self.id&&!(allowChair&&o.type==='chair')&&inter(R.get(o.id),zone));
+  const blocked=(zone,self,allowChair)=>!inside(zone,room)||solid.some(o=>o.id!==self.id&&!(allowChair&&isChairT(o.type))&&inter(R.get(o.id),zone));
   const targets=[];
   solid.forEach(i=>{const u=useZones(i,R.get(i.id));if(!u)return;const ok=u.zones.filter(z=>!blocked(z,i,u.allowChair));
     if(!ok.length)W.push({k:'space',ids:[i.id],msg:`${nm(i)} ${u.any?'옆':'앞'}에 사용 공간(${u.depth}cm)이 부족해요.`,zone:u.zones[0]});
@@ -1330,7 +1344,7 @@ function analyze(room,items){
 }
 function reach(room,solid,R,targets){
   const G=10,nx=Math.ceil(room.W/G),ny=Math.ceil(room.H/G),M=20;
-  const obs=solid.filter(i=>i.type!=='chair').map(i=>R.get(i.id));
+  const obs=solid.filter(i=>!isChairT(i.type)).map(i=>R.get(i.id));
   const bl=new Uint8Array(nx*ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const cx=i*G+G/2,cy=j*G+G/2;let b=cx<15||cy<15||cx>room.W-15||cy>room.H-15;
@@ -1362,6 +1376,14 @@ function reach(room,solid,R,targets){
 }
 function simplify(p){if(p.length<3)return p;const o=[p[0]];for(let i=1;i<p.length-1;i++){const a=o[o.length-1],b=p[i],c=p[i+1];if((b[0]-a[0])*(c[1]-b[1])!==(b[1]-a[1])*(c[0]-b[0]))o.push(b);}o.push(p[p.length-1]);return o;}
 
+/* 벽 위 빈자리 찾기 (문·창문이 겹치지 않게) */
+function wallSegs(room,wall,self){return [...allDoors(room),...room.windows].filter(o=>o!==self&&o.wall===wall).map(o=>[o.pos,o.pos+o.width]);}
+function freeSpot(room,wall,width,self){const L=wallLen(room,wall),segs=wallSegs(room,wall,self);if(width>L-20)return -1;
+  const c=Math.round((L-width)/2/10)*10,cand=[];for(let k=0;k<=L;k+=10){cand.push(c-k,c+k);}
+  for(const p of cand){if(p<10||p+width>L-10)continue;if(segs.every(([a,b])=>p+width+10<=a||p>=b+10))return p;}return -1;}
+function bigGap(room,wall,self){const L=wallLen(room,wall),segs=wallSegs(room,wall,self).sort((a,b)=>a[0]-b[0]);let best=[10,L-10],bl=-1,x=10;
+  for(const[a,b]of segs.concat([[L-10+20,L]])){const e=a-20;if(e-x>bl){bl=e-x;best=[x,e];}x=Math.max(x,b+20);}return best;}
+function fixSwitch(room){const d=room.door,L=wallLen(room,d.wall);room.switches=[{wall:d.wall,pos:d.pos+d.width+25<=L-5?d.pos+d.width+15:Math.max(5,d.pos-15)}];}
 function makeRoom(W,H,doorWall,winWall){
   const room={W,H,door:{wall:doorWall,pos:30,width:90},windows:[],outlets:[],switches:[],floor:'wood',wall:'#f6efe6',light:'warm'};
   const wl=winWall?wallLen(room,winWall):0;
@@ -1473,7 +1495,7 @@ function xpOf(st){let s=0;['s0','s1','s2','s3','s4','s5','s6','bonus'].forEach(i
 
 </script>
 <script>
-const BUILD_ID=1796698874;
+const BUILD_ID=1796774705;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1524,6 +1546,7 @@ function drawPlanCanvas(ctx,room,items,x,y,w,h){
   ctx.strokeStyle='rgba(0,0,0,0.07)';ctx.lineWidth=1;for(let gx=50;gx<W;gx+=50){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}for(let gy=50;gy<H;gy+=50){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
   const ob=openingRects(room);
   room.windows.forEach(o=>{const r=ob.band(o.wall,o.pos,o.width);ctx.fillStyle='#cdeeff';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#4a9fd8';ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h);});
+  (room.doors2||[]).forEach(dd=>{const b=ob.band(dd.wall,dd.pos,dd.width),g=doorGeom({...room,door:dd});ctx.fillStyle=fl.c;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.setLineDash([4,3]);ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.2;ctx.beginPath();g.arc.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#6d4c41';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(g.P[0],g.P[1]);ctx.lineTo(g.open[0],g.open[1]);ctx.stroke();});
   const d=room.door,dr=ob.band(d.wall,d.pos,d.width),dg=doorGeom(room);ctx.fillStyle=fl.c;ctx.fillRect(dr.x,dr.y,dr.w,dr.h);
   ctx.setLineDash([4,3]);ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.2;ctx.beginPath();dg.arc.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle='#6d4c41';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(dg.P[0],dg.P[1]);ctx.lineTo(dg.open[0],dg.open[1]);ctx.stroke();
@@ -2549,7 +2572,7 @@ function petEval(room,items){const P=S.pet;if(!P||!PETS_K[P.kind])return null;co
 const petMood=h=>h>=100?'😍 아주 행복해요!':h>=60?'😊 행복해요':h>=30?'😐 조금 불편해요':'😢 집이 불편해요';
 const petLv=P=>Math.min(10,1+Math.floor((P.aff||0)/100));
 /* 2D 편집기 위에서 돌아다니기 */
-let PET_POS=null,PET_T=null;
+let PET_POS=null,PET_T=null,PET_ROT=0;
 function petOverlay(svg,E){const P=S.pet;clearTimeout(PET_T);if(!P||!PETS_K[P.kind]||typeof S.s6==='undefined')return;
   const ev=petEval(E.room,E.items),K=PETS_K[P.kind],NS='http://www.w3.org/2000/svg';
   const g=document.createElementNS(NS,'g');g.setAttribute('class','pet-sp');g.setAttribute('pointer-events','none');
@@ -2560,9 +2583,9 @@ function petOverlay(svg,E){const P=S.pet;clearTimeout(PET_T);if(!P||!PETS_K[P.ki
   const sz=P.kind==='fish'||P.kind==='hamster'?20:30;
   g.innerHTML=`<g class="pet-mv" style="transform:translate(${PET_POS[0]}px,${PET_POS[1]}px)"><ellipse cx="0" cy="${sz*.38}" rx="${sz*.42}" ry="${sz*.14}" fill="rgba(0,0,0,.15)"/><text x="0" y="${sz*.3}" font-size="${sz}" text-anchor="middle">${K.e}</text><text x="0" y="${-sz*.55}" font-size="11" font-weight="800" text-anchor="middle" fill="#5d4037" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(P.name||K.n)} ${ev&&ev.hap>=60?'💕':''}</text></g>`;
   svg.appendChild(g);
-  if(!fixed){const mv=g.firstChild;const step=()=>{if(!mv.isConnected)return;PET_POS=pick();mv.style.transform=`translate(${PET_POS[0]}px,${PET_POS[1]}px)`;PET_T=setTimeout(step,2600+Math.random()*1800);};PET_T=setTimeout(step,1800);}}
+  if(!fixed){const mv=g.firstChild;const step=()=>{if(!mv.isConnected)return;{const o=PET_POS,n=pick(),dx=n[0]-o[0],dy=n[1]-o[1];PET_ROT=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):(dy>0?0:2);PET_POS=n;}mv.style.transform=`translate(${PET_POS[0]}px,${PET_POS[1]}px)`;PET_T=setTimeout(step,2600+Math.random()*1800);};PET_T=setTimeout(step,1800);}}
 /* 3D에도 같이 */
-function petItems(E){const P=S.pet;if(!P||!FURN['pet_'+P.kind]||!PET_POS)return E.items;const f=FURN['pet_'+P.kind];return E.items.concat({id:'_pet',type:'pet_'+P.kind,x:Math.round(PET_POS[0]-f.w/2),y:Math.round(PET_POS[1]-f.h/2),rot:Math.floor(Math.random()*4)});}
+function petItems(E){const P=S.pet;if(!P||!FURN['pet_'+P.kind]||!PET_POS)return E.items;const f=FURN['pet_'+P.kind];return E.items.concat({id:'_pet',type:'pet_'+P.kind,x:Math.round(PET_POS[0]-f.w/2),y:Math.round(PET_POS[1]-f.h/2),rot:PET_ROT});}
 /* 6단계 왼쪽 아래 카드 */
 function petBox(an){const box=$('#pet-box');if(!box||!S.s6)return;const P=S.pet;
   if(!P){box.innerHTML=`<button class="btn small" id="pet-open">🐾 반려동물</button>`;}
@@ -3548,7 +3571,7 @@ RENDER.s3=(body)=>{
     body.innerHTML=`<div class="s-wrap"><div class="phase-tabs"><span class="on">① 공간의 다목적 활용</span><span>② 숨은 공간 찾기 (입체적 활용)</span></div>${LDK_GUIDE}<div id="qa"></div></div>`;
     quiz($('#qa'),{title:'🏠 설명에 알맞은 공간 구성은?',questions:shuffle(Q.concat([
       {q:'손님이 자주 오고 식사 분위기를 중요하게 여기지만, <b>요리 냄새와 작업대는 보이지 않았으면</b> 해요.',a:1,exp:'부엌을 따로 둔 <b>거실 겸 식당(LD형)</b>이 알맞아요. 대신 음식을 식당까지 날라야 해요.'},
-      {q:'면적이 좁은 신혼집이에요. <b>공간을 최대한 절약</b>하고 싶고, 손님은 거의 오지 않아요.',a:3,exp:'<b>LDK형</b>은 세 공간을 하나로 합쳐 면적과 동선을 가장 많이 아껴요.'},
+      {q:'면적이 좁은 신혼집이에요. 침실은 따로 두고, 나머지 <b>공간을 최대한 절약</b>하고 싶고, 손님은 거의 오지 않아요.',a:3,exp:'<b>LDK형</b>은 세 공간을 하나로 합쳐 면적과 동선을 가장 많이 아껴요.'},
       {q:'요리를 자주 해서 <b>냄새와 소리가 식사 분위기를 해칠까</b> 걱정돼요. 이런 단점이 있는 구성은?',a:2,exp:'<b>부엌 겸 식당(DK형)</b>은 조리 동선이 짧은 대신 조리 모습과 냄새가 식사 공간에서 느껴져요.'}
     ])).map(q=>({...q,opts:O})),onDone:e=>{qErr=e;partB();}});
     say('하나의 공간을 여러 목적으로 쓰는 방법을 알아봐요!');
@@ -3918,7 +3941,7 @@ function createEditor(host,opts){
       const c=pointOnWall(E.room,w.wall,w.pos+w.width/2,-26);s+=`<text x="${c[0]}" y="${c[1]+4}" font-size="11" text-anchor="middle" fill="#3b7fb0" font-weight="700">창문</text>`;});
     // 문
     const d=E.room.door,dr=ob.band(d.wall,d.pos,d.width),dg=doorGeom(E.room);
-    s+=`<rect x="${dr.x}" y="${dr.y}" width="${dr.w}" height="${dr.h}" fill="${fl.c}"/>`;
+    allDoors(E.room).forEach(dd=>{const b=ob.band(dd.wall,dd.pos,dd.width);s+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${fl.c}"/>`;});
     s+=doorDrawSVG(E.room,fl.c);
     const dc=pointOnWall(E.room,d.wall,d.pos+d.width/2,-26);s+=`<text x="${dc[0]}" y="${dc[1]+4}" font-size="11" text-anchor="middle" fill="#6d4c41" font-weight="700">문</text>`;
     // 콘센트·스위치
@@ -3968,6 +3991,14 @@ function createEditor(host,opts){
   function undo(){if(!E.undo.length){toast('더 이상 되돌릴 수 없어요.');return;}E.redo.push(JSON.stringify(E.items));restore(E.undo.pop());}
   function redo(){if(!E.redo.length)return;E.undo.push(JSON.stringify(E.items));restore(E.redo.pop());}
   function order(it,front){if(!it)return;pushUndo();E.items.splice(E.items.indexOf(it),1);front?E.items.push(it):E.items.unshift(it);commit();}
+  /* 🪑 의자를 책상 아래로 넣기 / 빼기 */
+  function deskOf(ch){const r=rectOf(ch);return E.items.find(o=>o.id!==ch.id&&isDeskT(o.type)&&inter(rectOf(o),r));}
+  function tuckPlace(ch,d,k){const r=rectOf(d),f=FRONT[d.rot];ch.rot=(d.rot+2)%4;delete ch.ang;const[cw,chh]=effDims(ch);
+    if(f[1]!==0){ch.x=Math.round(r.x+r.w/2-cw/2);ch.y=Math.round(f[1]>0?r.y+r.h-chh*k:r.y-chh*(1-k));}
+    else{ch.y=Math.round(r.y+r.h/2-chh/2);ch.x=Math.round(f[0]>0?r.x+r.w-cw*k:r.x-cw*(1-k));}clampIt(ch);}
+  function tuck(ch){const cur=deskOf(ch);if(cur){tuckPlace(ch,cur,-0.1);return 'out';}
+    const c=rectOf(ch),cx=c.x+c.w/2,cy=c.y+c.h/2;const ds=E.items.filter(o=>isDeskT(o.type));if(!ds.length)return null;
+    const d=ds.map(o=>{const r=rectOf(o);return[o,Math.hypot(r.x+r.w/2-cx,r.y+r.h/2-cy)];}).sort((a,b)=>a[1]-b[1])[0][0];tuckPlace(ch,d,0.55);return 'in';}
   function findSpot(type){
     const f=FURN[type];const dz=wallStrip(E.room,E.room.door.wall,E.room.door.pos,E.room.door.width,E.room.door.width);
     if(f.rug)return{x:snap((E.room.W-f.w)/2),y:snap((E.room.H-f.h)/2),rot:0};
@@ -4035,11 +4066,11 @@ function createEditor(host,opts){
   let _sbKey='',_more=false,_lastTip='',_lastId='';
   function styleBar(){const bar=$('.ed-style',host)||(opts.styleHost&&$('.ed-style',opts.styleHost)),it=selItem();if(!bar)return;
     if(!it||E.locked){bar.hidden=true;_sbKey='';return;}
-    if(it.id!==_lastId){_lastId=it.id;_lastTip='';if(opts.styleHost){bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash');try{bar.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}}const f=FURN[it.type],key=[it.id,it.type,it.col||'',it.pat||'',it.sz||1,(it.rot||0)*90+(it.ang||0),JSON.stringify(it.v||{}),it.spec||'',it.sty||'',it.tex||'',E.room.kids?1:0,_more?1:0,_lastTip].join('|');if(key===_sbKey)return;_sbKey=key;bar.hidden=false;
+    if(it.id!==_lastId){_lastId=it.id;_lastTip='';if(opts.styleHost){bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash');try{bar.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}}const f=FURN[it.type],key=[it.id,it.type,it.x,it.y,it.col||'',it.pat||'',it.sz||1,(it.rot||0)*90+(it.ang||0),JSON.stringify(it.v||{}),it.spec||'',it.sty||'',it.tex||'',E.room.kids?1:0,_more?1:0,_lastTip].join('|');if(key===_sbKey)return;_sbKey=key;bar.hidden=false;
     const steps=f.rug?SZ_RUG:SZ_STEPS,sz=szOf(it),idx=Math.max(0,steps.indexOf(sz));
     bar.innerHTML=`<span class="sb-t">🎨 ${opts.styleHost?esc(FURN[it.type].name)+' 꾸미기':'꾸미기'}</span><span class="sb-sw">${SWATCH.map(c=>`<button class="sw ${it.col===c?'on':''}" data-col="${c}" style="background:${c}" title="${c}"></button>`).join('')}<button class="sw rs ${it.col?'':'on'}" data-col="" title="원래 색">↺</button></span>
     ${f.rug?`<span class="sb-pt">${Object.entries(RUGPAT).map(([k,n])=>`<button class="tb pt ${(it.pat||'plain')===k?'on':''}" data-pat="${k}">${n}</button>`).join('')}</span>`:''}
-    ${opts.pet?`<span class="sb-ang"><button class="tb" data-ang="-15" title="왼쪽으로 15° (Q)">⟲</button><b>방향 ${(((it.rot||0)*90+(it.ang||0))%360+360)%360}°</b><button class="tb" data-ang="15" title="오른쪽으로 15° (E)">⟳</button></span>`:''}    <span class="sb-sz"><button class="tb" data-sz="-1" ${idx<=0?'disabled':''}>－</button><b>크기 ${sz===1?'보통':sz<1?'작게 ×'+sz:'크게 ×'+sz}</b><button class="tb" data-sz="1" ${idx>=steps.length-1?'disabled':''}>＋</button></span>
+    ${opts.pet?`<span class="sb-ang"><button class="tb" data-ang="-15" title="왼쪽으로 15° (Q)">⟲</button><b>방향 ${(((it.rot||0)*90+(it.ang||0))%360+360)%360}°</b><button class="tb" data-ang="15" title="오른쪽으로 15° (E)">⟳</button></span>`:''}    <span class="sb-sz"><button class="tb" data-sz="-1" ${idx<=0?'disabled':''}>－</button><b>크기 ${sz===1?'보통':sz<1?'작게 ×'+sz:'크게 ×'+sz}</b><button class="tb" data-sz="1" ${idx>=steps.length-1?'disabled':''}>＋</button></span>${isChairT(it.type)?`<button class="tb tuck ${deskOf(it)?'on':''}" data-tuck="1">${deskOf(it)?'🪑 책상에서 빼기':'🪑 책상 아래로 넣기'}</button>`:''}
     ${typeof SPECS!=='undefined'&&(SPECS[it.type]||STYLES[it.type]||texSet(it.type))?`<span class="sb-opt">${SPECS[it.type]?`<label>📐 규격 <select data-opt="spec">${SPECS[it.type].map(q=>`<option value="${q[0]}" ${(it.spec||specDefault(it.type))===q[0]?'selected':''}>${q[1]} (${q[2]}×${q[3]})</option>`).join('')}</select></label>`:''}${STYLES[it.type]?`<label>✨ 디자인 <select data-opt="sty">${STYLES[it.type].map(q=>`<option value="${q[0]}" ${(it.sty||'')===q[0]?'selected':''}>${q[1]}</option>`).join('')}</select></label>`:''}${texSet(it.type)?`<label>🧵 재질 <select data-opt="tex"><option value="">기본</option>${Object.entries(texSet(it.type)).map(([k,q])=>`<option value="${k}" ${it.tex===k?'selected':''}>${q[0]}</option>`).join('')}</select></label>`:''}</span>`:''}
     <button class="tb ${_more?'on':''}" data-more="1">🤔 고민 옵션 ${_more?'▴':'▾'}</button>
     ${_more?`<div class="sb-row sb-vars">${Object.entries(VAXES).filter(([ax])=>varOK(f,ax)).map(([ax,A])=>`<span class="vgrp"><b>${A.n}</b><button class="tb ${it.v&&it.v[ax]?'':'on'}" data-vax="${ax}" data-vk="">기본</button>${Object.entries(A.o).map(([k,o])=>`<button class="tb ${it.v&&it.v[ax]===k?'on':''}" data-vax="${ax}" data-vk="${k}">${o[0].replace(/ 모서리$/,'')}</button>`).join('')}</span>`).join('')}</div>
@@ -4057,6 +4088,7 @@ function createEditor(host,opts){
       else if(b.dataset.vax){const v={...(it2.v||{})};if(b.dataset.vk)v[b.dataset.vax]=b.dataset.vk;else delete v[b.dataset.vax];{const o=b.dataset.vk&&VAXES[b.dataset.vax].o[b.dataset.vk];_lastTip=o?`<b>${o[0]}</b> <span class="pro">＋ ${o[1]}</span> <span class="con">－ ${o[2]}</span>`:'';}if(Object.keys(v).length)it2.v=v;else delete it2.v;}
       else if(b.dataset.swap){it2.type=b.dataset.swap;clampIt(it2);const pc=PC[it2.type];_lastTip=pc?`<b>${FURN[it2.type].name}</b> <span class="pro">＋ ${pc[0]}</span> <span class="con">－ ${pc[1]}</span>`:'';}
       else if(b.dataset.ang){turn(it2,+b.dataset.ang);return;}
+      else if(b.dataset.tuck){const r=tuck(it2);if(!r){E.undo.pop();toast('방에 책상이 없어요. 책상을 먼저 놓아 주세요!','bad');return;}toast(r==='in'?'🪑 의자를 책상 아래로 쏙! 방이 넓어졌어요.':'🪑 의자를 꺼냈어요.','good');}
       else if(b.dataset.sz){const st=FURN[it2.type].rug?SZ_RUG:SZ_STEPS,i=Math.max(0,st.indexOf(szOf(it2)))+(+b.dataset.sz),n=st[clamp(i,0,st.length-1)];if(n===1)delete it2.sz;else it2.sz=n;clampIt(it2);}
       commit();};}
   // 툴바
@@ -4163,7 +4195,7 @@ function render3DOld(cv,room,items,view,size){
   walls.forEach(wl=>{
     const vis=nd(wl.n[0],wl.n[1],0)>0;
     if(!vis){const a=P(wl.a[0],wl.a[1],0),b=P(wl.b[0],wl.b[1],0);ctx.strokeStyle='#c99d6b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-      if(room.door.wall===wl.w){const p1=pointOnWall(room,wl.w,room.door.pos,0),p2=pointOnWall(room,wl.w,room.door.pos+room.door.width,0);const q1=P(p1[0],p1[1],0),q2=P(p2[0],p2[1],0);ctx.strokeStyle=fl.c;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q1[0],q1[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();}
+      allDoors(room).forEach(dd=>{if(dd.wall===wl.w){const p1=pointOnWall(room,wl.w,dd.pos,0),p2=pointOnWall(room,wl.w,dd.pos+dd.width,0);const q1=P(p1[0],p1[1],0),q2=P(p2[0],p2[1],0);ctx.strokeStyle=fl.c;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q1[0],q1[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();}});
       return;}
     const light=0.04+0.08*(wl.n[0]*0.6+wl.n[1]*0.8);
     poly([P(wl.a[0],wl.a[1],0),P(wl.b[0],wl.b[1],0),P(wl.b[0],wl.b[1],WH),P(wl.a[0],wl.a[1],WH)],rgbStr(wrgb,light+0.06),'#d9b88f',3);
@@ -4172,7 +4204,7 @@ function render3DOld(cv,room,items,view,size){
       if(typeof drawWallPattern==='function'){drawWallPattern(ctx,WP,L,WH,room.wpat,wrgb);drawWallDeco(ctx,WP,L,WH,room.wdeco);}}
     const on=(pos,z0,z1,len,fill,stroke)=>{const p1=pointOnWall(room,wl.w,pos,0.6),p2=pointOnWall(room,wl.w,pos+len,0.6);poly([P(p1[0],p1[1],z0),P(p2[0],p2[1],z0),P(p2[0],p2[1],z1),P(p1[0],p1[1],z1)],fill,stroke,1.5);};
     room.windows.filter(o=>o.wall===wl.w).forEach(o=>{on(o.pos,90,210,o.width,'#bfe6ff','#e9a64f');on(o.pos+o.width/2-1.5,90,210,3,'#e9a64f');on(o.pos,146,150,o.width,'#e9a64f','#e9a64f');});
-    if(room.door.wall===wl.w){on(room.door.pos,0,205,room.door.width,'#e3a46b','#a8693a');const k=pointOnWall(room,wl.w,room.door.pos+room.door.width-12,1);const kp=P(k[0],k[1],100);ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(kp[0],kp[1],3,0,7);ctx.fill();}
+    allDoors(room).forEach(dd=>{if(dd.wall===wl.w){on(dd.pos,0,205,dd.width,'#e3a46b','#a8693a');const k=pointOnWall(room,wl.w,dd.pos+dd.width-12,1);const kp=P(k[0],k[1],100);ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(kp[0],kp[1],3,0,7);ctx.fill();}});
     room.outlets.filter(o=>o.wall===wl.w).forEach(o=>on(o.pos-5,28,38,10,'#fff','#666'));
     room.switches.filter(o=>o.wall===wl.w).forEach(o=>on(o.pos-5,115,127,10,'#fff','#666'));
   });
@@ -4410,7 +4442,7 @@ RENDER.s6=(body)=>{
   $('#st-next').onclick=()=>{if(d.step<=3)setStep(4);else if(d.step===4)setStep(5);else makeCard();};
   let SBT=null;const sb=()=>SBT||$('#sb');
   const bindText=(id,key)=>{const el=$('#'+id);if(!el)return;el.value=d[key]||'';el.oninput=()=>{d[key]=el.value;save();};};
-  const applyRoom=(W,H,dw,ww)=>{W=clamp(Math.round(W/10)*10,200,600);H=clamp(Math.round(H/10)*10,200,600);const old=d.room;d.room=makeRoom(W,H,dw,ww);{const od=old.door;d.room.door.type=od.type||'swing';d.room.door.width=od.width||90;const L=wallLen(d.room,d.room.door.wall);d.room.door.pos=clamp(d.room.door.pos,0,Math.max(0,L-d.room.door.width));const ow=old.windows[0],nw=d.room.windows[0];if(ow&&nw){nw.width=Math.min(ow.width||120,wallLen(d.room,nw.wall)-20);const L2=wallLen(d.room,nw.wall);nw.pos=clamp(Math.round((L2-nw.width)/2/10)*10,0,L2-nw.width);if(nw.wall===d.room.door.wall){const dd=d.room.door;if(nw.pos<dd.pos+dd.width+10&&nw.pos+nw.width>dd.pos-10)nw.pos=clamp(dd.pos+dd.width+20,0,L2-nw.width);}}}d.room.floor=old.floor;d.room.wall=old.wall;d.room.wpat=old.wpat;d.room.wdeco=old.wdeco;d.room.light=old.light;if(old.kids)d.room.kids=old.kids;ed.setRoom(d.room);save();};
+  const applyRoom=(W,H,dw,ww)=>{W=clamp(Math.round(W/10)*10,200,600);H=clamp(Math.round(H/10)*10,200,600);const old=d.room;d.room=makeRoom(W,H,dw,ww);{const od=old.door;d.room.door.type=od.type||'swing';d.room.door.width=od.width||90;const L=wallLen(d.room,d.room.door.wall);d.room.door.pos=clamp(d.room.door.pos,0,Math.max(0,L-d.room.door.width));const ow=old.windows[0],nw=d.room.windows[0];if(ow&&nw){nw.width=Math.min(ow.width||120,wallLen(d.room,nw.wall)-20);const L2=wallLen(d.room,nw.wall);nw.pos=clamp(Math.round((L2-nw.width)/2/10)*10,0,L2-nw.width);if(nw.wall===d.room.door.wall){const dd=d.room.door;if(nw.pos<dd.pos+dd.width+10&&nw.pos+nw.width>dd.pos-10)nw.pos=clamp(dd.pos+dd.width+20,0,L2-nw.width);}}}d.room.doors2=(old.doors2||[]).map(o=>({...o,pos:clamp(o.pos,0,Math.max(0,wallLen(d.room,o.wall)-o.width))}));d.room.windows=(old.windows.length?d.room.windows.slice(0,1):[]).concat(old.windows.slice(1).map(w=>{const L=wallLen(d.room,w.wall),wd=Math.min(w.width,L-20);return{...w,width:wd,pos:clamp(w.pos,0,L-wd)};}));d.room.floor=old.floor;d.room.wall=old.wall;d.room.wpat=old.wpat;d.room.wdeco=old.wdeco;d.room.light=old.light;if(old.kids)d.room.kids=old.kids;ed.setRoom(d.room);save();};
   let ovOn=false;
   const rtabs=()=>{const el=$('#rtabs');if(!el)return;el.innerHTML=d.rooms.length>1?`<div class="rtabs"><button class="all ${ovOn?'on':''}" data-all="1">🏠 전체 보기</button>${d.rooms.map((r,i)=>`<button class="${!ovOn&&i===d.cur?'on':''}" data-r="${i}">${r.name}${r.items.length?` <small>${r.items.length}</small>`:''}</button>`).join('')}</div>`:'';
     const ab=$('[data-all]',el);if(ab)ab.onclick=()=>{if(cleanup){cleanup();cleanup=null;}ovOn=true;rtabs();overview();};
@@ -4474,24 +4506,40 @@ RENDER.s6=(body)=>{
       <label>집 유형</label><div class="presets homes">${Object.entries(HOMES).map(([k,v])=>`<button data-home="${k}" class="${d.home===k?'on':''}">${v.n}<br><small>${v.d}</small></button>`).join('')}</div>
       <label>${d.rooms.length>1?'지금 꾸미는 방: '+d.rooms[d.cur].name+' — ':''}방 크기</label><div class="presets">${[[300,300,'작은 방'],[330,360,'보통 방'],[400,400,'넓은 방']].map(p=>`<button data-ps="${p[0]}x${p[1]}" class="${d.room.W===p[0]&&d.room.H===p[1]?'on':''}">${p[2]}<br>${p[0]/100}×${p[1]/100}m</button>`).join('')}</div>
       <div class="row2"><div><label>가로 (cm)</label><input type="number" id="f-w" min="200" max="600" step="10" value="${d.room.W}"></div><div><label>세로 (cm)</label><input type="number" id="f-h" min="200" max="600" step="10" value="${d.room.H}"></div></div>
-      <div class="row2"><div><label>문 위치</label><select id="f-door">${wallOpts(d.room.door.wall)}</select></div><div><label>창문 위치</label><select id="f-win">${wallOpts((d.room.windows[0]||{}).wall)}</select></div></div>
-      <label>문 종류</label><div class="seg dtypes">${Object.entries(DOOR_TYPES).map(([k,v])=>`<button data-dt="${k}" class="${(d.room.door.type||'swing')===k?'on':''}">${v[0]}</button>`).join('')}</div><p class="hint" style="margin:2px 0 6px">${DOOR_TYPES[d.room.door.type||'swing'][1]}</p>
-      <div class="row2"><div><label>문 너비</label><select id="f-dwid">${DOOR_TYPES[d.room.door.type||'swing'][2].map(v=>`<option value="${v}" ${d.room.door.width===v?'selected':''}>${v}cm</option>`).join('')}</select></div><div><label>창문 너비</label><select id="f-wwid">${(()=>{const w0=d.room.windows[0]||{},L=w0.wall?wallLen(d.room,w0.wall):0,full=L-20;const opts=[60,90,120,150,180,240].filter(v=>v<full);return opts.map(v=>`<option value="${v}" ${w0.width===v?'selected':''}>${v}cm${v>=180?' (큰 창)':v<=60?' (작은 창)':''}</option>`).join('')+`<option value="full" ${w0.width>=full-60&&!opts.includes(w0.width)?'selected':''}>🪟 통창 (벽 전체 ${full}cm)</option>`;})()}</select></div></div>
-      ${d.room.windows[0]?`<label>창문 자리 (벽 안에서 옮기기)</label><input type="range" id="f-wpos" min="0" max="${Math.max(0,wallLen(d.room,d.room.windows[0].wall)-d.room.windows[0].width)}" step="10" value="${d.room.windows[0].pos}" style="width:100%">`:''}
+      <div class="opbox"><div class="ophead"><b>🚪 문 ${allDoors(d.room).length}개</b><button class="btn small ghost" id="op-dadd" ${allDoors(d.room).length>=4?'disabled':''}>＋ 문 추가</button></div>
+      <div class="oprow"><span class="opn">출입문</span><select id="f-door">${wallOpts(d.room.door.wall)}</select><select id="f-dwid">${DOOR_TYPES[d.room.door.type||'swing'][2].map(v=>`<option value="${v}" ${d.room.door.width===v?'selected':''}>${v}cm</option>`).join('')}</select>${(d.room.doors2||[]).length?'<button class="opx" id="op-dmain" title="이 문 없애기">🗑</button>':''}</div>
+      <input type="range" class="oppos" id="f-dpos" min="0" max="${Math.max(0,wallLen(d.room,d.room.door.wall)-d.room.door.width)}" step="10" value="${d.room.door.pos}">
+      <div class="seg dtypes">${Object.entries(DOOR_TYPES).map(([k,v])=>`<button data-dt="${k}" class="${(d.room.door.type||'swing')===k?'on':''}">${v[0]}</button>`).join('')}</div><p class="hint" style="margin:2px 0 6px">${DOOR_TYPES[d.room.door.type||'swing'][1]}</p>
+      ${(d.room.doors2||[]).map((o,i)=>`<div class="oprow"><span class="opn">문 ${i+2}</span><select data-d2w="${i}">${wallOpts(o.wall)}</select><select data-d2wid="${i}">${[70,80,90,100].map(v=>`<option value="${v}" ${o.width===v?'selected':''}>${v}cm</option>`).join('')}</select><button class="opx" data-d2x="${i}" title="이 문 없애기">🗑</button></div><input type="range" class="oppos" data-d2p="${i}" min="0" max="${Math.max(0,wallLen(d.room,o.wall)-o.width)}" step="10" value="${o.pos}">`).join('')}</div>
+      <div class="opbox"><div class="ophead"><b>🪟 창문 ${d.room.windows.length}개</b><button class="btn small ghost" id="op-wadd" ${d.room.windows.length>=8?'disabled':''}>＋ 창문 추가</button></div>
+      ${d.room.windows.length?d.room.windows.map((w,i)=>{const L=wallLen(d.room,w.wall),full=L-20,opts=[60,90,120,150,180,240].filter(v=>v<full),isFull=w.width>=full-60&&!opts.includes(w.width);return `<div class="oprow"><span class="opn">창 ${i+1}</span><select data-ww="${i}">${wallOpts(w.wall)}</select><select data-wwid="${i}">${opts.map(v=>`<option value="${v}" ${w.width===v?'selected':''}>${v}cm${v>=180?' 큰 창':v<=60?' 작은 창':''}</option>`).join('')}<option value="full" ${isFull?'selected':''}>🪟 통창</option></select><button class="opx" data-wx="${i}" title="이 창문 없애기">🗑</button></div><input type="range" class="oppos" data-wp="${i}" min="0" max="${Math.max(0,L-w.width)}" step="10" value="${w.pos}">`;}).join(''):'<p class="hint">창문이 없어요. 창이 없으면 햇빛과 바람이 들어오지 않아요!</p>'}
+      <p class="hint" style="margin:2px 0 0">슬라이더로 벽 안에서 자리를 옮겨요. 🗑로 없앨 수 있어요.</p></div>
       <label class="chk" style="display:block;margin:6px 0"><input type="checkbox" id="f-kids" ${d.room.kids?'checked':''}> 👶 어린 동생·반려동물이 함께 쓰는 방이에요 <small>(각진 모서리 가구 경고가 켜져요)</small></label>
       <p class="hint">💡 실제 내 방 크기를 줄자로 재어 오면 더 좋아요! 먼저 <b>지금 내 방 모습</b>을 배치해 두면 나중에 전·후를 비교할 수 있어요.</p>`;
       bindText('f-name','name');{const k=$('#f-kids');if(k)k.onchange=()=>{d.room.kids=k.checked;ed.render();save();};}$('#f-space').onchange=e=>{d.space=e.target.value;save();};
       $$('[data-home]').forEach(b=>b.onclick=()=>setHome(b.dataset.home));
-      $$('[data-ps]').forEach(b=>b.onclick=()=>{const[w,h]=b.dataset.ps.split('x').map(Number);applyRoom(w,h,d.room.door.wall,(d.room.windows[0]||{}).wall||'top');STEP[1]();});
-      const ch=()=>applyRoom(+$('#f-w').value||330,+$('#f-h').value||360,$('#f-door').value,$('#f-win').value);
-      ['f-w','f-h'].forEach(id=>$('#'+id).onchange=()=>{ch();STEP[1]();});['f-door','f-win'].forEach(id=>$('#'+id).onchange=ch);
+      $$('[data-ps]').forEach(b=>b.onclick=()=>{const[w,h]=b.dataset.ps.split('x').map(Number);applyRoom(w,h,d.room.door.wall,(d.room.windows[0]||{}).wall);STEP[1]();});
+      const ch=()=>applyRoom(+$('#f-w').value||330,+$('#f-h').value||360,d.room.door.wall,(d.room.windows[0]||{}).wall);
+      ['f-w','f-h'].forEach(id=>$('#'+id).onchange=()=>{ch();STEP[1]();});
       const redraw=()=>{ed.setRoom(d.room);save();STEP[1]();};
       $$('[data-dt]').forEach(b=>b.onclick=()=>{const t=b.dataset.dt,dr=d.room.door;dr.type=t;if(!DOOR_TYPES[t][2].includes(dr.width))dr.width=DOOR_TYPES[t][2][t==='double'?1:1];const L=wallLen(d.room,dr.wall);dr.pos=clamp(dr.pos,0,Math.max(0,L-dr.width));redraw();say(DOOR_TYPES[t][1]);});
       {const e1=$('#f-dwid');if(e1)e1.onchange=()=>{const dr=d.room.door;dr.width=+e1.value;const L=wallLen(d.room,dr.wall);dr.pos=clamp(dr.pos,0,Math.max(0,L-dr.width));redraw();};}
-      {const e2=$('#f-wwid');if(e2)e2.onchange=()=>{const w=d.room.windows[0];if(!w)return;const L=wallLen(d.room,w.wall);
-        if(e2.value==='full'){let a0=10,a1=L-10;const dr=d.room.door;if(dr.wall===w.wall){const gL=dr.pos-10,gR=L-(dr.pos+dr.width)-10;if(gL>=gR){a1=Math.max(a0+60,dr.pos-20);}else{a0=dr.pos+dr.width+20;}}w.pos=a0;w.width=Math.max(60,a1-a0);say('🪟 통창! 햇빛과 풍경은 최고지만, 그 벽에는 키 큰 가구를 둘 수 없어요. 여름엔 덥고 겨울엔 추울 수 있어서 커튼·블라인드도 생각해 봐요.');}
-        else{w.width=Math.min(+e2.value,L-20);w.pos=clamp(w.pos,0,L-w.width);}redraw();};}
-      {const e3=$('#f-wpos');if(e3)e3.oninput=()=>{const w=d.room.windows[0];if(!w)return;w.pos=+e3.value;ed.setRoom(d.room);save();};}
+      const R=d.room,rd=()=>{ed.setRoom(d.room);save();};
+      $('#f-door').onchange=e=>{const dr=R.door;dr.wall=e.target.value;const p=freeSpot(R,dr.wall,dr.width,dr);dr.pos=p<0?clamp(dr.pos,0,Math.max(0,wallLen(R,dr.wall)-dr.width)):p;fixSwitch(R);redraw();};
+      $('#f-dpos').oninput=e=>{R.door.pos=+e.target.value;rd();};
+      $('#op-dadd').onclick=()=>{if(allDoors(R).length>=4)return;for(const w of['right','left','top','bottom']){const p=freeSpot(R,w,90);if(p>=0){(R.doors2=R.doors2||[]).push({wall:w,pos:p,width:90,type:'swing'});redraw();say('🚪 문을 하나 더 달았어요! 문이 많으면 드나들기 편하지만, 문 앞을 비워야 해서 가구 놓을 자리가 줄어요.');return;}}toast('문을 달 빈 벽이 없어요. 창문을 줄여 보세요.','bad');};
+      {const m=$('#op-dmain');if(m)m.onclick=()=>{if(!(R.doors2||[]).length)return;const n=R.doors2.shift();R.door={...n,type:n.type||'swing'};fixSwitch(R);redraw();toast('출입문을 없앴어요. 다음 문이 출입문이 돼요.','good');};}
+      $$('[data-d2w]').forEach(el=>el.onchange=()=>{const o=R.doors2[+el.dataset.d2w];o.wall=el.value;const p=freeSpot(R,o.wall,o.width,o);o.pos=p<0?clamp(o.pos,0,Math.max(0,wallLen(R,o.wall)-o.width)):p;redraw();});
+      $$('[data-d2wid]').forEach(el=>el.onchange=()=>{const o=R.doors2[+el.dataset.d2wid];o.width=+el.value;o.pos=clamp(o.pos,0,Math.max(0,wallLen(R,o.wall)-o.width));redraw();});
+      $$('[data-d2p]').forEach(el=>el.oninput=()=>{R.doors2[+el.dataset.d2p].pos=+el.value;rd();});
+      $$('[data-d2x]').forEach(el=>el.onclick=()=>{R.doors2.splice(+el.dataset.d2x,1);redraw();toast('문을 없앴어요.','good');});
+      $('#op-wadd').onclick=()=>{if(R.windows.length>=8)return;for(const wd of[120,90,60])for(const w of['top','right','left','bottom']){const p=freeSpot(R,w,wd);if(p>=0){R.windows.push({wall:w,pos:p,width:wd});redraw();say('🪟 창문을 하나 더 달았어요! 두 방향에 창이 있으면 바람이 잘 통해요(맞통풍). 대신 창 앞에는 키 큰 가구를 두기 어려워요.');return;}}toast('창문을 달 빈 벽이 없어요.','bad');};
+      $$('[data-ww]').forEach(el=>el.onchange=()=>{const w=R.windows[+el.dataset.ww];w.wall=el.value;const L=wallLen(R,w.wall);w.width=Math.min(w.width,L-20);const p=freeSpot(R,w.wall,w.width,w);w.pos=p<0?clamp(w.pos,0,L-w.width):p;redraw();});
+      $$('[data-wwid]').forEach(el=>el.onchange=()=>{const w=R.windows[+el.dataset.wwid];const L=wallLen(R,w.wall);
+        if(el.value==='full'){const g=bigGap(R,w.wall,w);w.pos=g[0];w.width=Math.max(60,g[1]-g[0]);say('🪟 통창! 햇빛과 풍경은 최고지만, 그 벽에는 키 큰 가구를 둘 수 없어요. 여름엔 덥고 겨울엔 추울 수 있어서 커튼·블라인드도 생각해 봐요.');}
+        else{w.width=Math.min(+el.value,L-20);w.pos=clamp(w.pos,0,L-w.width);}redraw();});
+      $$('[data-wp]').forEach(el=>el.oninput=()=>{R.windows[+el.dataset.wp].pos=+el.value;rd();});
+      $$('[data-wx]').forEach(el=>el.onclick=()=>{R.windows.splice(+el.dataset.wx,1);redraw();toast('창문을 없앴어요.','good');});
       say('꾸미고 싶은 공간과 방 크기를 정해요. 문과 창문 위치도 실제 방과 비슷하게 맞춰 봐요.');},
     2(){sb().innerHTML=`<h3>② 어떤 형태로 꾸밀까?</h3><div class="moods">${MOODS.map(m=>`<button class="mood ${d.mood===m.id?'on':''}" data-m="${m.id}"><span class="mi">${m.i}</span>${m.n}<small>${m.d}</small></button>`).join('')}</div>
       <div id="mood-act" style="margin-top:8px"></div><p class="hint">고른 형태에 어울리는 가구는 가구 배치 목록에 ⭐로 표시돼요.</p>`;
@@ -5126,7 +5174,7 @@ function buildRoom(room,items){
     const U=p=>((p[0]-wl.a[0])*dx+(p[1]-wl.a[1])*dy);const onWall=(pos,len,z0,z1,mat,depth=.8,cast=false)=>{const p1=pointOnWall(room,wl.w,pos,0),p2=pointOnWall(room,wl.w,pos+len,0);const u0=U(p1),u1=U(p2);const m=new T3.Mesh(new T3.BoxGeometry(Math.abs(u1-u0)*M,(z1-z0)*M,depth*M),mat);m.position.set(((u0+u1)/2-L/2)*M,((z0+z1)/2)*M,(th/2+depth/2)*M);m.castShadow=cast;full.parent.add(m);full._deco=(full._deco||[]);full._deco.push(m);return m;};
     const frame=new T3.MeshStandardMaterial({color:0xe9a64f,roughness:.6}),glassM=new T3.MeshStandardMaterial({color:0xbfe6ff,roughness:.1,emissive:0xbfe6ff,emissiveIntensity:.35,transparent:true,opacity:.75});
     room.windows.filter(o=>o.wall===wl.w).forEach(o=>{onWall(o.pos,o.width,90,210,glassM,1);onWall(o.pos-3,o.width+6,86,90,frame,3);onWall(o.pos-3,o.width+6,210,214,frame,3);onWall(o.pos+o.width/2-1.5,3,90,210,frame,2);onWall(o.pos-3,3,86,214,frame,3);onWall(o.pos+o.width,3,86,214,frame,3);onWall(o.pos-6,o.width+12,82,86,frame,6);});
-    if(room.door.wall===wl.w){const dm=new T3.MeshStandardMaterial({color:0xe3a46b,roughness:.7});onWall(room.door.pos,room.door.width,0,205,dm,3);onWall(room.door.pos+room.door.width-14,5,98,104,new T3.MeshStandardMaterial({color:0xffd54f,roughness:.4}),6);onWall(room.door.pos-3,3,0,208,frame,4);onWall(room.door.pos+room.door.width,3,0,208,frame,4);onWall(room.door.pos-3,room.door.width+6,205,209,frame,4);}
+    allDoors(room).forEach(dd=>{if(dd.wall===wl.w){const dm=new T3.MeshStandardMaterial({color:0xe3a46b,roughness:.7});onWall(dd.pos,dd.width,0,205,dm,3);onWall(dd.pos+dd.width-14,5,98,104,new T3.MeshStandardMaterial({color:0xffd54f,roughness:.4}),6);onWall(dd.pos-3,3,0,208,frame,4);onWall(dd.pos+dd.width,3,0,208,frame,4);onWall(dd.pos-3,dd.width+6,205,209,frame,4);}});
     const white=new T3.MeshStandardMaterial({color:0xffffff,roughness:.5});room.outlets.filter(o=>o.wall===wl.w).forEach(o=>onWall(o.pos-5,10,28,38,white,1.4));room.switches.filter(o=>o.wall===wl.w).forEach(o=>onWall(o.pos-5,10,115,127,white,1.4));
     sc.add(grp);S.walls.push({wl,full,low,grp});
   });
@@ -5143,7 +5191,7 @@ function getTR(){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();_tr=null;});
   return _tr={r,cv,cache:new Map()};
 }
-function sceneKey(room,items){return JSON.stringify([room.W,room.H,room.floor,room.wall,room.wpat,room.wdeco,room.light,room.door,room.windows,room.outlets,room.switches,items.map(i=>[i.type,i.x,i.y,i.rot||0,i.ang||0,i.col||0,i.pat||0,i.sz||1,i.v&&i.v.tone||0,i.spec||0,i.sty||0,i.tex||0])]);}
+function sceneKey(room,items){return JSON.stringify([room.W,room.H,room.floor,room.wall,room.wpat,room.wdeco,room.light,room.door,room.doors2||[],room.windows,room.outlets,room.switches,items.map(i=>[i.type,i.x,i.y,i.rot||0,i.ang||0,i.col||0,i.pat||0,i.sz||1,i.v&&i.v.tone||0,i.spec||0,i.sty||0,i.tex||0])]);}
 function render3D(cv,room,items,view,size){
   if(!T3||!_gl3ok)return render3DOld(cv,room,items,view,size);
   try{return render3DT(cv,room,items,view,size);}catch(e){console.warn('3D 렌더 실패, 기본 3D로 전환',e);_gl3ok=false;return render3DOld(cv,room,items,view,size);}
@@ -5370,13 +5418,17 @@ function mountPreview3D(box,k){if(!box||!FURN[k])return;const f=FURN[k],cv=box.q
 function preview3D(k){const f=FURN[k];if(!f)return;modal(`<h2 style="margin:0 0 4px">🧊 ${f.icon||''} ${f.name}</h2><div class="hint">${esc(f.d||'')} · ${f.w}×${f.h}cm, 높이 ${f.z}cm${f.top?' · 📚 책상·침대 위에 올릴 수 있어요':''}</div>${preview3DHTML()}<div class="m-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`,{wide:true});mountPreview3D($('#modal .p3-wrap'),k);}
 /* ---- 반려동물 (방을 돌아다니는 친구) + 반려동물 가구 ---- */
 function petBody(c,o){const g=G3(),B=o.col,L=o.lite;const s=o.s;
-  g.add(sp(s*.5,B,0,s*.45,0,1.25,.85,.9));g.add(sp(s*.36,B,0,s*.82,s*.42));g.add(sp(s*.2,L,0,s*.74,s*.68,1,.8,.8),sp(s*.045,0x2b211c,0,s*.78,s*.86));
-  for(const x of[-1,1])g.add(sp(s*.05,0x2b211c,x*s*.14,s*.9,s*.68),cy(s*.09,s*.08,s*.28,B,x*s*.22,0,s*.22,10),cy(s*.09,s*.08,s*.28,B,x*s*.22,0,-s*.25,10));
-  if(o.ear==='flop')for(const x of[-1,1])g.add(sp(s*.13,o.dark,x*s*.3,s*.78,s*.35,.6,1.4,.8));
-  if(o.ear==='point')for(const x of[-1,1]){const e=at3(new T3.Mesh(new T3.ConeGeometry(s*.1,s*.22,8),mat3(B,.8)),x*s*.2,s*1.12,s*.4);e.rotation.z=-x*.25;g.add(e);}
-  if(o.ear==='long')for(const x of[-1,1]){const e=sp(s*.08,B,x*s*.12,s*1.25,s*.36,.8,2.6,.6);e.rotation.z=-x*.15;g.add(e,sp(s*.05,0xf8bbd0,x*s*.12,s*1.25,s*.4,.6,2.2,.3));}
-  if(o.tail==='curl')g.add(tor(s*.12,s*.04,B,0,s*.75,-s*.55,0,0));else if(o.tail==='long'){const t=cy(s*.04,s*.03,s*.6,B,0,s*.4,-s*.6,8);t.rotation.x=-.8;g.add(t);}else g.add(sp(s*.1,0xffffff,0,s*.5,-s*.55));
-  if(o.collar)g.add(tor(s*.25,s*.03,o.collar,0,s*.65,s*.38,Math.PI/2.6));return g;}
+  /* 몸통은 앞뒤(z)로 길게, 머리는 앞쪽(+z)에 — 눈·코가 머리 밖으로 보이게 */
+  g.add(sp(s*.5,B,0,s*.46,-s*.05,.85,.8,1.3));
+  g.add(sp(s*.34,B,0,s*.86,s*.5));
+  g.add(sp(s*.18,L,0,s*.76,s*.78,1,.8,1.1),sp(s*.055,0x2b211c,0,s*.81,s*.98));
+  for(const x of[-1,1])g.add(sp(s*.055,0x2b211c,x*s*.13,s*.95,s*.8),sp(s*.018,0xffffff,x*s*.13+s*.015,s*.97,s*.85));
+  for(const x of[-1,1])for(const z of[s*.3,-s*.38])g.add(cy(s*.085,s*.075,s*.3,B,x*s*.2,0,z,10));
+  if(o.ear==='flop')for(const x of[-1,1])g.add(sp(s*.13,o.dark,x*s*.31,s*.82,s*.48,.55,1.35,.8));
+  if(o.ear==='point')for(const x of[-1,1]){const e=at3(new T3.Mesh(new T3.ConeGeometry(s*.1,s*.22,8),mat3(B,.8)),x*s*.18,s*1.15,s*.48);e.rotation.z=-x*.25;g.add(e);}
+  if(o.ear==='long')for(const x of[-1,1]){const e=sp(s*.08,B,x*s*.12,s*1.28,s*.44,.8,2.6,.6);e.rotation.z=-x*.15;g.add(e,sp(s*.05,0xf8bbd0,x*s*.12,s*1.28,s*.48,.6,2.2,.3));}
+  if(o.tail==='curl')g.add(tor(s*.12,s*.04,B,0,s*.78,-s*.68,0,0));else if(o.tail==='long'){const t=cy(s*.04,s*.03,s*.6,B,0,s*.42,-s*.7,8);t.rotation.x=-.8;g.add(t);}else g.add(sp(s*.11,0xffffff,0,s*.5,-s*.7));
+  if(o.collar)g.add(tor(s*.24,s*.035,o.collar,0,s*.68,s*.36,Math.PI/2.6));return g;}
 Object.assign(MB,{
   pet_dog:(w,d,h,c)=>petBody(c,{s:.32,col:0xd7a86e,lite:0xf3dcc0,dark:0x8d5a35,ear:'flop',tail:'curl',collar:0xe53935}),
   pet_cat:(w,d,h,c)=>petBody(c,{s:.27,col:0xf0b27a,lite:0xfff3e0,ear:'point',tail:'long',collar:0x42a5f5}),
@@ -5767,7 +5819,7 @@ const EXPLORE=[
  {grp:'tech',id:'e5',coin:30,icon:'🏯',title:'한옥에 숨은 과학',sub:'온돌, 대청마루, 처마, 한지',color:'#f6e7d4',
   pages:[
    {t:'바닥부터 따뜻하게, 온돌',h:`<ul class="ex-list"><li><b>🔥 아궁이</b> — 부엌 아궁이에 불을 때면 뜨거운 연기가 방바닥 아래 길(고래)을 지나가요.</li><li><b>🪨 구들장</b> — 바닥에 깐 넓적한 돌이 열을 머금었다가 <b>오래오래</b> 내보내요.</li><li><b>🏠 지금은?</b> — 요즘 아파트의 <b>바닥 난방</b>(보일러로 데운 물이 바닥 관을 돌아요)도 온돌의 원리를 이어받았어요.</li></ul><div class="ex-real">📍 <b>실제 예시</b> — 외국 집은 대부분 공기를 데우는 방식이라, 신발을 벗고 바닥에 앉는 우리 생활과 잘 맞는 바닥 난방은 우리나라 집의 큰 특징이에요.</div>`},
-   {t:'여름엔 시원하게, 대청마루와 처마',h:`<ul class="ex-list"><li><b>🌬 대청마루</b> — 앞뒤가 트여 있어 <b>바람길</b>이 생겨요. 마루 밑도 띄워 습기가 차지 않아요.</li><li><b>☀️ 처마</b> — 지붕 끝이 길게 나와서, <b>높이 뜬 여름 해</b>는 가리고 <b>낮게 뜬 겨울 해</b>는 방 안까지 들어와요.</li><li><b>📜 한지 창</b> — 빛은 부드럽게 들이고, 바람은 조금씩 통해서 숨 쉬는 창이에요.</li></ul><p class="hint">2단계에서 배운 <b>채광·통풍</b>을 옛날 집은 이렇게 해결했어요!</p>`},
+   {t:'여름엔 시원하게, 대청마루와 처마',h:`<ul class="ex-list"><li><b>🌬 대청마루</b> — 앞뒤가 트여 있어 <b>바람길</b>이 생겨요. 마루 밑도 띄워 습기가 차지 않아요.</li><li><b>☀️ 처마</b> — 지붕 끝이 길게 나와서, <b>높이 뜬 여름 해</b>는 가리고 <b>낮게 뜬 겨울 해</b>는 방 안까지 들어와요.</li><li><b>📜 한지 창</b> — 빛은 부드럽게 들이고, 바람은 조금씩 통해서 숨 쉬는 창이에요.</li></ul><p class="hint">「쾌적한 집을 만드는 기술」에서 배운 <b>채광·통풍</b>을 옛날 집은 이렇게 해결했어요!</p>`},
    {t:'지금도 볼 수 있는 한옥',h:`<div class="ex-real">📍 <b>실제 예시</b><ul class="ex-list"><li><b>안동 하회마을·경주 양동마을</b> — 옛 마을이 그대로 남아 유네스코 세계유산에 올랐어요.</li><li><b>서울 북촌 한옥마을·전주 한옥마을</b> — 지금도 사람이 살거나 가게·숙소로 쓰는 한옥이 많아요.</li><li><b>요즘 한옥</b> — 온돌·처마는 살리고, 단열창·현대식 부엌·욕실을 더한 <b>새 한옥</b>도 지어지고 있어요.</li></ul></div>`}],
   quiz:[
    {q:'온돌에서 열을 머금었다가 천천히 내보내는 것은?',o:['한지','구들장(돌)','기와','대청마루'],a:1,w:'뜨거운 연기가 데운 구들장이 오래 따뜻함을 유지해요.'},
@@ -5777,7 +5829,7 @@ const EXPLORE=[
   pages:[
    {t:'말 한마디로 움직이는 스마트홈',h:`<ul class="ex-list"><li><b>📱 사물인터넷(IoT)</b> — 조명·보일러·도어락·가전이 인터넷으로 연결돼요.</li><li><b>🗣 이렇게 써요</b> — "불 꺼 줘", 밖에서 스마트폰으로 <b>가스 밸브 잠겼는지 확인</b>, 집에 오기 전에 난방 켜기.</li><li><b>👵 돌봄에도</b> — 혼자 사는 어르신 집에 움직임 센서를 달아, 오래 움직임이 없으면 가족에게 알려 주기도 해요.</li></ul><p class="hint">편리하지만 <b>개인 정보</b>와 <b>해킹</b>에 조심해야 해요.</p>`},
    {t:'공장에서 만들어 레고처럼, 모듈러 주택',h:`<ul class="ex-list"><li><b>🏭 방 단위로 공장 제작</b> — 벽·바닥·창문·배관까지 공장에서 방(모듈) 하나를 통째로 만들어요.</li><li><b>🏗 현장에서 쌓기</b> — 트럭으로 옮겨 크레인으로 <b>레고처럼</b> 쌓고 연결해요.</li><li><b>👍 좋은 점</b> — 짓는 기간이 짧고, 날씨 영향과 공사 소음·먼지가 적어요.</li></ul><div class="ex-real">📍 <b>실제 예시</b> — 우리나라에서도 공공임대주택이나 학교의 <b>임시 교실</b>을 모듈러로 짓는 경우가 늘고 있어요.</div>`},
-   {t:'쓰는 만큼 만드는 제로에너지 집',h:`<ul class="ex-list"><li><b>🧤 새는 열 막기</b> — 두꺼운 단열재, 3중 유리창으로 열이 빠져나가지 않게 해요.</li><li><b>☀️ 에너지 만들기</b> — 지붕·벽의 <b>태양광 패널</b>, 땅속 열을 쓰는 <b>지열</b>로 전기·난방을 스스로 만들어요.</li><li><b>🖨 3D 프린팅 집</b> — 거대한 프린터가 콘크리트를 층층이 쌓아 벽을 만드는 방법도 여러 나라에서 시험하고 있어요.</li></ul><p class="hint">3단계 <b>환경을 생각하는 집</b>과 이어지는 내용이에요.</p>`}],
+   {t:'쓰는 만큼 만드는 제로에너지 집',h:`<ul class="ex-list"><li><b>🧤 새는 열 막기</b> — 두꺼운 단열재, 3중 유리창으로 열이 빠져나가지 않게 해요.</li><li><b>☀️ 에너지 만들기</b> — 지붕·벽의 <b>태양광 패널</b>, 땅속 열을 쓰는 <b>지열</b>로 전기·난방을 스스로 만들어요.</li><li><b>🖨 3D 프린팅 집</b> — 거대한 프린터가 콘크리트를 층층이 쌓아 벽을 만드는 방법도 여러 나라에서 시험하고 있어요.</li></ul><p class="hint">「소음·물·에너지, 똑똑하게 지키기」의 <b>친환경 건축</b>과 이어지는 내용이에요.</p>`}],
   quiz:[
    {q:'조명·보일러·가전을 인터넷으로 연결해 조절하는 집은?',o:['한옥','스마트홈','모듈러 주택','타운하우스'],a:1,w:'사물인터넷(IoT)으로 연결된 집을 스마트홈이라고 해요.'},
    {q:'모듈러 주택의 특징으로 알맞은 것은?',o:['모든 것을 현장에서 손으로 만든다','공장에서 방 단위로 만들어 현장에서 쌓는다','흙으로만 짓는다','짓는 데 10년이 걸린다'],a:1,w:'공장에서 만든 모듈을 레고처럼 쌓아요.'},
@@ -5794,8 +5846,8 @@ const EXPLORE=[
  {grp:'tech',id:'e7',coin:30,icon:'🌳',title:'지구를 지키는 녹색 건축',sub:'친환경 재료, 옥상정원, 목조 건물',color:'#e2f5e4',
   pages:[
    {t:'녹색 건축이 뭐예요?',h:`<ul class="ex-list"><li><b>🌍 처음부터 끝까지 환경을 생각해요</b> — 짓고, 살고, 허물 때까지 에너지와 자원을 아끼고 오염을 줄이는 건축이에요.</li><li><b>🏷 인증 제도</b> — 우리나라는 <b>녹색건축 인증</b>, <b>제로에너지건축물 인증</b>으로 친환경 정도를 평가해 등급을 줘요.</li><li><b>🧱 친환경 재료</b> — 다시 쓸 수 있는 재료, 해로운 물질(새집증후군의 원인)이 적은 페인트·접착제를 써요.</li></ul>`},
-   {t:'건물에 자연을 들이기',h:`<ul class="ex-list"><li><b>🌿 옥상정원·벽면녹화</b> — 지붕과 벽에 식물을 심으면 여름에 건물이 덜 뜨거워지고, 빗물도 천천히 흘러가요.</li><li><b>🌧 빗물 다시 쓰기</b> — 빗물을 모아 화장실 물이나 화단 물로 써요.</li><li><b>🌬 자연 환기·채광</b> — 창과 바람길을 잘 설계해 전기를 덜 써요. (2단계 채광·통풍과 같은 원리!)</li></ul><div class="ex-real">📍 <b>실제 예시</b> — 서울시청 신청사에는 건물 안 벽에 식물을 가득 심은 <b>수직 정원</b>이 있어요.</div>`},
-   {t:'나무로 짓는 높은 건물',h:`<ul class="ex-list"><li><b>🪵 공학 목재</b> — 나무판을 여러 겹 엇갈려 붙이면 콘크리트처럼 튼튼한 기둥·벽이 돼요.</li><li><b>♻️ 왜 나무?</b> — 나무는 자라면서 이산화탄소를 저장하고, 시멘트·철을 만들 때보다 탄소가 적게 나와요.</li></ul><div class="ex-real">📍 <b>실제 예시</b> — 노르웨이의 <b>미에스토르네(Mjøstårnet)</b>는 18층짜리 목조 건물이에요. 우리나라에도 목조로 지은 공공건물·아파트가 생기고 있어요.</div><p class="hint">3단계 <b>환경을 생각하는 집</b>, 6단계 「미래의 집」과 이어져요.</p>`}],
+   {t:'건물에 자연을 들이기',h:`<ul class="ex-list"><li><b>🌿 옥상정원·벽면녹화</b> — 지붕과 벽에 식물을 심으면 여름에 건물이 덜 뜨거워지고, 빗물도 천천히 흘러가요.</li><li><b>🌧 빗물 다시 쓰기</b> — 빗물을 모아 화장실 물이나 화단 물로 써요.</li><li><b>🌬 자연 환기·채광</b> — 창과 바람길을 잘 설계해 전기를 덜 써요. (「쾌적한 집을 만드는 기술」의 채광·통풍과 같은 원리!)</li></ul><div class="ex-real">📍 <b>실제 예시</b> — 서울시청 신청사에는 건물 안 벽에 식물을 가득 심은 <b>수직 정원</b>이 있어요.</div>`},
+   {t:'나무로 짓는 높은 건물',h:`<ul class="ex-list"><li><b>🪵 공학 목재</b> — 나무판을 여러 겹 엇갈려 붙이면 콘크리트처럼 튼튼한 기둥·벽이 돼요.</li><li><b>♻️ 왜 나무?</b> — 나무는 자라면서 이산화탄소를 저장하고, 시멘트·철을 만들 때보다 탄소가 적게 나와요.</li></ul><div class="ex-real">📍 <b>실제 예시</b> — 노르웨이의 <b>미에스토르네(Mjøstårnet)</b>는 18층짜리 목조 건물이에요. 우리나라에도 목조로 지은 공공건물·아파트가 생기고 있어요.</div><p class="hint">「소음·물·에너지, 똑똑하게 지키기」의 <b>친환경 건축</b>, 「미래의 집은 어떻게 지을까?」와 이어져요.</p>`}],
   quiz:[
    {q:'옥상정원이 주는 좋은 점으로 알맞은 것은?',o:['여름에 건물이 더 뜨거워진다','건물 온도를 낮추고 빗물을 천천히 흘려보낸다','전기를 더 많이 쓴다','소음이 커진다'],a:1,w:'식물과 흙이 열을 막고 빗물을 머금어요.'},
    {q:'나무로 높은 건물을 지으면 환경에 좋은 까닭은?',o:['나무가 가장 싸서','나무가 이산화탄소를 저장하고 만들 때 탄소가 적게 나와서','불에 전혀 타지 않아서','무게가 없어서'],a:1,w:'목재는 탄소를 저장하고 생산 과정의 탄소 배출도 적어요.'},
@@ -5954,7 +6006,7 @@ const EXACT={
      <label class="ac-sw"><input type="checkbox" id="c-film" ${st.film?'checked':''}> 🪟 창문에 뽁뽁이(단열) 붙이기</label></div>
     <div class="ac-bill"><div class="ac-big ${ok?'ok':''}">${Math.round(c.tot/10000*10)/10}<small>만 원 / 월</small></div>
      <div class="ac-b2"><span>난방(가스)</span><i style="width:${c.gas/800}%"></i><b>${(c.gas/10000).toFixed(1)}</b></div><div class="ac-b2"><span>전기</span><i style="width:${c.elec/800}%"></i><b>${(c.elec/10000).toFixed(1)}</b></div><div class="ac-b2"><span>수도</span><i style="width:${c.water/800}%"></i><b>${(c.water/10000).toFixed(1)}</b></div>
-     <p class="hint">목표: 8만 원 이하 ${ok?'→ <b style="color:#2e8b57">달성! 🎉</b>':''}</p>${cold?'<p class="bad">🥶 너무 추우면 건강에 좋지 않아요. 19℃ 이상을 권해요.</p>':''}
+     <p class="hint">목표: 8만 원 이하 ${ok?'→ <b style="color:#2e8b57">달성! 🎉</b>':''}</p>${cold?'<p class="bad">🥶 너무 추우면 건강에 좋지 않아요. 겨울 실내는 20℃ 안팎을 권해요.</p>':''}
      ${ok&&!cold?'<div style="text-align:center"><button class="btn big" id="c-ok">완료하기 ▶</button></div>':''}</div></div><p class="hint" style="margin-top:6px">※ 금액은 원리를 보기 위한 예시예요.</p>`;
    $('#c-heat').oninput=e=>{st.heat=+e.target.value;draw();};$('#c-sh').oninput=e=>{st.shower=+e.target.value;draw();};
    $('#c-st').onchange=e=>{st.standby=!e.target.checked;draw();};$('#c-led').onchange=e=>{st.led=e.target.checked;draw();};$('#c-film').onchange=e=>{st.film=e.target.checked;draw();};
@@ -6077,7 +6129,7 @@ function renderPlay(){const p=playToday(),best=S.playBest||{};
 const PACK_LV=[
   {W:6,H:4,t:90,p:[['🛏️','침대',2,4],['🗄️','서랍장',2,2],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',1,2],['📚','책장',1,3],['🪴','화분',1,1]]},
   {W:7,H:5,t:100,p:[['🛏️','침대',2,4],['🛋️','소파',3,2],['🗄️','옷장',2,2],['🖥️','책상',2,2],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',2,1],['📚','책장',1,3],['🧺','바구니',1,1],['🪴','화분',1,1]]},
-  {W:8,H:5,t:110,p:[['🛏️','침대',2,4],['🛋️','소파',3,2],['🧊','냉장고',2,2],['🗄️','옷장',2,3],['🖥️','책상',2,2],['🍽️','식탁',2,2],['🪑','의자',1,1],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',2,1],['📺','TV',3,1],['🧺','바구니',1,1]]}];
+  {W:9,H:5,t:110,p:[['🛏️','침대',2,4],['🛋️','소파',3,2],['🧊','냉장고',2,2],['🗄️','옷장',2,3],['🖥️','책상',2,2],['🍽️','식탁',2,2],['🪑','의자',1,1],['🪑','의자',1,1],['📦','상자',1,2],['📦','상자',2,1],['📺','TV',3,1],['🧺','바구니',1,1]]}];
 function packGame(lv){const L=PACK_LV[lv-1];let pieces=L.p.map((q,i)=>({i,e:q[0],n:q[1],w:q[2],h:q[3],at:null})),sel=0,left=L.t,timer=null,hover=null,done=false;
   const grid=()=>{const g=Array.from({length:L.H},()=>Array(L.W).fill(-1));pieces.forEach(p=>{if(!p.at)return;for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)g[p.at[1]+y][p.at[0]+x]=p.i;});return g;};
   const fits=(p,x,y)=>{if(x<0||y<0||x+p.w>L.W||y+p.h>L.H)return false;const g=grid();for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)if(g[y+j][x+i]>=0)return false;return true;};
