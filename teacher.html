@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796867700">
+<meta name="dodam-build" content="1796867818">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -728,7 +728,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796867700;
+const BUILD_ID=1796867818;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1895,7 +1895,7 @@ const FB_API={
     const cls=(Array.isArray(b.classes)?b.classes:[b.classes]).map(String).filter(c=>r.classes.map(String).includes(c));if(!cls.length)throw new Error('반을 골라 주세요.');
     const now=Date.now(),cur=r.todo||{},o={};
     cls.forEach(c=>{if(b.off)o[c]=null;else if(b.add){const x=cur[c];if(x&&x.t)o[c]={t:x.t,at:x.at||now,until:Math.max(now,Number(x.until)||now)+Math.max(1,Math.min(90,Number(b.add)||15))*60000};}
-      else{const t=String(b.text||'').trim().slice(0,150);if(!t)throw new Error('할 일을 써 주세요.');o[c]={t,at:now,until:now+Math.max(5,Math.min(180,Number(b.mins)||45))*60000};}});
+      else{const t=String(b.text||'').split(/\r?\n/).map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,5).join('\n');if(!t)throw new Error('할 일을 써 주세요.');o[c]={t,at:now,until:now+Math.max(5,Math.min(180,Number(b.mins)||45))*60000};}});
     await a.set('rooms/'+r.code,{todo:o},true);return{ok:true,todo:Object.assign({},cur,o)};},
   playState:async(b,a)=>{const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');return{ok:true,play:r.play||'auto'};},
   setDev:async(b,a)=>{await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');const m=b.mode==='open'?'open':'block';await a.update('rooms/'+r.code,{dev:m});return{ok:true,dev:m};},
@@ -2136,8 +2136,11 @@ async function status(){
     const TD=d.room.todo||{},tnow=Date.now(),tdAct=d.room.classes.filter(c=>TD[c]&&TD[c].t&&TD[c].until>tnow);
     const todoBar=`<div class="card play-ctl todo-ctl"><b>📋 반별 오늘 할 일</b> <span class="hint">보낸 순간부터 정한 시간 동안만 학생 홈 '지금 할 일' 칸에 떠요.</span>
       <div class="td-row">${d.room.classes.map(c=>`<label class="td-c"><input type="checkbox" value="${esc(c)}" ${T.cls===c?'checked':''}> ${esc(c)}반</label>`).join('')}</div>
-      <div class="td-row"><input id="td-t" maxlength="150" placeholder="예) 6단계 내 방 꾸미고 게시까지! 다 한 사람은 탐험 카드 1개" style="flex:1;min-width:260px;padding:8px 10px;border:2px solid #ddd;border-radius:10px;font:inherit"><select id="td-m">${[30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===45?'selected':''}>${m}분</option>`).join('')}</select><button class="btn small" id="td-go">📤 보내기</button></div>
-      ${tdAct.length?`<div class="td-list">${tdAct.map(c=>`<div class="td-it"><b>${esc(c)}반</b> ${esc(TD[c].t)} <span class="hint">⏱ ${Math.ceil((TD[c].until-tnow)/60000)}분 남음</span> <button class="btn small ghost" data-tdadd="${esc(c)}">+15분</button><button class="btn small ghost" data-tdoff="${esc(c)}">끄기</button></div>`).join('')}</div>`:'<div class="hint" style="margin-top:4px">지금 떠 있는 할 일이 없어요.</div>'}</div>`;
+      <div class="td-row"><textarea id="td-t" maxlength="400" rows="3" placeholder="한 줄에 하나씩 써요 (최대 5줄)
+예) 6단계 내 방 꾸미고 게시하기
+친구 방 3곳에 칭찬 남기기
+다 한 사람은 탐험 카드 1개" style="flex:1;min-width:300px;padding:8px 10px;border:2px solid #ddd;border-radius:10px;font:inherit;resize:vertical"></textarea><select id="td-m">${[30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===45?'selected':''}>${m}분</option>`).join('')}</select><button class="btn small" id="td-go">📤 보내기</button></div>
+      ${tdAct.length?`<div class="td-list">${tdAct.map(c=>`<div class="td-it"><b>${esc(c)}반</b> ${esc(TD[c].t).split('\n').map((x,i)=>(TD[c].t.includes('\n')?'①②③④⑤'[i]+' ':'')+x).join(' · ')} <span class="hint">⏱ ${Math.ceil((TD[c].until-tnow)/60000)}분 남음</span> <button class="btn small ghost" data-tdadd="${esc(c)}">+15분</button><button class="btn small ghost" data-tdoff="${esc(c)}">끄기</button></div>`).join('')}</div>`:'<div class="hint" style="margin-top:4px">지금 떠 있는 할 일이 없어요.</div>'}</div>`;
     $('#st-body').innerHTML=todoBar+playBar+devBar+`<div class="stats"><div class="stat"><b>${d.students.length}</b><span>참여 학생</span></div><div class="stat"><b>${online}</b><span>🟢 지금 접속 중 (5분 이내)</span></div><div class="stat"><b>${avg}</b><span>평균 경험치</span></div><div class="stat"><b>${s6done}</b><span>「내 방에게 묻다」 완료</span></div></div>
     <div class="card"><div class="row"><div class="filters"><button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>${d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반 (${d.students.filter(s=>s.cls===c).length})</button>`).join('')}</div>
       <span style="margin-left:auto"></span><button class="btn small ghost" id="cp-tsv">📋 표 복사 (엑셀 붙여넣기)</button><button class="btn small ghost" id="dl-csv">⬇ CSV 저장</button></div>

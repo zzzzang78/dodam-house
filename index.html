@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796867700">
+<meta name="dodam-build" content="1796867818">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -925,6 +925,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .tk-badge{background:#fff3cd;border:2px solid #ffc94d;border-radius:99px;padding:3px 12px;font-weight:800;color:#8a5a00;margin-right:8px}
 #todo-bd.todo-on{background:linear-gradient(180deg,#fff7d6,#fffbe9)}.todo-t{font-size:14px;color:#b26a00}.todo-x{font-size:17px;font-weight:700;margin:6px 2px;line-height:1.35;color:#5b4636;word-break:keep-all}.todo-m{font-size:13px;color:#9a8aa8}
 .ed-style[hidden]{display:none!important}
+.todo-l{list-style:none;margin:6px 0;padding:0;text-align:left;display:grid;gap:4px}.todo-l li{display:flex;gap:6px;font-size:15px;font-weight:700;color:#5b4636;line-height:1.3;word-break:keep-all}.todo-l li span{color:#e6903a;flex:none}
 </style>
 </head>
 <body>
@@ -1595,7 +1596,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796867700;
+const BUILD_ID=1796867818;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2992,7 +2993,7 @@ const FB_API={
     const cls=(Array.isArray(b.classes)?b.classes:[b.classes]).map(String).filter(c=>r.classes.map(String).includes(c));if(!cls.length)throw new Error('반을 골라 주세요.');
     const now=Date.now(),cur=r.todo||{},o={};
     cls.forEach(c=>{if(b.off)o[c]=null;else if(b.add){const x=cur[c];if(x&&x.t)o[c]={t:x.t,at:x.at||now,until:Math.max(now,Number(x.until)||now)+Math.max(1,Math.min(90,Number(b.add)||15))*60000};}
-      else{const t=String(b.text||'').trim().slice(0,150);if(!t)throw new Error('할 일을 써 주세요.');o[c]={t,at:now,until:now+Math.max(5,Math.min(180,Number(b.mins)||45))*60000};}});
+      else{const t=String(b.text||'').split(/\r?\n/).map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,5).join('\n');if(!t)throw new Error('할 일을 써 주세요.');o[c]={t,at:now,until:now+Math.max(5,Math.min(180,Number(b.mins)||45))*60000};}});
     await a.set('rooms/'+r.code,{todo:o},true);return{ok:true,todo:Object.assign({},cur,o)};},
   playState:async(b,a)=>{const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');return{ok:true,play:r.play||'auto'};},
   setDev:async(b,a)=>{await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');const m=b.mode==='open'?'open':'block';await a.update('rooms/'+r.code,{dev:m});return{ok:true,dev:m};},
@@ -7223,7 +7224,7 @@ function editPost(e,after){const d=S.s6;if(!d)return;const v=e.v||null;const cur
 /* 📋 선생님이 보낸 반별 '오늘 할 일' (정해진 시간 동안만 홈 '지금 할 일' 칸에) */
 let TODO=null,todoT=null;
 function todoWinHTML(){if(!TODO||!TODO.t||TODO.until<=Date.now())return '';const m=Math.max(1,Math.ceil((TODO.until-Date.now())/60000));
-  return `<div class="todo-t">📋 <b>선생님이 보낸 오늘 할 일</b></div><div class="todo-x">${esc(TODO.t)}</div><div class="todo-m">⏱ ${m}분 남음</div>`;}
+  return `<div class="todo-t">📋 <b>선생님이 보낸 오늘 할 일</b></div>${(()=>{const L=String(TODO.t).split('\n').filter(Boolean);return L.length>1?`<ol class="todo-l">${L.map((x,i)=>`<li><span>${'①②③④⑤'[i]}</span>${esc(x)}</li>`).join('')}</ol>`:`<div class="todo-x">${esc(L[0]||'')}</div>`;})()}<div class="todo-m">⏱ ${m}분 남음</div>`;}
 async function todoFetch(){if(!SESSION||!isOnline())return;try{const r=await api({action:'todo',code:SESSION.room,cls:SESSION.cls});if(r&&r.ok){const sk=r.now?Date.now()-r.now:0;TODO=r.todo?{...r.todo,until:r.todo.until+sk}:null;todoPaint();}}catch(e){}}
 function todoPaint(){const el=document.getElementById('todo-bd');if(!el)return;const h=todoWinHTML();if(h){el.innerHTML=h+'';el.classList.add('todo-on');}else if(el.querySelector('.todo-t')){el.classList.remove('todo-on');if(current==='map')go('map');}}
 setInterval(()=>{if(typeof current!=='undefined'&&current==='map'&&!document.hidden)todoFetch();},60000);
