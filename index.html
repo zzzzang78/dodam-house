@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796863910">
+<meta name="dodam-build" content="1796864659">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -908,6 +908,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .s6-top{flex-direction:column;gap:5px}.s6-top .ver-bar{height:auto!important}.s6-top .ver-row{flex-wrap:nowrap;overflow-x:auto;margin-top:0}
 .s6-top .s6-quick{display:flex;flex-direction:row;gap:5px}.s6-top .s6-quick>div{flex:1 1 0!important}.s6-top .s6-quick .btn{height:34px!important;width:100%;border-radius:10px;padding:4px 6px;font-size:13px}
 .s6-top .s6-quick .pet-card{height:34px!important;max-width:none!important;width:100%;border-radius:10px}
+.peer-room.t-ex{border:3px solid #b39ddb;background:linear-gradient(180deg,#f6f0ff,#fff)}.top3.tex{background:#7e57c2;color:#fff}
 </style>
 </head>
 <body>
@@ -1576,7 +1577,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796863910;
+const BUILD_ID=1796864659;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -7031,10 +7032,11 @@ function renderPeers(){
     }else{
       const ws=[];list.filter(s=>s.s6).forEach(s=>{const V=s.s6.vers;if(V&&V.length>1)V.forEach(v=>{const h=v.v==='A'?{n:s.hearts,mine:s.mine}:((s.vh||{})[v.v]||{n:0,mine:false});ws.push({...s,s6:{...v,pet:s.s6.pet,vers:null},v:v.v,vlabel:v.label,hearts:h.n||0,mine:!!h.mine,cmts:v.final||V[0]===v?s.cmts:[]});});else ws.push(s);}); /* A안·B안은 따로 한 장씩 */
       const hs=ws.filter(x=>!x.t&&(x.hearts||0)>0).slice().sort((x,y)=>y.hearts-x.hearts).slice(0,3),rank=new Map(hs.map((x,i)=>[x,i]));
-      if(sortBy==='pop')ws.sort((x,y)=>(isMe(y)?1:0)-(isMe(x)?1:0)||(y.hearts||0)-(x.hearts||0));else ws.sort((x,y)=>(isMe(y)?1:0)-(isMe(x)?1:0)||(y.t?1:0)-(x.t?1:0));
+      const vo=x=>x.v?x.v.charCodeAt(0):0;/* 👩‍🏫 선생님 예시는 어느 반을 봐도 맨 위 */
+      if(sortBy==='pop')ws.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||(x.t&&y.t?vo(x)-vo(y):0)||(isMe(y)?1:0)-(isMe(x)?1:0)||(y.hearts||0)-(x.hearts||0));else ws.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||(x.t&&y.t?vo(x)-vo(y):0)||(isMe(y)?1:0)-(isMe(x)?1:0));
       const mine=list.find(isMe);
       $('#pe-body').innerHTML=`<div class="pe-sort"><button class="btn small ${sortBy==='pop'?'':'ghost'}" data-s="pop">❤️ 인기순</button><button class="btn small ${sortBy==='cls'?'':'ghost'}" data-s="cls">🏫 반·이름순</button><span class="hint">${mine&&mine.hide?'🙈 선생님이 내 방을 친구들에게서 숨겼어요. 선생님께 여쭤 보세요.':!mine||!mine.s6?'📌 6단계에서 <b>친구들 방에 게시</b>를 누르면 내 방도 여기에 나와요.':''}</span></div>`+
-        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>${s.v?`<span class="vtag">📁 ${esc(s.v)}안${s.vlabel?' · '+esc(s.vlabel):''}</span> `:''}「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?` <button class="btn ghost small" data-ed="${i}">✏️ 제목·한마디 수정</button>`:` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
+        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''} ${s.t?'t-ex':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${s.t?'<span class="top3 tex">👩‍🏫 선생님 예시</span>':''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>${s.v?`<span class="vtag">📁 ${esc(s.v)}안${s.vlabel?' · '+esc(s.vlabel):''}</span> `:''}「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?` <button class="btn ghost small" data-ed="${i}">✏️ 제목·한마디 수정</button>`:` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
       $$('#pe-body [data-s]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;draw();});
       $$('#pe-body .pe-c').forEach((el,i)=>{el.appendChild(peerThumb(ws[i].s6,420,300));el.onclick=()=>peerBig(ws[i],()=>draw());});
       $$('#pe-body [data-k]').forEach(b=>b.onclick=()=>peerBig(ws[+b.dataset.k],()=>draw()));
