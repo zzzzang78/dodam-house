@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796865848">
+<meta name="dodam-build" content="1796867433">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -79,7 +79,8 @@ table.tb{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
 .mst{display:inline-block;border-radius:999px;padding:1px 8px;background:#eee;font-size:12px;font-weight:700;color:#555}.mst.new{background:#ffe3ec;color:#c2185b}.mst.done{background:#d9f5e0;color:#1b7a36}
 .card.mail-done{opacity:.75;background:#f6fbf7}.btn.green{background:#43a047;color:#fff}.filters.mf{margin-bottom:10px}
 .play-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 14px}
-.sus{margin-left:3px;cursor:help}</style>
+.sus{margin-left:3px;cursor:help}.todo-ctl{border:3px solid #ffc94d;background:#fffaf0}.td-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.td-c{background:#fff;border:2px solid #eee;border-radius:99px;padding:3px 10px;cursor:pointer}.td-list{margin-top:6px;display:grid;gap:4px}.td-it{background:#fff3cd;border-radius:10px;padding:5px 10px}
+</style>
 </head>
 <body>
 <header><div class="logo"><span id="logo-svg"></span>도담이네 집 짓기 <small>교사용</small></div>
@@ -727,7 +728,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796865848;
+const BUILD_ID=1796867433;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1724,7 +1725,7 @@ async function fbEnsureTeacher(a,pw){
 }
 async function fbRoom(a,code){
   code=String(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{3,8}$/.test(code))return null;
-  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait),tsid:String(r.tsid||''),play:['open','closed'].includes(r.play)?r.play:'auto',dev:r.dev==='open'?'open':'block'}:null;
+  const r=await a.get('rooms/'+code);return r?{code,name:r.name,classes:r.classes||[],open:r.open!==false,noteWait:r.noteWait==null?5:Number(r.noteWait),tsid:String(r.tsid||''),play:['open','closed'].includes(r.play)?r.play:'auto',dev:r.dev==='open'?'open':'block',todo:r.todo||{}}:null;
 }
 const fbPub=(sid,x)=>({sid:String(sid),cls:String(x.cls||''),nick:String(x.nick||''),xp:Number(x.xp)||0,coins:Number(x.coins)||0,stars:(x.stars||[]).concat([0,0,0,0,0,0,0,0]).slice(0,8),badges:Number(x.badges)||0,last:Number(x.last)||0,bonus:Number(x.bonus)||0,avatar:fbAv(x),hasPin:!!x.hasPin,sus:Number(x.sus)||0,exs:Number(x.exs)||0,exn:Number(x.exn)||0,pet:x.pet||null,pubv:Number(x.pubv)||0,play:x.play||null});
 async function fbBoardMap(a,code){const b=await a.get('rooms/'+code+'/board/main');return(b&&b.m)||{};}
@@ -1886,6 +1887,16 @@ const FB_API={
     if(b.del){await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:null}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:0}}},true);return{ok:true};}
     await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:Object.assign({},d.c[from],{h:!!b.on})}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:b.on?0:1}}},true);return{ok:true};
   },
+  todo:async(b,a)=>{ // 학생: 우리 반 '오늘 할 일' (선생님이 보낸 뒤 정해진 시간 동안만)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');const x=(r.todo||{})[String(b.cls||'')];const now=Date.now();
+    return{ok:true,todo:x&&x.t&&Number(x.until)>now?{t:String(x.t),until:Number(x.until),at:Number(x.at)||0}:null,now};},
+  setTodo:async(b,a)=>{ // 선생님: 반별 '오늘 할 일' 보내기·연장·끄기
+    await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
+    const cls=(Array.isArray(b.classes)?b.classes:[b.classes]).map(String).filter(c=>r.classes.map(String).includes(c));if(!cls.length)throw new Error('반을 골라 주세요.');
+    const now=Date.now(),cur=r.todo||{},o={};
+    cls.forEach(c=>{if(b.off)o[c]=null;else if(b.add){const x=cur[c];if(x&&x.t)o[c]={t:x.t,at:x.at||now,until:Math.max(now,Number(x.until)||now)+Math.max(1,Math.min(90,Number(b.add)||15))*60000};}
+      else{const t=String(b.text||'').trim().slice(0,150);if(!t)throw new Error('할 일을 써 주세요.');o[c]={t,at:now,until:now+Math.max(5,Math.min(180,Number(b.mins)||45))*60000};}});
+    await a.set('rooms/'+r.code,{todo:o},true);return{ok:true,todo:Object.assign({},cur,o)};},
   playState:async(b,a)=>{const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');return{ok:true,play:r.play||'auto'};},
   setDev:async(b,a)=>{await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');const m=b.mode==='open'?'open':'block';await a.update('rooms/'+r.code,{dev:m});return{ok:true,dev:m};},
   setPlay:async(b,a)=>{await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');const m=['auto','open','closed'].includes(b.mode)?b.mode:'auto';await a.update('rooms/'+r.code,{play:m});return{ok:true,play:m};},
@@ -1914,7 +1925,7 @@ const FB_API={
     students.forEach(x=>{x.cmts=[];x.cmtN=0;['','B','C','D','E'].forEach(v=>{const key=HID[x.sid]+(v?'v'+v:''),c=CMS[key]||{};Object.keys(c).filter(f=>c[f]&&c[f].t).forEach(f=>x.cmts.push({from:f,v,t:c[f].t,n:c[f].n,cl:c[f].cl,ts:c[f].ts,h:!!c[f].h,fsid:NICK[f]?NICK[f].sid:''}));x.cmtN+=Object.values(CC[key]||{}).filter(q=>q===1).length;});});
     students.forEach(x=>{x.mst={};Object.keys(MS).forEach(k=>{if(k.indexOf(x.sid+'_')===0&&MS[k])x.mst[k.slice(x.sid.length+1)]=MS[k];});});await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
     students.forEach(x=>{if(x.sid===r.tsid)x.isT=true;});students.sort(fbSort);
-    return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid,play:r.play,dev:r.dev},students,now:Date.now()};
+    return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid,play:r.play,dev:r.dev,todo:r.todo},students,now:Date.now()};
   },
   setTeacherSid:async(b,a)=>{ // 선생님 도담이로 쓸 학번 (빈칸이면 해제)
     await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');const sid=String(b.sid||'').trim();
@@ -2122,7 +2133,12 @@ async function status(){
     const s6done=d.students.filter(s=>s.stars[6]>0).length;
     const DM=d.room.dev==='open'?'open':'block',devBar=`<div class="card play-ctl"><b>🛠️ 개발자 도구(F12)</b> ${[['block','🔒 막기 (기본)'],['open','🔓 풀기 · 비밀 퀘스트 도전']].map(([k,t])=>`<button class="btn small ${DM===k?'':'ghost'}" data-dev="${k}">${t}</button>`).join('')} <span class="hint">풀면 학생들이 F12·우클릭으로 코드를 볼 수 있어요. 콘솔 속 비밀 암호를 풀면 도담이가 컴퓨터에 갇혀요 😎 (코인 조작은 여전히 자동으로 막혀요)</span></div>`;
     const PM=d.room.play||'auto',playBar=`<div class="card play-ctl"><b>🕹️ 도담이 오락실·기가콩</b> ${[['auto','🌱 6단계 마치면 열림 (기본)'],['open','✅ 모두 열기'],['closed','🔒 닫기 (수업 중)']].map(([k,t])=>`<button class="btn small ${PM===k?'':'ghost'}" data-play="${k}">${t}</button>`).join('')} <span class="hint">수업 시간에는 닫아 두고, 끝나고 열어 주세요.</span></div>`;
-    $('#st-body').innerHTML=playBar+devBar+`<div class="stats"><div class="stat"><b>${d.students.length}</b><span>참여 학생</span></div><div class="stat"><b>${online}</b><span>🟢 지금 접속 중 (5분 이내)</span></div><div class="stat"><b>${avg}</b><span>평균 경험치</span></div><div class="stat"><b>${s6done}</b><span>「내 방에게 묻다」 완료</span></div></div>
+    const TD=d.room.todo||{},tnow=Date.now(),tdAct=d.room.classes.filter(c=>TD[c]&&TD[c].t&&TD[c].until>tnow);
+    const todoBar=`<div class="card play-ctl todo-ctl"><b>📋 반별 오늘 할 일</b> <span class="hint">보낸 순간부터 정한 시간 동안만 학생 홈 '지금 할 일' 칸에 떠요.</span>
+      <div class="td-row">${d.room.classes.map(c=>`<label class="td-c"><input type="checkbox" value="${esc(c)}" ${T.cls===c?'checked':''}> ${esc(c)}반</label>`).join('')}</div>
+      <div class="td-row"><input id="td-t" maxlength="150" placeholder="예) 6단계 내 방 꾸미고 게시까지! 다 한 사람은 탐험 카드 1개" style="flex:1;min-width:260px;padding:8px 10px;border:2px solid #ddd;border-radius:10px;font:inherit"><select id="td-m">${[30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===45?'selected':''}>${m}분</option>`).join('')}</select><button class="btn small" id="td-go">📤 보내기</button></div>
+      ${tdAct.length?`<div class="td-list">${tdAct.map(c=>`<div class="td-it"><b>${esc(c)}반</b> ${esc(TD[c].t)} <span class="hint">⏱ ${Math.ceil((TD[c].until-tnow)/60000)}분 남음</span> <button class="btn small ghost" data-tdadd="${esc(c)}">+15분</button><button class="btn small ghost" data-tdoff="${esc(c)}">끄기</button></div>`).join('')}</div>`:'<div class="hint" style="margin-top:4px">지금 떠 있는 할 일이 없어요.</div>'}</div>`;
+    $('#st-body').innerHTML=todoBar+playBar+devBar+`<div class="stats"><div class="stat"><b>${d.students.length}</b><span>참여 학생</span></div><div class="stat"><b>${online}</b><span>🟢 지금 접속 중 (5분 이내)</span></div><div class="stat"><b>${avg}</b><span>평균 경험치</span></div><div class="stat"><b>${s6done}</b><span>「내 방에게 묻다」 완료</span></div></div>
     <div class="card"><div class="row"><div class="filters"><button data-c="all" class="${T.cls==='all'?'on':''}">전체</button>${d.room.classes.map(c=>`<button data-c="${c}" class="${T.cls===c?'on':''}">${c}반 (${d.students.filter(s=>s.cls===c).length})</button>`).join('')}</div>
       <span style="margin-left:auto"></span><button class="btn small ghost" id="cp-tsv">📋 표 복사 (엑셀 붙여넣기)</button><button class="btn small ghost" id="dl-csv">⬇ CSV 저장</button></div>
     <div style="overflow:auto"><table class="tb"><tr><th></th><th>반</th><th>학번</th><th>닉네임</th>${STAGE_COLS.map(c=>`<th>${c[1]}</th>`).join('')}<th>⭐XP</th><th>📖탐험</th><th>📌게시</th><th>❤️/✍️</th><th>🐾반려</th><th>💰코인</th><th>배지</th><th>칭찬</th><th>마지막 접속</th><th>관리</th></tr>
@@ -2131,6 +2147,10 @@ async function status(){
     <p class="hint">★ = 받은 별 · ⚠️ = 코인을 몰래 바꾸려 한 기록(자동으로 되돌렸어요) · 🟢 = 5분 안에 저장한 학생 · 🔑 비밀번호를 잊은 학생은 초기화하면 다음 로그인 때 새 비밀번호를 정해요.</p></div>`;
     $$('.filters button').forEach(b=>b.onclick=()=>{T.cls=b.dataset.c;draw();});
     $$('[data-dev]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setDev',code:T.room,mode:b.dataset.dev});d.room.dev=r.dev;toast(r.dev==='open'?'🔓 개발자 도구를 풀었어요. 학생이 새로고침하면 적용돼요':'🔒 개발자 도구를 다시 막았어요. 학생이 새로고침하면 적용돼요','good');$$('[data-dev]').forEach(x=>x.classList.toggle('ghost',x.dataset.dev!==r.dev));}catch(e){toast('❌ '+e.message,'bad');}});
+    {const go=$('#td-go');if(go)go.onclick=async()=>{const cls=$$('.td-c input:checked').map(x=>x.value);if(!cls.length){toast('반을 골라 주세요.','bad');return;}const text=$('#td-t').value.trim();if(!text){toast('할 일을 써 주세요.','bad');return;}
+      go.disabled=true;try{const r=await adminApi({action:'setTodo',code:T.room,classes:cls,text,mins:+$('#td-m').value});d.room.todo=r.todo;toast(`📋 ${cls.join(', ')}반에 보냈어요! ${$('#td-m').value}분 동안 떠요.`,'good');draw();}catch(e){go.disabled=false;toast('❌ '+e.message,'bad');}};
+      $$('[data-tdoff]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setTodo',code:T.room,classes:[b.dataset.tdoff],off:true});d.room.todo=r.todo;toast('껐어요.','good');draw();}catch(e){toast('❌ '+e.message,'bad');}});
+      $$('[data-tdadd]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setTodo',code:T.room,classes:[b.dataset.tdadd],add:15});d.room.todo=r.todo;toast('15분 늘렸어요.','good');draw();}catch(e){toast('❌ '+e.message,'bad');}});}
     $$('[data-play]').forEach(b=>b.onclick=async()=>{try{const r=await adminApi({action:'setPlay',code:T.room,mode:b.dataset.play});d.room.play=r.play;toast({auto:'🌱 6단계를 마친 학생만 「도담이 오락실」에 들어가요.',open:'✅ 모든 학생이 「도담이 오락실」에 들어갈 수 있어요.',closed:'🔒 「도담이 오락실」를 닫았어요.'}[r.play],'good');draw();}catch(e){toast('❌ '+e.message,'bad');}});
     const rowsOf=L=>[['반','학번','닉네임',...STAGE_COLS.map(c=>c[1]),'경험치','탐험 완료','탐험 별','게시 버전','받은 하트','받은 칭찬','반려동물','코인','배지','칭찬코인','방이름','중요한 조건','좋은 점','보완할 점','자기평가1','자기평가2']].concat(L.map(s=>[s.cls,s.sid,s.nick,...s.stars,s.xp,s.exn||0,s.exs||0,s.pubv||0,s.hearts||0,(s.cmts||[]).filter(c=>!c.h).map(c=>c.t).join(' / '),s.pet?`${s.pet.n} Lv.${s.pet.lv} 행복도 ${s.pet.hap}%`:'',s.coins,s.badges,s.bonus,s.s6&&s.s6.roomName||'',s.s6&&s.s6.cond||'',s.s6&&s.s6.good||'',s.s6&&s.s6.bad||'',s.s6&&s.s6.ev1||'',s.s6&&s.s6.ev2||'']));
     const fullList=async()=>{const r=await adminApi({action:'teacher',code:T.room,full:true});const ids=new Set(list.map(s=>s.sid));return r.students.filter(s=>ids.has(s.sid));};
