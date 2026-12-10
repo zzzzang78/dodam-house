@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796868714">
+<meta name="dodam-build" content="1796869215">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -931,6 +931,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .ov-sum .tb.ov-add{background:#effaf2;border-color:#6cc08b;color:#2e7d4f;font-weight:800}
 .rtabs .rt-x{margin-left:6px;font-size:11px;opacity:.35;border-radius:8px;padding:0 4px}.rtabs button:hover .rt-x{opacity:.8}.rtabs .rt-x:hover,.rtabs .rt-x[data-sure='1']{opacity:1;background:#e53935;color:#fff}
 .ov-h{position:relative}.ov-del{position:absolute;right:4px;top:2px;border:none;background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;padding:2px 6px;opacity:.7}.ov-del:hover,.ov-del[data-sure='1']{opacity:1;background:#e53935;color:#fff}
+.pe-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pe-3{position:relative}.pe-3t{position:absolute;left:6px;top:4px;z-index:1;font-size:11px;font-weight:800;background:rgba(255,255,255,.85);border-radius:8px;padding:1px 6px;color:#6d5c52}
 </style>
 </head>
 <body>
@@ -1601,7 +1602,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796868714;
+const BUILD_ID=1796869215;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -7148,10 +7149,15 @@ function renderPeers(){
       if(sortBy==='pop')ws.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||(x.t&&y.t?vo(x)-vo(y):0)||(isMe(y)?1:0)-(isMe(x)?1:0)||(y.hearts||0)-(x.hearts||0));else ws.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||(x.t&&y.t?vo(x)-vo(y):0)||(isMe(y)?1:0)-(isMe(x)?1:0));
       const mine=list.find(isMe);
       $('#pe-body').innerHTML=`<div class="pe-sort"><button class="btn small ${sortBy==='pop'?'':'ghost'}" data-s="pop">❤️ 인기순</button><button class="btn small ${sortBy==='cls'?'':'ghost'}" data-s="cls">🏫 반·이름순</button><span class="hint">${mine&&mine.hide?'🙈 선생님이 내 방을 친구들에게서 숨겼어요. 선생님께 여쭤 보세요.':!mine||!mine.s6?'📌 6단계에서 <b>친구들 방에 게시</b>를 누르면 내 방도 여기에 나와요.':''}</span></div>`+
-        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''} ${s.t?'t-ex':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${s.t?'<span class="top3 tex">👩‍🏫 선생님 예시</span>':''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>${s.v?`<span class="vtag">📁 ${esc(s.v)}안${s.vlabel?' · '+esc(s.vlabel):''}</span> `:''}「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?` <button class="btn ghost small" data-ed="${i}">✏️ 제목·한마디 수정</button>`:` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
+        (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''} ${s.t?'t-ex':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${s.t?'<span class="top3 tex">👩‍🏫 선생님 예시</span>':''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>${s.v?`<span class="vtag">📁 ${esc(s.v)}안${s.vlabel?' · '+esc(s.vlabel):''}</span> `:''}「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?` <button class="btn ghost small" data-ed="${i}">✏️ 제목·한마디 수정</button>`:` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
       $$('#pe-body [data-s]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;draw();});
       const aft=x=>()=>{if(x.v){const o=data.students.find(q=>q.hid===x.hid);if(o&&x.v!=='A'&&o.s6&&o.s6.vers&&o.s6.vers[0].v!==x.v){o.vc=o.vc||{};o.vstk=o.vstk||{};o.vmy=o.vmy||{};o.vc[x.v]=x.cmts;o.vstk[x.v]=x.stk;o.vmy[x.v]=x.myStk;}else if(o){o.cmts=x.cmts;o.stk=x.stk;o.myStk=x.myStk;}}draw();};
-      $$('#pe-body .pe-c').forEach((el,i)=>{el.appendChild(peerThumb(ws[i].s6,420,300));el.onclick=()=>peerBig(ws[i],aft(ws[i]));});
+      const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);en.target._go&&en.target._go();}}),{rootMargin:'200px'}):null;
+      $$('#pe-body .pe-c').forEach((el,i)=>{const w=ws[i].s6,R=w.rooms&&w.rooms.length?w.rooms:[{name:w.space,room:w.room,items:w.items}],r=R.slice().sort((a,b)=>(b.items||[]).length-(a.items||[]).length)[0];
+        el.innerHTML='<div class="pe-two"><div class="pe-p"></div><div class="pe-3"><span class="pe-3t">🧊 3D'+(R.length>1?' · '+esc(r.name||''):'')+'</span></div></div>';$('.pe-p',el).appendChild(peerThumb(w,320,240));
+        const box=$('.pe-3',el),cv=document.createElement('canvas');cv.style.cssText='width:100%;border:1px solid #e3dff0;border-radius:10px;display:block;aspect-ratio:4/3';box.appendChild(cv);
+        box._go=()=>{try{if(r&&r.room)render3D(cv,r.room,(r.items||[]).filter(it=>FURN[it.type]),{yaw:-0.6,pitch:0.85,zoom:1},[320,240]);}catch(e){}};if(io)io.observe(box);else box._go();
+        el.onclick=()=>peerBig(ws[i],aft(ws[i]));});
       $$('#pe-body [data-k]').forEach(b=>b.onclick=()=>peerBig(ws[+b.dataset.k],aft(ws[+b.dataset.k])));
       $$('#pe-body .heart-btn').forEach(b=>b.onclick=()=>peerHeart(ws[+b.dataset.h],b,()=>draw()));
       $$('#pe-body [data-ed]').forEach(b=>b.onclick=()=>editPost(ws[+b.dataset.ed],()=>load()));
