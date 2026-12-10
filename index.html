@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796864659">
+<meta name="dodam-build" content="1796864999">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -909,6 +909,8 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .s6-top .s6-quick{display:flex;flex-direction:row;gap:5px}.s6-top .s6-quick>div{flex:1 1 0!important}.s6-top .s6-quick .btn{height:34px!important;width:100%;border-radius:10px;padding:4px 6px;font-size:13px}
 .s6-top .s6-quick .pet-card{height:34px!important;max-width:none!important;width:100%;border-radius:10px}
 .peer-room.t-ex{border:3px solid #b39ddb;background:linear-gradient(180deg,#f6f0ff,#fff)}.top3.tex{background:#7e57c2;color:#fff}
+.cmt-del{border:none;background:none;cursor:pointer;font-size:13px;margin-left:6px;opacity:.6;font-family:inherit}.cmt-del:hover{opacity:1}.cmt-del[data-sure='1']{color:#e53935;opacity:1;font-weight:700}
+.tb.lt-tg.dark{background:#283056;color:#ffe08a;border-color:#1b2140}
 </style>
 </head>
 <body>
@@ -1377,6 +1379,8 @@ function doorDraw1(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi
     const lp=d.pos+(sp-d.pos)*.55;s+=`<line x1="${at(lp,6)[0]}" y1="${at(lp,6)[1]}" x2="${at(lp+w,6)[0]}" y2="${at(lp+w,6)[1]}" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>`;
     const m=at(d.pos+w/2,20);s+=`<text x="${m[0]}" y="${m[1]+4}" font-size="13" text-anchor="middle" fill="#8d6e63">↔</text>`;}
   return s;}
+const isLightT=t=>/lamp|neon|ledstrip|candle|lantern|fairy|ledmirror|moon/.test(t)&&!!FURN[t];
+const lightCol=it=>{const t=it.type;return /neon/.test(t)?0xff6ec7:t==='ledstrip'?0xb388ff:t==='starlamp'||t==='moon'?0x9fb8ff:t==='lavalamp'?0xff7043:0xffc27a;};
 function partRects(it,r){const f=FURN[it.type];if(!f||!f.gapW)return[r];const g=f.gapW;if(r.w>=r.h){const s=(r.w-g)/2;return[{x:r.x,y:r.y,w:s,h:r.h},{x:r.x+s+g,y:r.y,w:s,h:r.h}];}const s=(r.h-g)/2;return[{x:r.x,y:r.y,w:r.w,h:s},{x:r.x,y:r.y+s+g,w:r.w,h:s}];}
 function interP(a,ra,b,rb){const A=partRects(a,ra),B=partRects(b,rb);return A.some(p=>B.some(q=>inter(p,q)));}
 function analyze(room,items){
@@ -1577,7 +1581,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796864659;
+const BUILD_ID=1796864999;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -2870,7 +2874,7 @@ const FB_API={
       if(ex.ph&&ex.ph!==ph)throw new Error('비밀번호가 틀렸어요. 잊어버렸다면 선생님께 초기화를 부탁하세요.');
       const up={last:now};if(!ex.ph)up.ph=ph;await a.update(path,up);
       await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{last:now,hasPin:true}}},true);
-      const bdm=await a.get('rooms/'+r.code+'/board/main')||{},myh=await fbHid(r.code,sid),hearts=Object.values((bdm.h||{})[myh]||{}).filter(v=>v===true).length,stks=Object.values((bdm.k||{})[myh]||{}).filter(Boolean).length,cmd=await a.get('rooms/'+r.code+'/board/c_'+myh),cmts=cmd&&cmd.c?Object.values(cmd.c).filter(x=>x&&x.t&&!x.h).length:0;
+      const bdm=await a.get('rooms/'+r.code+'/board/main')||{},myh=await fbHid(r.code,sid),hearts=Object.values((bdm.h||{})[myh]||{}).filter(v=>v===true).length,stks=Object.values((bdm.k||{})[myh]||{}).filter(Boolean).length,cmds=await Promise.all(['','vB','vC','vD','vE'].map(x=>a.get('rooms/'+r.code+'/board/c_'+myh+x))),cmts=cmds.reduce((n,cmd)=>n+(cmd&&cmd.c?Object.values(cmd.c).filter(x=>x&&x.t&&!x.h).length:0),0);
       return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{},isT:r.tsid===sid,hearts,stks,cmts},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait,dev:r.dev,tdodam:await fbTDodam(a,r,sid)}};
     }
     const nick=String(b.nick||'').trim();if(!nick)return{ok:false,need:'nick'};if(nick.length>10)throw new Error('닉네임은 10글자 이하로 써 주세요.');
@@ -2919,7 +2923,8 @@ const FB_API={
     out.forEach(s=>{const kk=K[s.hid]||{};s.stk={};Object.keys(kk).forEach(g=>{const v=String(kk[g]||'');if(v)s.stk[v]=(s.stk[v]||0)+1;});s.myStk=meH?String(kk[meH]||''):'';s.hide=!!X[s.hid];});
     if(b.works){
       let W={},CM={};try{(await a.list('rooms/'+r.code+'/board')).forEach(d=>{const id=String(d.id);if(id.indexOf('w_')===0){const w=fbParse(d.w);if(w)W[id.slice(2)]=w;}else if(id.indexOf('c_')===0)CM[id.slice(2)]=d.c||{};});}catch(e){}
-      out.forEach(s=>{const c=CM[s.hid]||{};s.cmts=Object.keys(c).filter(f=>c[f]&&c[f].t&&!c[f].h).map(f=>({t:c[f].t,k:c[f].k||'',n:c[f].n||'',cl:c[f].cl||'',ts:c[f].ts||0,mine:f===meH})).sort((x,y)=>y.ts-x.ts);});
+      const cl=c=>Object.keys(c).filter(f=>c[f]&&c[f].t&&!c[f].h).map(f=>({t:c[f].t,k:c[f].k||'',n:c[f].n||'',cl:c[f].cl||'',ts:c[f].ts||0,mine:f===meH,f})).sort((x,y)=>y.ts-x.ts);
+      out.forEach(s=>{s.cmts=cl(CM[s.hid]||{});s.vc={};s.vstk={};s.vmy={};['B','C','D','E'].forEach(v=>{const key=s.hid+'v'+v;if(CM[key])s.vc[v]=cl(CM[key]);const kk=K[key];if(kk){const o={};Object.keys(kk).forEach(g=>{const x=String(kk[g]||'');if(x)o[x]=(o[x]||0)+1;});s.vstk[v]=o;s.vmy[v]=meH?String(kk[meH]||''):'';}});});
       const legacy=out.filter(s=>!W[s.hid]&&s.stars[6]>0);
       for(let i=0;i<legacy.length;i+=10)await Promise.all(legacy.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;if(w)W[s.hid]=fbWork(w);}));
       out.forEach(s=>{const w=W[s.hid];if(w&&fbWorkN(w)&&(!s.hide||s.hid===meH)){s.s6=w;if(w.vers){s.vh={};w.vers.forEach(v=>{if(!v.v||v.v==='A')return;const hh=HH[s.hid+'v'+v.v]||{};s.vh[v.v]={n:Object.keys(hh).filter(x=>hh[x]===true).length,mine:!!meH&&hh[meH]===true};});}}});}
@@ -2941,8 +2946,8 @@ const FB_API={
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
     if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
-    const me=await fbHid(r.code,sid),tid=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
-    if(!tid||tid===me)throw new Error('내 방에는 스티커를 붙일 수 없어요.');
+    const me=await fbHid(r.code,sid),tid0=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14),vv=/^[B-E]$/.test(String(b.v||''))?String(b.v):'',tid=tid0+(vv?'v'+vv:'');
+    if(!tid0||tid0===me)throw new Error('내 방에는 스티커를 붙일 수 없어요.');
     const kid=String(b.id||'').replace(/[^a-z]/g,'').slice(0,10);
     if(b.txt!==undefined){const t=fbCleanTxt(b.txt);if(t&&fbBadWord(t))throw new Error('친구가 기분 나쁠 수 있는 말이 있어요. 고운 말로 다시 써 주세요.');
       if(t&&/\d{3,4}[- ]?\d{4}/.test(t))throw new Error('전화번호 같은 개인 정보는 쓸 수 없어요.');
@@ -2950,10 +2955,19 @@ const FB_API={
       await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[me]:t?1:0}}},true);}
     await a.set('rooms/'+r.code+'/board/main',{k:{[tid]:{[me]:kid}}},true);return{ok:true};
   },
+  delCmt:async(b,a)=>{ // 내 방에 달린 칭찬 지우기 (방 주인)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    const me=await fbHid(r.code,sid),vv=/^[B-E]$/.test(String(b.v||''))?String(b.v):'',tid=me+(vv?'v'+vv:''),from=String(b.from||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
+    if(!from)throw new Error('칭찬을 찾을 수 없어요.');
+    await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:null}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:0}}},true);return{ok:true};
+  },
   hideCmt:async(b,a)=>{ // 선생님: 칭찬 한 줄 숨기기/다시 보이기
     await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
-    const tid=await fbHid(r.code,String(b.sid||'')),from=String(b.from||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
+    const vv=/^[B-E]$/.test(String(b.v||''))?String(b.v):'',tid=(await fbHid(r.code,String(b.sid||'')))+(vv?'v'+vv:''),from=String(b.from||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
     const d=await a.get('rooms/'+r.code+'/board/c_'+tid);if(!d||!d.c||!d.c[from])throw new Error('칭찬을 찾을 수 없어요.');
+    if(b.del){await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:null}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:0}}},true);return{ok:true};}
     await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:Object.assign({},d.c[from],{h:!!b.on})}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:b.on?0:1}}},true);return{ok:true};
   },
   playState:async(b,a)=>{const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');return{ok:true,play:r.play||'auto'};},
@@ -2981,7 +2995,7 @@ const FB_API={
     }
     {const bd=await a.get('rooms/'+r.code+'/board/main')||{},X=bd.x||{},HH=bd.h||{},MS=bd.ms||{};let CMS={};if(b.full)try{(await a.list('rooms/'+r.code+'/board')).forEach(d=>{const id=String(d.id);if(id.indexOf('c_')===0)CMS[id.slice(2)]=d.c||{};});}catch(e){}const CC=bd.cc||{};
     const HID={};await Promise.all(students.map(async x=>{HID[x.sid]=await fbHid(r.code,x.sid);}));const NICK={};students.forEach(x=>{NICK[HID[x.sid]]=x;});
-    students.forEach(x=>{const c=CMS[HID[x.sid]]||{};x.cmts=Object.keys(c).filter(f=>c[f]&&c[f].t).map(f=>({from:f,t:c[f].t,n:c[f].n,cl:c[f].cl,ts:c[f].ts,h:!!c[f].h,fsid:NICK[f]?NICK[f].sid:''}));x.cmtN=Object.values(CC[HID[x.sid]]||{}).filter(v=>v===1).length;});
+    students.forEach(x=>{x.cmts=[];x.cmtN=0;['','B','C','D','E'].forEach(v=>{const key=HID[x.sid]+(v?'v'+v:''),c=CMS[key]||{};Object.keys(c).filter(f=>c[f]&&c[f].t).forEach(f=>x.cmts.push({from:f,v,t:c[f].t,n:c[f].n,cl:c[f].cl,ts:c[f].ts,h:!!c[f].h,fsid:NICK[f]?NICK[f].sid:''}));x.cmtN+=Object.values(CC[key]||{}).filter(q=>q===1).length;});});
     students.forEach(x=>{x.mst={};Object.keys(MS).forEach(k=>{if(k.indexOf(x.sid+'_')===0&&MS[k])x.mst[k.slice(x.sid.length+1)]=MS[k];});});await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
     students.forEach(x=>{if(x.sid===r.tsid)x.isT=true;});students.sort(fbSort);
     return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid,play:r.play,dev:r.dev},students,now:Date.now()};
@@ -3997,7 +4011,7 @@ function createEditor(host,opts){
     <span class="sep"></span><button class="tb" data-a="zin" title="확대">＋</button><button class="tb" data-a="zout" title="축소">－</button><button class="tb" data-a="fit" title="화면에 맞춤">⤢</button><button class="tb" data-a="keys" title="단축키 안내">⌨ 도움말</button>
     <span class="sep"></span><label class="tb chk" title="문에서 각 가구까지 가는 길을 보여 줘요"><input type="checkbox" data-a="path" ${E.showPath?'checked':''}> 👣 동선 보기</label>
     <span class="ed-selinfo"></span><span class="ed-budget" title="이 방 가구 가격 합계"></span>
-    <div class="vt"><button class="tb on" data-v="2d">2D 평면</button><button class="tb" data-v="3d">3D 보기</button></div></div>
+    <div class="vt"><button class="tb lt-tg" data-a="light" title="방 천장 불을 켜고 꺼요 (무드등·스탠드만 켜 보기)">💡 불 끄기</button><button class="tb on" data-v="2d">2D 평면</button><button class="tb" data-v="3d">3D 보기</button></div></div>
     <div class="ed-style" hidden></div>
     <div class="ed-stage" data-drop="1" data-editor="1"><svg class="ed-svg" tabindex="0"></svg><canvas class="ed-3d" hidden></canvas><div class="ed-help">드래그: 가구 이동 · 휠: 확대/축소 · 빈 곳 드래그: 화면 이동 · 우클릭: 메뉴 · 더블클릭: 회전</div></div></div>`;
   const svg=$('.ed-svg',host),cv=$('.ed-3d',host),help=$('.ed-help',host);
@@ -4026,6 +4040,7 @@ function createEditor(host,opts){
     s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="url(#fp)"/>`;
     let gl='';for(let x=10;x<W;x+=10)gl+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#000" stroke-opacity="${x%50?0.035:0.09}" stroke-width="${x%50?0.5:0.8}"/>`;for(let y=10;y<H;y+=10)gl+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#000" stroke-opacity="${y%50?0.035:0.09}" stroke-width="${y%50?0.5:0.8}"/>`;s+=gl;
     if(E.room.light==='warm')s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#ffb347" opacity=".08"/>`;else s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#9fd3ff" opacity=".07"/>`;
+    if(E.room.dark){s+=`<defs><radialGradient id="lglow"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></radialGradient></defs><clipPath id="lclip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath><rect x="0" y="0" width="${W}" height="${H}" fill="#0d1233" opacity=".55"/><g clip-path="url(#lclip)">`;E.items.filter(i=>isLightT(i.type)).forEach(i=>{const r=rectOf(i);s+=`<circle cx="${r.x+r.w/2}" cy="${r.y+r.h/2}" r="${FURN[i.type].float?110:140}" fill="url(#lglow)"/>`;});s+='</g>';}
     // 창문
     E.room.windows.forEach(w=>{const r=ob.band(w.wall,w.pos,w.width);s+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#cdeeff" stroke="#4a9fd8" stroke-width="2"/>`;
       const c=pointOnWall(E.room,w.wall,w.pos+w.width/2,-26);s+=`<text x="${c[0]}" y="${c[1]+4}" font-size="11" text-anchor="middle" fill="#3b7fb0" font-weight="700">창문</text>`;});
@@ -4183,6 +4198,7 @@ function createEditor(host,opts){
       else if(b.dataset.sz){const st=FURN[it2.type].rug?SZ_RUG:SZ_STEPS,i=Math.max(0,st.indexOf(szOf(it2)))+(+b.dataset.sz),n=st[clamp(i,0,st.length-1)];if(n===1)delete it2.sz;else it2.sz=n;clampIt(it2);}
       commit();};}
   // 툴바
+  const ltUI=()=>{const b=$('.lt-tg',host);if(b){b.textContent=E.room.dark?'🌙 불 켜기':'💡 불 끄기';b.classList.toggle('dark',!!E.room.dark);}};ltUI();
   $$('.ed-tools [data-a]',host).forEach(b=>{
     if(b.dataset.a==='path'){b.onchange=()=>{E.showPath=b.checked;render();};return;}
     b.onclick=()=>{const it=selItem();const a=b.dataset.a;
@@ -4190,6 +4206,7 @@ function createEditor(host,opts){
       if(a==='rot')rotate(it);if(a==='dup')dup(it);if(a==='del')del(it);if(a==='undo')undo();if(a==='redo')redo();
       if(a==='zin'){if(E.view==='3d'){E.v3.zoom=clamp(E.v3.zoom*1.15,0.6,3);draw3D();}else{E.zoom=clamp(E.zoom*1.2,0.5,4);render();}}
       if(a==='zout'){if(E.view==='3d'){E.v3.zoom=clamp(E.v3.zoom/1.15,0.6,3);draw3D();}else{E.zoom=clamp(E.zoom/1.2,0.5,4);render();}}
+      if(a==='light'){E.room.dark=!E.room.dark;ltUI();commit();if(E.view==='3d')draw3D();toast(E.room.dark?'🌙 천장 불을 껐어요. 무드등·스탠드·LED만 빛나요!':'💡 불을 켰어요.');}
       if(a==='keys'){const kb=document.getElementById('btn-keys');kb&&kb.click();}if(a==='fit'){E.zoom=1;E.pan=[0,0];E.v3.zoom=1;render();}};
   });
   $$('.ed-tools [data-v]',host).forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -4216,7 +4233,7 @@ function createEditor(host,opts){
   render();
   return{E,render,addItem,setView,
     get items(){return E.items;},
-    setRoom(room){E.room=room;E.items.forEach(clampIt);render();},
+    setRoom(room){E.room=room;E.items.forEach(clampIt);ltUI();render();},
     setItems(arr){pushUndo();E.items.length=0;arr.forEach(a=>E.items.push({...a}));E.sel=null;commit();},
     clientToRoom:(x,y)=>toPt(x,y),
     destroy(){document.removeEventListener('keydown',onKey);window.removeEventListener('resize',onResize);hideCtx();}};
@@ -5353,6 +5370,11 @@ function buildRoom(room,items){
   items.forEach(it=>{const f=FURN[it.type];if(!f)return;const proto=modelFor(it.type,fixCol(it.col)||(typeof toneColor==='function'?toneColor(it):null),it.pat,it);const g=proto.clone(true);const rot=((it.rot||0)%4+4)%4,[ew,eh]=effDims({...it,rot:0}).map((v,i)=>rot%2?effDims({...it,rot:0})[1-i]:v),sz=szOf(it);
     g.rotation.y=-rot*Math.PI/2-(it.ang||0)*Math.PI/180;if(sz!==1)g.scale.setScalar(sz);g.position.set((it.x+ew/2)*M,((f.float?Math.max(5,(f.zb||0)-(sz-1)*(f.z-(f.zb||0))/2):(f.zb||0)*sz)+(typeof baseOf==='function'?baseOf(it,items):0))*M,(it.y+eh/2)*M);
     if(f.rug)g.traverse(o=>{if(o.isMesh){o.castShadow=false;}});S.itemsG.add(g);});
+  if(room.dark){ /* 🌙 방 불 끄기: 큰 조명은 어둡게, 무드등·스탠드만 은은하게 */
+    sc.traverse(o=>{if(o.isLight&&!o.isPointLight)o.intensity*=o.isHemisphereLight?.09:.03;});
+    let n=0;items.forEach(it=>{if(n>=10||!isLightT(it.type))return;const f=FURN[it.type],r=rectOf(it),sz=szOf(it);const top=((f.float?(f.z||100):(f.z||60)*sz)+(typeof baseOf==='function'?baseOf(it,items):0))*M;
+      const pl=new T3.PointLight(lightCol(it),4.5,f.float?3.4:4.2,1.4);pl.position.set((r.x+r.w/2)*M,Math.max(.15,top-.05),(r.y+r.h/2)*M);sc.add(pl);n++;});
+  }
   return S;
 }
 function getTR(){
@@ -5361,7 +5383,7 @@ function getTR(){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();_tr=null;});
   return _tr={r,cv,cache:new Map()};
 }
-function sceneKey(room,items){return JSON.stringify([room.W,room.H,room.floor,room.wall,room.wpat,room.wdeco,room.light,room.door,room.doors2||[],room.windows,room.outlets,room.switches,items.map(i=>[i.type,i.x,i.y,i.rot||0,i.ang||0,i.col||0,i.pat||0,i.sz||1,i.v&&i.v.tone||0,i.spec||0,i.sty||0,i.tex||0])]);}
+function sceneKey(room,items){return JSON.stringify([room.W,room.H,room.floor,room.wall,room.wpat,room.wdeco,room.light,room.dark?1:0,room.door,room.doors2||[],room.windows,room.outlets,room.switches,items.map(i=>[i.type,i.x,i.y,i.rot||0,i.ang||0,i.col||0,i.pat||0,i.sz||1,i.v&&i.v.tone||0,i.spec||0,i.sty||0,i.tex||0])]);}
 function render3D(cv,room,items,view,size){
   if(!T3||!_gl3ok)return render3DOld(cv,room,items,view,size);
   try{return render3DT(cv,room,items,view,size);}catch(e){console.warn('3D 렌더 실패, 기본 3D로 전환',e);_gl3ok=false;return render3DOld(cv,room,items,view,size);}
@@ -6944,7 +6966,7 @@ async function peerSticker(s,id,after){
   if(isMe(s)){toast('내 방에는 스티커를 붙일 수 없어요.');return;}
   const old=s.myStk||'';const nid=old===id?'':id;s.stk=s.stk||{};
   if(old){s.stk[old]=Math.max(0,(s.stk[old]||1)-1);if(!s.stk[old])delete s.stk[old];}if(nid)s.stk[nid]=(s.stk[nid]||0)+1;s.myStk=nid;after&&after();
-  try{const r=await api({action:'sticker',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,id:nid});if(!r.ok)throw new Error(r.err);if(nid)toast('스티커를 붙였어요! 아래에 <b>칭찬 한 줄</b>도 써 주세요 ✍️');}
+  try{const r=await api({action:'sticker',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,id:nid,v:s.v&&s.v!=='A'?s.v:''});if(!r.ok)throw new Error(r.err);if(nid)toast('스티커를 붙였어요! 아래에 <b>칭찬 한 줄</b>도 써 주세요 ✍️');}
   catch(e){toast('스티커를 저장하지 못했어요: '+esc(e.message),'bad');}
 }
 /* 칭찬 한 줄: 왜 좋은지 근거를 써요 (나쁜 말은 걸러져요) */
@@ -6952,7 +6974,7 @@ async function peerComment(s,txt,after){
   if(isMe(s))return;txt=String(txt||'').replace(/\s+/g,' ').trim().slice(0,60);
   if(txt&&txt.length<5){toast('조금 더 자세히 써 주세요. (5글자 이상)','bad');return false;}
   const bw=typeof fbBadWord==='function'?fbBadWord(txt):'';if(bw){toast('친구가 기분 나쁠 수 있는 말이 있어요. 고운 말로 다시 써 주세요. 🙏','bad');return false;}
-  try{const r=await api({action:'sticker',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,id:s.myStk||'',txt});if(!r.ok)throw new Error(r.err);
+  try{const r=await api({action:'sticker',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,target:s.hid,id:s.myStk||'',txt,v:s.v&&s.v!=='A'?s.v:''});if(!r.ok)throw new Error(r.err);
     s.cmts=(s.cmts||[]).filter(c=>!c.mine);if(txt)s.cmts.unshift({t:txt,k:s.myStk||'',n:S.nick||'',cl:String(SESSION.cls),ts:Date.now(),mine:true});
     if(txt){S.cmtGiven=S.cmtGiven||{};S.cmtGiven[s.hid]=1;const n=Object.keys(S.cmtGiven).length;
       if(n>=3&&!S.stkBonus&&!S.teacher){S.stkBonus=1;S.coins=(S.coins||0)+30;save();renderHeader();toast('✍️ 친구 방 3곳에 칭찬 한 줄을 남겼어요! 💰 +30 코인','good');confetti();}
@@ -6960,7 +6982,7 @@ async function peerComment(s,txt,after){
     else toast('칭찬 한 줄을 지웠어요.');after&&after();return true;}
   catch(e){toast(esc(e.message),'bad');return false;}
 }
-function cmtHTML(s,max){const L=(s.cmts||[]).slice(0,max||99);if(!L.length)return '';return `<div class="cmt-list">${L.map(c=>`<div class="cmt ${c.mine?'mine':''}">${STK[c.k]?STK[c.k][0]+' ':''}<b>${esc(c.cl)}반 ${esc(c.n)}</b> ${esc(c.t)}</div>`).join('')}${(s.cmts||[]).length>L.length?`<div class="hint">…칭찬 ${(s.cmts||[]).length-L.length}개 더</div>`:''}</div>`;}
+function cmtHTML(s,max,del){const L=(s.cmts||[]).slice(0,max||99);if(!L.length)return '';return `<div class="cmt-list">${L.map((c,i)=>`<div class="cmt ${c.mine?'mine':''}">${STK[c.k]?STK[c.k][0]+' ':''}<b>${esc(c.cl)}반 ${esc(c.n)}</b> ${esc(c.t)}${del&&(c.mine||isMe(s))?`<button class="cmt-del" data-cdel="${i}" title="${c.mine?'내가 쓴 칭찬 지우기':'내 방에 달린 칭찬 지우기'}">🗑</button>`:''}</div>`).join('')}${(s.cmts||[]).length>L.length?`<div class="hint">…칭찬 ${(s.cmts||[]).length-L.length}개 더</div>`:''}</div>`;}
 function hearts_fx(el){if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();for(let i=0;i<5;i++){const h=document.createElement('div');h.className='heart-fly';h.textContent='❤️';h.style.left=(r.left+r.width/2+(i-2)*10)+'px';h.style.top=r.top+'px';h.style.animationDelay=(i*60)+'ms';document.body.appendChild(h);setTimeout(()=>h.remove(),1200);}}
 function peerBig(s,after){
   let mode='2d',ri=0,vi=0;const W0=s.s6,V=W0.vers&&W0.vers.length>1?W0.vers:null;let w=V?V[0]:W0,R=w.rooms||[{name:w.space,room:w.room,items:w.items}];
@@ -6971,7 +6993,7 @@ function peerBig(s,after){
     <div id="pb-c"></div>${stkHTML(s)}
     ${isMe(s)?'':`<div class="stk-pick"><b>💬 칭찬 스티커 붙이기</b> <small class="hint">하나만 고를 수 있어요 · 다시 누르면 떼요</small><div>${Object.entries(STK).map(([k,v])=>`<button class="stk-b ${s.myStk===k?'on':''}" data-k="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
       <div class="cmt-in"><b>✍️ 칭찬 한 줄</b> <small class="hint">어디가 왜 좋은지 써 주세요 (예: 침대를 창가에 둬서 아침 햇살이 잘 들 것 같아요) · 60자</small><div style="display:flex;gap:6px;margin-top:4px"><input id="cm-t" maxlength="60" value="${esc(((s.cmts||[]).find(c=>c.mine)||{}).t||'')}" placeholder="친구가 들으면 기분 좋은 칭찬을 써 봐요" style="flex:1;padding:7px 10px;border:2px solid var(--line);border-radius:10px;font:inherit"><button class="btn small" id="cm-ok">남기기</button></div></div></div>`}
-    ${(s.cmts||[]).length?`<div class="sec-title" style="margin-top:10px">✍️ 친구들의 칭찬 ${(s.cmts||[]).length}개</div>${cmtHTML(s)}`:isMe(s)?'<p class="hint">아직 받은 칭찬 한 줄이 없어요.</p>':''}
+    ${(s.cmts||[]).length?`<div class="sec-title" style="margin-top:10px">✍️ 친구들의 칭찬 ${(s.cmts||[]).length}개</div>${cmtHTML(s,0,true)}`:isMe(s)?'<p class="hint">아직 받은 칭찬 한 줄이 없어요.</p>':''}
     <div class="m-actions"><button class="heart-btn big ${s.mine?'on':''}" id="pb-heart">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button><button class="btn ghost" id="pb-close">닫기</button></div></div>`;
   const show=()=>{modal(html(),{wide:true});const box=$('#pb-c');
     if(mode==='2d')box.appendChild(peerThumb(w,760,540));
@@ -6985,6 +7007,9 @@ function peerBig(s,after){
     $$('.pb-tabs [data-r]').forEach(b=>b.onclick=()=>{ri=b.dataset.r==='all'?'all':+b.dataset.r;show();});
     $$('[data-vi]').forEach(b=>b.onclick=()=>{setV(+b.dataset.vi);show();});
     $$('.stk-b').forEach(b=>b.onclick=()=>peerSticker(s,b.dataset.k,show));
+    $$('[data-cdel]').forEach(b=>b.onclick=async()=>{const c=(s.cmts||[])[+b.dataset.cdel];if(!c)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='지울까요? 한 번 더';return;}
+      if(c.mine&&!isMe(s)){await peerComment(s,'',()=>{show();after&&after();});return;}
+      try{const r=await api({action:'delCmt',code:SESSION.room,sid:SESSION.sid,pin:SESSION.pin,from:c.f,v:s.v&&s.v!=='A'?s.v:''});if(!r.ok)throw new Error(r.err);s.cmts=s.cmts.filter(x=>x!==c);toast('🗑 칭찬을 지웠어요.');show();after&&after();}catch(e){toast(esc(e.message),'bad');}});
     {const cb=$('#cm-ok'),ci=$('#cm-t');if(cb){const go=async()=>{cb.disabled=true;const ok=await peerComment(s,ci.value,show);if(!ok&&$('#cm-ok'))$('#cm-ok').disabled=false;};cb.onclick=go;ci.onkeydown=e=>{if(e.key==='Enter')go();};}}
     $('#pb-close').onclick=()=>{closeModal();after&&after();};
     $('#pb-heart').onclick=()=>{peerHeart(s,$('#pb-heart'),()=>{const b=$('#pb-heart');if(b){b.className='heart-btn big'+(s.mine?' on':'');b.innerHTML=(s.mine?'❤️':'🤍')+' <span>'+(s.hearts||0)+'</span>';}});};};
@@ -7030,7 +7055,7 @@ function renderPeers(){
       const x=s=>s.stars.reduce((a,b)=>a+b,0);
       $('#pe-body').innerHTML=list.length?`<div class="dodam-grid">${list.slice().sort((a,b)=>(b.t?1:0)-(a.t?1:0)||x(b)-x(a)).map(s=>s.t?`<div class="dodam-card t-card">${dodamSVG(110,s.avatar)}<b>${esc(s.nick)}</b><small>👩‍🏫 선생님 도담이</small></div>`:`<div class="dodam-card ${s.cls===String(SESSION.cls)&&s.nick===S.nick?'me':''}">${dodamSVG(110,s.avatar)}<b>${esc(s.nick)}</b><small>${esc(s.cls)}반 · ⭐ ${x(s)}</small></div>`).join('')}</div>`:'<div class="nb">아직 친구가 없어요.</div>';
     }else{
-      const ws=[];list.filter(s=>s.s6).forEach(s=>{const V=s.s6.vers;if(V&&V.length>1)V.forEach(v=>{const h=v.v==='A'?{n:s.hearts,mine:s.mine}:((s.vh||{})[v.v]||{n:0,mine:false});ws.push({...s,s6:{...v,pet:s.s6.pet,vers:null},v:v.v,vlabel:v.label,hearts:h.n||0,mine:!!h.mine,cmts:v.final||V[0]===v?s.cmts:[]});});else ws.push(s);}); /* A안·B안은 따로 한 장씩 */
+      const ws=[];list.filter(s=>s.s6).forEach(s=>{const V=s.s6.vers;if(V&&V.length>1)V.forEach(v=>{const h=v.v==='A'?{n:s.hearts,mine:s.mine}:((s.vh||{})[v.v]||{n:0,mine:false});const base=V[0]===v||v.v==='A';ws.push({...s,s6:{...v,pet:s.s6.pet,vers:null},v:v.v,vlabel:v.label,hearts:h.n||0,mine:!!h.mine,cmts:base?s.cmts:((s.vc||{})[v.v]||[]),stk:base?s.stk:((s.vstk||{})[v.v]||{}),myStk:base?s.myStk:((s.vmy||{})[v.v]||'')});});else ws.push(s);}); /* A안·B안은 따로 한 장씩 */
       const hs=ws.filter(x=>!x.t&&(x.hearts||0)>0).slice().sort((x,y)=>y.hearts-x.hearts).slice(0,3),rank=new Map(hs.map((x,i)=>[x,i]));
       const vo=x=>x.v?x.v.charCodeAt(0):0;/* 👩‍🏫 선생님 예시는 어느 반을 봐도 맨 위 */
       if(sortBy==='pop')ws.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||(x.t&&y.t?vo(x)-vo(y):0)||(isMe(y)?1:0)-(isMe(x)?1:0)||(y.hearts||0)-(x.hearts||0));else ws.sort((x,y)=>(y.t?1:0)-(x.t?1:0)||(x.t&&y.t?vo(x)-vo(y):0)||(isMe(y)?1:0)-(isMe(x)?1:0));
@@ -7038,8 +7063,9 @@ function renderPeers(){
       $('#pe-body').innerHTML=`<div class="pe-sort"><button class="btn small ${sortBy==='pop'?'':'ghost'}" data-s="pop">❤️ 인기순</button><button class="btn small ${sortBy==='cls'?'':'ghost'}" data-s="cls">🏫 반·이름순</button><span class="hint">${mine&&mine.hide?'🙈 선생님이 내 방을 친구들에게서 숨겼어요. 선생님께 여쭤 보세요.':!mine||!mine.s6?'📌 6단계에서 <b>친구들 방에 게시</b>를 누르면 내 방도 여기에 나와요.':''}</span></div>`+
         (ws.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${ws.map((s,i)=>`<div class="panel peer-room ${isMe(s)?'me':''} ${s.t?'t-ex':''}" style="padding:10px">${rank.has(s)?`<span class="top3">${['🥇','🥈','🥉'][rank.get(s)]} 인기 ${rank.get(s)+1}위</span>`:''}${s.t?'<span class="top3 tex">👩‍🏫 선생님 예시</span>':''}${isMe(s)?'<span class="top3 mine">⭐ 내 방</span>':''}<div class="pe-c" data-i="${i}" title="눌러서 크게 보기"></div><b>${s.v?`<span class="vtag">📁 ${esc(s.v)}안${s.vlabel?' · '+esc(s.vlabel):''}</span> `:''}「${esc(s.s6.roomName||'이름 없는 방')}」</b><div class="hint">${s.t?'👩‍🏫 선생님':esc(s.cls)+'반'} ${esc(s.nick)}${s.s6.roomMeaning?' · '+esc(s.s6.roomMeaning):''}${(s.s6.rooms||[]).length>1?` · 🏠 방 ${s.s6.rooms.length}개`:''}${s.s6.pet&&s.s6.pet.e?` · ${s.s6.pet.e} ${esc(s.s6.pet.n)} Lv.${+s.s6.pet.lv||1}`:''}</div>${stkHTML(s)}${cmtHTML(s,1)}<button class="heart-btn ${s.mine?'on':''}" data-h="${i}">${s.mine?'❤️':'🤍'} <span>${s.hearts||0}</span></button>${isMe(s)?` <button class="btn ghost small" data-ed="${i}">✏️ 제목·한마디 수정</button>`:` <button class="btn ghost small" data-k="${i}">✍️ 칭찬하기${(s.cmts||[]).length?` (${s.cmts.length})`:''}</button>`}</div>`).join('')}</div>`:'<div class="nb">아직 친구들 방에 게시한 친구가 없어요.</div>');
       $$('#pe-body [data-s]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.s;draw();});
-      $$('#pe-body .pe-c').forEach((el,i)=>{el.appendChild(peerThumb(ws[i].s6,420,300));el.onclick=()=>peerBig(ws[i],()=>draw());});
-      $$('#pe-body [data-k]').forEach(b=>b.onclick=()=>peerBig(ws[+b.dataset.k],()=>draw()));
+      const aft=x=>()=>{if(x.v){const o=data.students.find(q=>q.hid===x.hid);if(o&&x.v!=='A'&&o.s6&&o.s6.vers&&o.s6.vers[0].v!==x.v){o.vc=o.vc||{};o.vstk=o.vstk||{};o.vmy=o.vmy||{};o.vc[x.v]=x.cmts;o.vstk[x.v]=x.stk;o.vmy[x.v]=x.myStk;}else if(o){o.cmts=x.cmts;o.stk=x.stk;o.myStk=x.myStk;}}draw();};
+      $$('#pe-body .pe-c').forEach((el,i)=>{el.appendChild(peerThumb(ws[i].s6,420,300));el.onclick=()=>peerBig(ws[i],aft(ws[i]));});
+      $$('#pe-body [data-k]').forEach(b=>b.onclick=()=>peerBig(ws[+b.dataset.k],aft(ws[+b.dataset.k])));
       $$('#pe-body .heart-btn').forEach(b=>b.onclick=()=>peerHeart(ws[+b.dataset.h],b,()=>draw()));
       $$('#pe-body [data-ed]').forEach(b=>b.onclick=()=>editPost(ws[+b.dataset.ed],()=>load()));
     }};

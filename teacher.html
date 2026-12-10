@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796864659">
+<meta name="dodam-build" content="1796864999">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -525,6 +525,8 @@ function doorDraw1(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi
     const lp=d.pos+(sp-d.pos)*.55;s+=`<line x1="${at(lp,6)[0]}" y1="${at(lp,6)[1]}" x2="${at(lp+w,6)[0]}" y2="${at(lp+w,6)[1]}" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>`;
     const m=at(d.pos+w/2,20);s+=`<text x="${m[0]}" y="${m[1]+4}" font-size="13" text-anchor="middle" fill="#8d6e63">↔</text>`;}
   return s;}
+const isLightT=t=>/lamp|neon|ledstrip|candle|lantern|fairy|ledmirror|moon/.test(t)&&!!FURN[t];
+const lightCol=it=>{const t=it.type;return /neon/.test(t)?0xff6ec7:t==='ledstrip'?0xb388ff:t==='starlamp'||t==='moon'?0x9fb8ff:t==='lavalamp'?0xff7043:0xffc27a;};
 function partRects(it,r){const f=FURN[it.type];if(!f||!f.gapW)return[r];const g=f.gapW;if(r.w>=r.h){const s=(r.w-g)/2;return[{x:r.x,y:r.y,w:s,h:r.h},{x:r.x+s+g,y:r.y,w:s,h:r.h}];}const s=(r.h-g)/2;return[{x:r.x,y:r.y,w:r.w,h:s},{x:r.x,y:r.y+s+g,w:r.w,h:s}];}
 function interP(a,ra,b,rb){const A=partRects(a,ra),B=partRects(b,rb);return A.some(p=>B.some(q=>inter(p,q)));}
 function analyze(room,items){
@@ -725,7 +727,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796864659;
+const BUILD_ID=1796864999;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1788,7 +1790,7 @@ const FB_API={
       if(ex.ph&&ex.ph!==ph)throw new Error('비밀번호가 틀렸어요. 잊어버렸다면 선생님께 초기화를 부탁하세요.');
       const up={last:now};if(!ex.ph)up.ph=ph;await a.update(path,up);
       await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{last:now,hasPin:true}}},true);
-      const bdm=await a.get('rooms/'+r.code+'/board/main')||{},myh=await fbHid(r.code,sid),hearts=Object.values((bdm.h||{})[myh]||{}).filter(v=>v===true).length,stks=Object.values((bdm.k||{})[myh]||{}).filter(Boolean).length,cmd=await a.get('rooms/'+r.code+'/board/c_'+myh),cmts=cmd&&cmd.c?Object.values(cmd.c).filter(x=>x&&x.t&&!x.h).length:0;
+      const bdm=await a.get('rooms/'+r.code+'/board/main')||{},myh=await fbHid(r.code,sid),hearts=Object.values((bdm.h||{})[myh]||{}).filter(v=>v===true).length,stks=Object.values((bdm.k||{})[myh]||{}).filter(Boolean).length,cmds=await Promise.all(['','vB','vC','vD','vE'].map(x=>a.get('rooms/'+r.code+'/board/c_'+myh+x))),cmts=cmds.reduce((n,cmd)=>n+(cmd&&cmd.c?Object.values(cmd.c).filter(x=>x&&x.t&&!x.h).length:0),0);
       return{ok:true,student:{nick:String(ex.nick||''),cls,bonus:Number(ex.bonus)||0,state:fbParse(ex.state),replies:ex.replies||{},isT:r.tsid===sid,hearts,stks,cmts},room:{code:r.code,name:r.name,classes:r.classes,noteWait:r.noteWait,dev:r.dev,tdodam:await fbTDodam(a,r,sid)}};
     }
     const nick=String(b.nick||'').trim();if(!nick)return{ok:false,need:'nick'};if(nick.length>10)throw new Error('닉네임은 10글자 이하로 써 주세요.');
@@ -1837,7 +1839,8 @@ const FB_API={
     out.forEach(s=>{const kk=K[s.hid]||{};s.stk={};Object.keys(kk).forEach(g=>{const v=String(kk[g]||'');if(v)s.stk[v]=(s.stk[v]||0)+1;});s.myStk=meH?String(kk[meH]||''):'';s.hide=!!X[s.hid];});
     if(b.works){
       let W={},CM={};try{(await a.list('rooms/'+r.code+'/board')).forEach(d=>{const id=String(d.id);if(id.indexOf('w_')===0){const w=fbParse(d.w);if(w)W[id.slice(2)]=w;}else if(id.indexOf('c_')===0)CM[id.slice(2)]=d.c||{};});}catch(e){}
-      out.forEach(s=>{const c=CM[s.hid]||{};s.cmts=Object.keys(c).filter(f=>c[f]&&c[f].t&&!c[f].h).map(f=>({t:c[f].t,k:c[f].k||'',n:c[f].n||'',cl:c[f].cl||'',ts:c[f].ts||0,mine:f===meH})).sort((x,y)=>y.ts-x.ts);});
+      const cl=c=>Object.keys(c).filter(f=>c[f]&&c[f].t&&!c[f].h).map(f=>({t:c[f].t,k:c[f].k||'',n:c[f].n||'',cl:c[f].cl||'',ts:c[f].ts||0,mine:f===meH,f})).sort((x,y)=>y.ts-x.ts);
+      out.forEach(s=>{s.cmts=cl(CM[s.hid]||{});s.vc={};s.vstk={};s.vmy={};['B','C','D','E'].forEach(v=>{const key=s.hid+'v'+v;if(CM[key])s.vc[v]=cl(CM[key]);const kk=K[key];if(kk){const o={};Object.keys(kk).forEach(g=>{const x=String(kk[g]||'');if(x)o[x]=(o[x]||0)+1;});s.vstk[v]=o;s.vmy[v]=meH?String(kk[meH]||''):'';}});});
       const legacy=out.filter(s=>!W[s.hid]&&s.stars[6]>0);
       for(let i=0;i<legacy.length;i+=10)await Promise.all(legacy.slice(i,i+10).map(async s=>{const d=await a.get('rooms/'+r.code+'/students/'+s.k);const st=d&&fbParse(d.state)||{};const w=st.s6;if(w)W[s.hid]=fbWork(w);}));
       out.forEach(s=>{const w=W[s.hid];if(w&&fbWorkN(w)&&(!s.hide||s.hid===meH)){s.s6=w;if(w.vers){s.vh={};w.vers.forEach(v=>{if(!v.v||v.v==='A')return;const hh=HH[s.hid+'v'+v.v]||{};s.vh[v.v]={n:Object.keys(hh).filter(x=>hh[x]===true).length,mine:!!meH&&hh[meH]===true};});}}});}
@@ -1859,8 +1862,8 @@ const FB_API={
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
     if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
-    const me=await fbHid(r.code,sid),tid=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
-    if(!tid||tid===me)throw new Error('내 방에는 스티커를 붙일 수 없어요.');
+    const me=await fbHid(r.code,sid),tid0=String(b.target||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14),vv=/^[B-E]$/.test(String(b.v||''))?String(b.v):'',tid=tid0+(vv?'v'+vv:'');
+    if(!tid0||tid0===me)throw new Error('내 방에는 스티커를 붙일 수 없어요.');
     const kid=String(b.id||'').replace(/[^a-z]/g,'').slice(0,10);
     if(b.txt!==undefined){const t=fbCleanTxt(b.txt);if(t&&fbBadWord(t))throw new Error('친구가 기분 나쁠 수 있는 말이 있어요. 고운 말로 다시 써 주세요.');
       if(t&&/\d{3,4}[- ]?\d{4}/.test(t))throw new Error('전화번호 같은 개인 정보는 쓸 수 없어요.');
@@ -1868,10 +1871,19 @@ const FB_API={
       await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[me]:t?1:0}}},true);}
     await a.set('rooms/'+r.code+'/board/main',{k:{[tid]:{[me]:kid}}},true);return{ok:true};
   },
+  delCmt:async(b,a)=>{ // 내 방에 달린 칭찬 지우기 (방 주인)
+    const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
+    const sid=String(b.sid||'').trim(),ex=await a.get('rooms/'+r.code+'/students/'+sid);
+    if(!ex||ex.ph!==await fbHash(r.code+':'+sid+':'+b.pin))throw new Error('다시 로그인해 주세요.');
+    const me=await fbHid(r.code,sid),vv=/^[B-E]$/.test(String(b.v||''))?String(b.v):'',tid=me+(vv?'v'+vv:''),from=String(b.from||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
+    if(!from)throw new Error('칭찬을 찾을 수 없어요.');
+    await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:null}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:0}}},true);return{ok:true};
+  },
   hideCmt:async(b,a)=>{ // 선생님: 칭찬 한 줄 숨기기/다시 보이기
     await fbEnsureTeacher(a,b.pw);const r=await fbRoom(a,b.code);if(!r)throw new Error('방이 없어요.');
-    const tid=await fbHid(r.code,String(b.sid||'')),from=String(b.from||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
+    const vv=/^[B-E]$/.test(String(b.v||''))?String(b.v):'',tid=(await fbHid(r.code,String(b.sid||'')))+(vv?'v'+vv:''),from=String(b.from||'').replace(/[^A-Za-z0-9]/g,'').slice(0,14);
     const d=await a.get('rooms/'+r.code+'/board/c_'+tid);if(!d||!d.c||!d.c[from])throw new Error('칭찬을 찾을 수 없어요.');
+    if(b.del){await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:null}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:0}}},true);return{ok:true};}
     await a.set('rooms/'+r.code+'/board/c_'+tid,{c:{[from]:Object.assign({},d.c[from],{h:!!b.on})}},true);await a.set('rooms/'+r.code+'/board/main',{cc:{[tid]:{[from]:b.on?0:1}}},true);return{ok:true};
   },
   playState:async(b,a)=>{const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');return{ok:true,play:r.play||'auto'};},
@@ -1899,7 +1911,7 @@ const FB_API={
     }
     {const bd=await a.get('rooms/'+r.code+'/board/main')||{},X=bd.x||{},HH=bd.h||{},MS=bd.ms||{};let CMS={};if(b.full)try{(await a.list('rooms/'+r.code+'/board')).forEach(d=>{const id=String(d.id);if(id.indexOf('c_')===0)CMS[id.slice(2)]=d.c||{};});}catch(e){}const CC=bd.cc||{};
     const HID={};await Promise.all(students.map(async x=>{HID[x.sid]=await fbHid(r.code,x.sid);}));const NICK={};students.forEach(x=>{NICK[HID[x.sid]]=x;});
-    students.forEach(x=>{const c=CMS[HID[x.sid]]||{};x.cmts=Object.keys(c).filter(f=>c[f]&&c[f].t).map(f=>({from:f,t:c[f].t,n:c[f].n,cl:c[f].cl,ts:c[f].ts,h:!!c[f].h,fsid:NICK[f]?NICK[f].sid:''}));x.cmtN=Object.values(CC[HID[x.sid]]||{}).filter(v=>v===1).length;});
+    students.forEach(x=>{x.cmts=[];x.cmtN=0;['','B','C','D','E'].forEach(v=>{const key=HID[x.sid]+(v?'v'+v:''),c=CMS[key]||{};Object.keys(c).filter(f=>c[f]&&c[f].t).forEach(f=>x.cmts.push({from:f,v,t:c[f].t,n:c[f].n,cl:c[f].cl,ts:c[f].ts,h:!!c[f].h,fsid:NICK[f]?NICK[f].sid:''}));x.cmtN+=Object.values(CC[key]||{}).filter(q=>q===1).length;});});
     students.forEach(x=>{x.mst={};Object.keys(MS).forEach(k=>{if(k.indexOf(x.sid+'_')===0&&MS[k])x.mst[k.slice(x.sid.length+1)]=MS[k];});});await Promise.all(students.map(async x=>{const h=await fbHid(r.code,x.sid);x.hidden=!!X[h];x.hearts=Object.values(HH[h]||{}).filter(v=>v===true).length;}));}
     students.forEach(x=>{if(x.sid===r.tsid)x.isT=true;});students.sort(fbSort);
     return{ok:true,room:{code:r.code,name:r.name,classes:r.classes,open:r.open,tsid:r.tsid,play:r.play,dev:r.dev},students,now:Date.now()};
@@ -2197,9 +2209,10 @@ async function works(){
 /* 친구들이 남긴 칭찬 한 줄 보기 · 숨기기 */
 function cmtModal(s,after){const L=(s.cmts||[]).slice().sort((a,b)=>b.ts-a.ts);
   modal(`<h3 style="margin-top:0">✍️ ${esc(s.nick)}의 방에 남긴 칭찬 ${L.length}개</h3><p class="hint">나쁜 말은 자동으로 걸러지지만, 그래도 불편한 글은 숨겨 주세요. 숨긴 글은 학생들에게 안 보여요.</p>
-    <div style="max-height:55vh;overflow:auto">${L.length?L.map((c,i)=>`<div class="card" style="padding:8px 10px;margin:6px 0;${c.h?'opacity:.55':''}"><div class="hint">${esc(c.cl)}반 ${esc(c.n)}${c.fsid?' ('+esc(c.fsid)+')':''} · ${new Date(c.ts).toLocaleString('ko-KR')}${c.h?' · 🙈 숨김':''}</div><div style="font-size:16px;margin:4px 0">${esc(c.t)}</div><button class="btn small ghost" data-ch="${i}">${c.h?'👀 다시 보이기':'🙈 숨기기'}</button></div>`).join(''):'<p class="hint">아직 칭찬이 없어요.</p>'}</div>
+    <div style="max-height:55vh;overflow:auto">${L.length?L.map((c,i)=>`<div class="card" style="padding:8px 10px;margin:6px 0;${c.h?'opacity:.55':''}"><div class="hint">${c.v?'📁 '+esc(c.v)+'안 · ':''}${esc(c.cl)}반 ${esc(c.n)}${c.fsid?' ('+esc(c.fsid)+')':''} · ${new Date(c.ts).toLocaleString('ko-KR')}${c.h?' · 🙈 숨김':''}</div><div style="font-size:16px;margin:4px 0">${esc(c.t)}</div><button class="btn small ghost" data-ch="${i}">${c.h?'👀 다시 보이기':'🙈 숨기기'}</button> <button class="btn small ghost" data-cd="${i}" style="color:#e53935">🗑 지우기</button></div>`).join(''):'<p class="hint">아직 칭찬이 없어요.</p>'}</div>
     <div class="m-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`);
-  $$('[data-ch]').forEach(b=>b.onclick=async()=>{const c=L[+b.dataset.ch];try{await adminApi({action:'hideCmt',code:T.room,sid:s.sid,from:c.from,on:!c.h});c.h=!c.h;cmtModal(s,after);after&&after();}catch(e){alert('❌ '+e.message);}});}
+  $$('[data-cd]').forEach(b=>b.onclick=async()=>{const c=L[+b.dataset.cd];if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 지울까요? 한 번 더';return;}try{await adminApi({action:'hideCmt',code:T.room,sid:s.sid,from:c.from,v:c.v||'',del:true});s.cmts=s.cmts.filter(x=>x!==c);cmtModal(s,after);after&&after();}catch(e){alert('❌ '+e.message);}});
+  $$('[data-ch]').forEach(b=>b.onclick=async()=>{const c=L[+b.dataset.ch];try{await adminApi({action:'hideCmt',code:T.room,sid:s.sid,from:c.from,v:c.v||'',on:!c.h});c.h=!c.h;cmtModal(s,after);after&&after();}catch(e){alert('❌ '+e.message);}});}
 
 /* 우체통: 학생 제안 편지 */
 async function mail(){
