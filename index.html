@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796877262">
+<meta name="dodam-build" content="1796877963">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -942,6 +942,9 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .pr-card.ok{border-color:#4caf50;background:#f1f8e9}.pr-card.no{border-color:#e53935;background:#ffebee}.pr-vs{font-size:28px;font-weight:900;color:#bbb}.pr-btns{display:flex;gap:12px;justify-content:center;margin-top:14px}.pr-btns .btn{font-size:18px;padding:10px 22px}
 .pr-mat{align-self:center;background:#f3e5f5;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;color:#6a1b9a}.pr-tip{margin-top:12px;background:#f8f5ff;border-radius:12px;padding:8px 12px;font-size:14px;display:grid;gap:4px;text-align:left}
 .g3-rk{margin:10px auto 0;max-width:420px;background:#fff;border:2px solid #ffe082;border-radius:14px;padding:8px 12px;text-align:left}
+.pp-grid{background:#f5f0e8}.pp-port{display:flex;align-items:center;justify-content:center;font-size:24px}.pp-port span{filter:grayscale(.6);opacity:.75}.pp-port span.on{filter:none;opacity:1}.pp-port span.warm{filter:none;opacity:1;outline:2px dashed #29b6f6;border-radius:6px}
+.pp-blk{display:flex;align-items:center;justify-content:center;font-size:24px;background:#d7ccc8;border-radius:7px}.pp-t.fix{cursor:not-allowed}.pp-drip{animation:ppDrip 1s infinite}@keyframes ppDrip{0%,100%{opacity:1}50%{opacity:.3}}
+.pp-g{background:#eee;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:15px}.pp-g.ok{background:#c8e6c9}.pp-g.warm{background:#ffe0b2}.g3-win.lose{border-color:#ef9a9a;background:#fff5f5}
 </style>
 </head>
 <body>
@@ -1612,7 +1615,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796877262;
+const BUILD_ID=1796877963;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6719,49 +6722,106 @@ function g3Rank(g,unit,host){const el=typeof host==='string'?$(host):host;if(!el
   /* 방금 세운 기록이 서버에 저장된 뒤 불러오기 */(async()=>{try{if(typeof syncNow==='function')await syncNow();}catch(e){}go();})();}
 
 
-/* ---------- 🔧 배관 연결 퍼즐 ---------- */
-const PIPE_LV=[4,4,5,5,5,6,6,6,7,7];
-const PB={U:1,R:2,D:4,L:8},PDIR=[[1,-1,0,4],[2,0,1,8],[4,1,0,1],[8,0,-1,2]]; // [bit,dr,dc,oppositeBit]
+/* ---------- 🔧 배관 연결 퍼즐 (설비 버전) ----------
+   급수(1~4) → 배수·트랩(5~6) → 온수·보일러(7~8) → 우리 집 전체 배관(9~10)
+   새는 곳 없이(열린 끝 없이) 모든 기구에 물을 보내야 깨요. 제한 시간 안에! */
+const PIPE_LV=[
+ {N:4,t:60,k:'w',fx:['sink'],nl:0,bk:0},
+ {N:5,t:70,k:'w',fx:['sink'],nl:0,bk:2},
+ {N:5,t:90,k:'w',fx:['sink','basin'],nl:1,bk:1},
+ {N:6,t:110,k:'w',fx:['sink','basin','washer'],nl:1,bk:3},
+ {N:5,t:100,k:'d',fx:['sink','basin'],nl:1,bk:1},
+ {N:6,t:120,k:'d',fx:['sink','basin','washer'],nl:1,bk:3},
+ {N:6,t:120,k:'h',fx:['shower','sink'],nl:1,bk:2},
+ {N:7,t:150,k:'h',fx:['shower','tub','washer'],nl:1,bk:4},
+ {N:6,t:160,k:'w',fx:['sink','basin','toilet'],nl:1,bk:0,full:1},
+ {N:7,t:200,k:'h',fx:['shower','tub','sink','toilet'],nl:1,bk:2,full:1}];
+const PFX={sink:['🚰','싱크대'],basin:['🪥','세면대'],washer:['🧺','세탁기'],shower:['🚿','샤워기',1],tub:['🛁','욕조',1],toilet:['🚽','변기']};
+const PKIND={w:['💧 급수','수도 계량기에서 깨끗한 물을 각 기구로 보내요.','🔵','계량기'],d:['🕳️ 배수','쓴 물을 하수관으로 내보내요. 기구 아래 U자 트랩이 냄새와 벌레를 막아요.','🟤','하수관'],h:['🔥 온수','수도 → 보일러를 지나야 따뜻한 물이 돼요. 🚿샤워기·🛁욕조에는 온수가 가야 해요.','🔵','계량기']};
+const PB={U:1,R:2,D:4,L:8},PDIR=[[1,-1,0,4],[2,0,1,8],[4,1,0,1],[8,0,-1,2]];
 const pRot=m=>((m<<1)|(m>>3))&15;
-function pipeMake(N){
-  const sr=Math.floor(Math.random()*N),er=Math.floor(Math.random()*N);let path=null;
-  for(let tries=0;tries<200&&!path;tries++){const seen=new Set([sr+','+0]),st=[[sr,0]];
-    const dfs=(r,c)=>{if(r===er&&c===N-1)return true;const ds=PDIR.slice().sort(()=>Math.random()-.5).sort((a,b)=>(b[2]-a[2])*(Math.random()<.55?1:0));
-      for(const[,dr,dc]of ds){const nr=r+dr,nc=c+dc,k=nr+','+nc;if(nr<0||nc<0||nr>=N||nc>=N||seen.has(k))continue;seen.add(k);st.push([nr,nc]);if(dfs(nr,nc))return true;st.pop();}return false;};
-    if(dfs(sr,0)&&st.length>=N+1)path=st.slice();}
-  const G=[...Array(N)].map(()=>Array(N).fill(0)),onP=new Set();
-  path.forEach(([r,c],i)=>{onP.add(r+','+c);const nb=(p)=>{if(!p)return;const[dr,dc]=[p[0]-r,p[1]-c];const d=PDIR.find(x=>x[1]===dr&&x[2]===dc);G[r][c]|=d[0];};nb(path[i-1]);nb(path[i+1]);});
-  G[sr][0]|=PB.L;G[er][N-1]|=PB.R;
-  const SH=[5,3,7];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!onP.has(r+','+c)){let m=SH[Math.floor(Math.random()*3)];for(let k=Math.floor(Math.random()*4);k>0;k--)m=pRot(m);G[r][c]=m;}
-  const sol=G.map(row=>row.slice());let par=0;
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=Math.floor(Math.random()*4);for(let i=0;i<k;i++)G[r][c]=pRot(G[r][c]);
-    if(onP.has(r+','+c)){let m=G[r][c],n=0;while(m!==sol[r][c]&&n<4){m=pRot(m);n++;}par+=n;}}
-  if(par===0){G[path[1][0]][path[1][1]]=pRot(G[path[1][0]][path[1][1]]);par=3;}
-  return{N,G,sr,er,par};}
-function pipeFlow(P){const{N,G,sr,er}=P,w=new Set();if(!(G[sr][0]&PB.L))return{w,ok:false};const q=[[sr,0]];w.add(sr+',0');
-  while(q.length){const[r,c]=q.shift();for(const[b,dr,dc,ob]of PDIR){if(!(G[r][c]&b))continue;const nr=r+dr,nc=c+dc,k=nr+','+nc;if(nr<0||nc<0||nr>=N||nc>=N||w.has(k))continue;if(G[nr][nc]&ob){w.add(k);q.push([nr,nc]);}}}
-  return{w,ok:w.has(er+','+(N-1))&&!!(G[er][N-1]&PB.R)};}
-function pipeTile(m,wet,sz){const c=sz/2,col=wet?'#29b6f6':'#9e9e9e',edge=wet?'#0277bd':'#757575';let s=`<rect x="1" y="1" width="${sz-2}" height="${sz-2}" rx="8" fill="${wet?'#e1f5fe':'#fafafa'}" stroke="#e0e0e0"/>`;
-  const seg={1:[c,0],2:[sz,c],4:[c,sz],8:[0,c]};for(const b of[1,2,4,8])if(m&b){const[x,y]=seg[b];s+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${edge}" stroke-width="${sz*.3}" stroke-linecap="butt"/><line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${sz*.2}"/>`;}
-  s+=`<circle cx="${c}" cy="${c}" r="${sz*.15}" fill="${col}" stroke="${edge}" stroke-width="2"/>`;return s;}
+const PSIDE={L:[8,0,-1],R:[2,0,1],U:[1,-1,0],D:[4,1,0]};
+function pipePath(N,from,goals,avoid){ // 무작위 가중치 최단 경로 (구불구불)
+  const W=[...Array(N)].map(()=>[...Array(N)].map(()=>1+Math.random()*6)),dist=new Map(),prev=new Map(),k=(r,c)=>r+','+c,Q=[[0,from[0],from[1]]];dist.set(k(...from),0);
+  while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const[d,r,c]=Q.shift();if(goals.has(k(r,c))&&!(r===from[0]&&c===from[1])){const p=[[r,c]];let x=k(r,c);while(prev.has(x)){x=prev.get(x);p.push(x.split(',').map(Number));}return p.reverse();}
+    if(d>dist.get(k(r,c)))continue;for(const[,dr,dc]of PDIR){const nr=r+dr,nc=c+dc,nk=k(nr,nc);if(nr<0||nc<0||nr>=N||nc>=N||avoid.has(nk))continue;const nd=d+W[nr][nc];if(nd<(dist.has(nk)?dist.get(nk):1e9)){dist.set(nk,nd);prev.set(nk,k(r,c));Q.push([nd,nr,nc]);}}}
+  return null;}
+function pipeMake(L){
+  for(let tr=0;tr<80;tr++){const P=pipeTry(L);if(P)return P;}return pipeTry({...L,bk:0,full:0});}
+function pipeTry(L){const N=L.N,k=(r,c)=>r+','+c,G=[...Array(N)].map(()=>Array(N).fill(0)),fixed=new Set(),blk=new Set(),edge=(a,b)=>{const d=PDIR.find(x=>x[1]===b[0]-a[0]&&x[2]===b[1]-a[1]);G[a[0]][a[1]]|=d[0];G[b[0]][b[1]]|=d[3];};
+  const src={r:Math.floor(Math.random()*N),c:0,s:'L'};
+  // 기구 자리: 오른쪽·아래·위 테두리
+  const spots=[];for(let i=0;i<N;i++){spots.push({r:i,c:N-1,s:'R'});if(i>0)spots.push({r:N-1,c:i,s:'D'});if(i>0)spots.push({r:0,c:i,s:'U'});}
+  spots.sort(()=>Math.random()-.5);const fx=[];for(const sp of spots){if(fx.length>=L.fx.length)break;if(fx.some(f=>Math.abs(f.r-sp.r)+Math.abs(f.c-sp.c)<2)||(sp.r===src.r&&sp.c===src.c))continue;fx.push({...sp,t:L.fx[fx.length]});}
+  if(fx.length<L.fx.length)return null;
+  const keep=new Set([k(src.r,src.c),...fx.map(f=>k(f.r,f.c))]);
+  for(let i=0,tries=0;i<L.bk&&tries<50;tries++){const r=Math.floor(Math.random()*N),c=1+Math.floor(Math.random()*(N-2));if(keep.has(k(r,c))||blk.has(k(r,c)))continue;blk.add(k(r,c));i++;}
+  let boiler=null;const hot=L.k==='h';
+  if(L.full){ // 모든 칸을 잇는 배관망 (무작위 신장 트리)
+    const inT=new Set([k(src.r,src.c)]),par=new Map(),fr=[];const addF=(r,c)=>{for(const[,dr,dc]of PDIR){const nr=r+dr,nc=c+dc;if(nr<0||nc<0||nr>=N||nc>=N||blk.has(k(nr,nc)))continue;fr.push([r,c,nr,nc]);}};addF(src.r,src.c);
+    while(fr.length){const i=Math.floor(Math.random()*fr.length),[r,c,nr,nc]=fr.splice(i,1)[0];if(inT.has(k(nr,nc)))continue;inT.add(k(nr,nc));par.set(k(nr,nc),k(r,c));edge([r,c],[nr,nc]);addF(nr,nc);}
+    if(inT.size<N*N-blk.size)return null;
+    if(hot){const hf=fx.find(f=>PFX[f.t][2]);const chain=[];let x=k(hf.r,hf.c);while(x){chain.push(x);x=par.get(x);}const cand=chain.filter(q=>q!==k(src.r,src.c)&&!fx.some(f=>k(f.r,f.c)===q));if(!cand.length)return null;boiler=cand[Math.floor(cand.length/2)].split(',').map(Number);
+      // 온수 기구는 모두 보일러 뒤쪽이어야 해요
+      const after=new Set();const bk2=k(...boiler);for(const f of fx){let y=k(f.r,f.c),ok=false;while(y){if(y===bk2){ok=true;break;}y=par.get(y);}if(PFX[f.t][2]&&!ok)return null;if(ok)after.add(f.t);}}
+  }else{
+    const tree=new Set([k(src.r,src.c)]),hotT=new Set();let order=fx.slice().sort((a,b)=>(PFX[b.t][2]?1:0)-(PFX[a.t][2]?1:0));
+    if(hot){const cand=[];for(let r=0;r<N;r++)for(let c=1;c<N-1;c++)if(!blk.has(k(r,c))&&!keep.has(k(r,c)))cand.push([r,c]);if(!cand.length)return null;boiler=cand[Math.floor(Math.random()*cand.length)];
+      const p=pipePath(N,boiler,new Set([k(src.r,src.c)]),new Set([...blk,...fx.map(f=>k(f.r,f.c))]));if(!p)return null;for(let i=0;i+1<p.length;i++)edge(p[i],p[i+1]);p.forEach(q=>tree.add(k(...q)));hotT.add(k(...boiler));}
+    for(const f of order){const isHot=hot&&PFX[f.t][2],tgt=isHot?hotT:new Set([...tree].filter(q=>!hotT.has(q)||(!hot))),av=new Set([...blk,...(isHot?[...tree].filter(q=>!hotT.has(q)):[...hotT])]);
+      if(tree.has(k(f.r,f.c))&&!isHot)continue;const p=pipePath(N,[f.r,f.c],tgt,av);if(!p)return null;for(let i=0;i+1<p.length;i++)edge(p[i],p[i+1]);p.forEach(q=>{tree.add(k(...q));if(isHot)hotT.add(k(...q));});}
+    const SH=[5,3,7,3,5];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!tree.has(k(r,c))&&!blk.has(k(r,c))){let m=SH[Math.floor(Math.random()*SH.length)];for(let j=Math.floor(Math.random()*4);j>0;j--)m=pRot(m);G[r][c]=m;}
+  }
+  G[src.r][src.c]|=PSIDE[src.s][0];fx.forEach(f=>{G[f.r][f.c]|=PSIDE[f.s][0];});
+  if(boiler)fixed.add(k(...boiler));blk.forEach(b=>{fixed.add(b);const[r,c]=b.split(',').map(Number);G[r][c]=0;});
+  if(!pipeFlow({L,N,G,src,fx,boiler}).ok)return null; /* 정답 상태로 꼭 풀리는지 확인 */
+  const sol=G.map(r=>r.slice());let par=0;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(fixed.has(k(r,c)))continue;const n=Math.floor(Math.random()*4);for(let i=0;i<n;i++)G[r][c]=pRot(G[r][c]);let m=G[r][c],q=0;while(m!==sol[r][c]&&q<4){m=pRot(m);q++;}if(sol[r][c]&&[5,10,15].includes(sol[r][c]))q=Math.min(q,(q+2)%4);par+=q;}
+  if(par<3)return null;
+  if(pipeFlow({L,N,G,src,fx,boiler}).ok)return null; /* 처음부터 풀려 있으면 다시 */
+  return{L,N,G,src,fx,boiler,fixed,blk,par,sol};}
+function pipeFlow(P){const{N,G,src,fx,boiler}=P,k=(r,c)=>r+','+c,ports=new Map();ports.set(k(src.r,src.c),[PSIDE[src.s][0]]);fx.forEach(f=>{const q=ports.get(k(f.r,f.c))||[];q.push(PSIDE[f.s][0]);ports.set(k(f.r,f.c),q);});
+  const bfs=(stopAtBoiler)=>{const w=new Set();if(!(G[src.r][src.c]&PSIDE[src.s][0]))return w;const q=[[src.r,src.c]];w.add(k(src.r,src.c));
+    while(q.length){const[r,c]=q.shift();if(stopAtBoiler&&boiler&&r===boiler[0]&&c===boiler[1])continue;for(const[b,dr,dc,ob]of PDIR){if(!(G[r][c]&b))continue;const nr=r+dr,nc=c+dc,kk=k(nr,nc);if(nr<0||nc<0||nr>=N||nc>=N||w.has(kk))continue;if(G[nr][nc]&ob){w.add(kk);q.push([nr,nc]);}}}return w;};
+  const w=bfs(false),cold=boiler?bfs(true):w,hotS=new Set([...w].filter(x=>!cold.has(x)||(boiler&&x===k(...boiler))));
+  const leaks=[];w.forEach(x=>{const[r,c]=x.split(',').map(Number);for(const[b,dr,dc,ob]of PDIR){if(!(G[r][c]&b))continue;const nr=r+dr,nc=c+dc;if(nr>=0&&nc>=0&&nr<N&&nc<N&&(G[nr][nc]&ob))continue;if((ports.get(x)||[]).includes(b))continue;leaks.push([r,c,b]);}});
+  const got=fx.map(f=>{const x=k(f.r,f.c);if(!w.has(x)||!(G[f.r][f.c]&PSIDE[f.s][0]))return 0;if(PFX[f.t][2]&&P.boiler&&!hotS.has(x))return 1;return 2;});
+  const ok=got.every(g=>g===2)&&(!P.L.nl||!leaks.length);return{w,hotS,leaks,got,ok};}
+function pipeTile(m,st,sz,leakB,extra){const c=sz/2,col=st==='h'?'#ff7043':st==='d'?'#a1887f':st==='w'?'#29b6f6':'#bdbdbd',edge=st==='h'?'#d84315':st==='d'?'#6d4c41':st==='w'?'#0277bd':'#9e9e9e';
+  let s=`<rect x="1" y="1" width="${sz-2}" height="${sz-2}" rx="7" fill="${st==='h'?'#fff3e0':st==='d'?'#efebe9':st==='w'?'#e1f5fe':'#fafafa'}" stroke="#e0e0e0"/>`;
+  const seg={1:[c,0],2:[sz,c],4:[c,sz],8:[0,c]};for(const b of[1,2,4,8])if(m&b){const[x,y]=seg[b];s+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${edge}" stroke-width="${sz*.3}"/><line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${sz*.19}"/>`;}
+  if(m)s+=`<circle cx="${c}" cy="${c}" r="${sz*.15}" fill="${col}" stroke="${edge}" stroke-width="2"/>`;
+  (leakB||[]).forEach(b=>{const[x,y]=seg[b];s+=`<text x="${(x+c)/2+ (b===2?6:b===8?-6:0)}" y="${(y+c)/2+(b===4?8:b===1?-2:6)}" font-size="${sz*.32}" text-anchor="middle" class="pp-drip">💧</text>`;});
+  if(extra)s+=extra;return s;}
 function pipePick(){const best=(S.playBest||{}).pipe||0;
-  modal(`<div class="note ac">${G3H('🔧 배관 연결 퍼즐','파이프를 눌러 돌려서 💧수도에서 🚰싱크대까지 물길을 이어요 · 집의 급수·배수 설비')}
-    <div class="pk-lvs">${PIPE_LV.map((n,i)=>`<button class="pk-lv ${i<=best?'':'lock'}" data-pl="${i+1}" ${i<=best?'':'disabled'}><b>Lv.${i+1}</b><small>${n}×${n}</small>${i<best?'<i>✅</i>':i>best?'<i>🔒</i>':''}</button>`).join('')}</div>
-    <p class="hint" style="text-align:center">한 판에 🎟 1장 · 깨면 다음 단계가 열려요</p><div id="g3-rk"></div><div class="m-actions"><button class="btn ghost" onclick="closeModal()">닫기</button></div></div>`,{wide:true});
+  modal(`<div class="note ac">${G3H('🔧 배관 연결 퍼즐','파이프를 돌려 물길을 이어요 · 급수 → 배수(트랩) → 온수(보일러) → 우리 집 전체 배관')}
+    <div class="pk-lvs">${PIPE_LV.map((L,i)=>`<button class="pk-lv ${i<=best?'':'lock'}" data-pl="${i+1}" ${i<=best?'':'disabled'}><b>Lv.${i+1}</b><small>${PKIND[L.k][0]}${L.full?' 전체':''} · ${L.N}×${L.N}</small>${i<best?'<i>✅</i>':i>best?'<i>🔒</i>':''}</button>`).join('')}</div>
+    <p class="hint" style="text-align:center">한 판에 🎟 1장 · 3단계부터는 <b>새는 곳(열린 끝)이 하나도 없어야</b> 깨요 · 🧱는 벽, 🔥보일러는 못 돌려요</p><div id="g3-rk"></div><div class="m-actions"><button class="btn ghost" onclick="closeModal()">닫기</button></div></div>`,{wide:true});
   $$('[data-pl]').forEach(b=>b.onclick=()=>pipeGame(+b.dataset.pl));g3Rank('pi',v=>'Lv.'+v+(v>=PIPE_LV.length?' 👑':''),'#g3-rk');}
 function pipeGame(lv){tkUse(()=>pipeRun(lv));}
-function pipeRun(lv){const N=PIPE_LV[lv-1]||7,P=pipeMake(N);window._PP=P;let moves=0,done=false;const sz=Math.min(64,Math.floor(440/N));
-  modal(`<div class="note ac">${G3H(`🔧 배관 연결 퍼즐 · Lv.${lv}`,`최소 ${P.par}번이면 풀 수 있어요`)}<div class="pp-top"><span>🔄 돌린 횟수 <b id="pp-m">0</b></span><span class="hint">파이프 클릭 = 시계 방향으로 돌리기</span></div><div class="pp-wrap" id="pp"></div><div id="pp-res"></div></div>`,{wide:true});
-  const draw=()=>{const fl=pipeFlow(P);let h=`<div class="pp-side">${[...Array(N)].map((_,r)=>`<div style="height:${sz}px">${r===P.sr?'💧':''}</div>`).join('')}</div><div class="pp-grid" style="grid-template-columns:repeat(${N},${sz}px)">`;
-    for(let r=0;r<N;r++)for(let c=0;c<N;c++)h+=`<svg class="pp-t" data-r="${r}" data-c="${c}" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">${pipeTile(P.G[r][c],fl.w.has(r+','+c),sz)}</svg>`;
-    h+=`</div><div class="pp-side">${[...Array(N)].map((_,r)=>`<div style="height:${sz}px">${r===P.er?(fl.ok?'🚰💦':'🚰'):''}</div>`).join('')}</div>`;$('#pp').innerHTML=h;
-    $$('#pp .pp-t').forEach(t=>t.onclick=()=>{if(done)return;const r=+t.dataset.r,c=+t.dataset.c;P.G[r][c]=pRot(P.G[r][c]);moves++;$('#pp-m').textContent=moves;draw();});
-    if(fl.ok&&!done){done=true;const st=moves<=P.par+2?3:moves<=P.par*2+2?2:1,earn=playGive(2+st*2),nb=g3Best('pipe',lv);
-      $('#pp-res').innerHTML=`<div class="g3-win"><h3>🎉 물이 콸콸! 배관 연결 성공</h3><p>${'⭐'.repeat(st)}${'☆'.repeat(3-st)} · 돌린 횟수 ${moves}번 (최소 ${P.par}번)${earn?` · 💰 +${earn}`:''}${nb?' · 🏆 새 기록!':''}</p>
-        <p class="hint">💡 집에서는 수도관(급수)으로 깨끗한 물이 들어오고, 배수관으로 쓴 물이 나가요. 관이 새거나 막히면 누수·악취가 생겨요.</p>
-        <div id="g3-rk2"></div><div class="m-actions">${lv<PIPE_LV.length?`<button class="btn" id="pp-next">다음 단계 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pp-again">다시 하기</button><button class="btn ghost" onclick="closeModal();go('play')">오락실로</button></div></div>`;
-      const nx=$('#pp-next');if(nx)nx.onclick=()=>pipeGame(lv+1);$('#pp-again').onclick=()=>pipeGame(lv);g3Rank('pi',v=>'Lv.'+v+(v>=PIPE_LV.length?' 👑':''),'#g3-rk2');}};
-  draw();}
+function pipeRun(lv){const tok=window._ppTok=(window._ppTok||0)+1;const L=PIPE_LV[lv-1]||PIPE_LV[PIPE_LV.length-1],P=pipeMake(L);window._PP=P;const N=P.N,K=PKIND[L.k];let moves=0,done=false,left=L.t,timer=null;const sz=Math.min(58,Math.floor(470/(N+2)));
+  modal(`<div class="note ac">${G3H(`🔧 배관 연결 퍼즐 · Lv.${lv} ${K[0]}${L.full?' · 우리 집 전체':''}`,K[1])}
+    <div class="pp-top"><span>⏱ <b id="pp-t">${left}</b>초</span><span>🔄 <b id="pp-m">0</b>번</span><span id="pp-lk"></span><span id="pp-goal"></span></div><div class="pp-wrap" id="pp"></div><div id="pp-res"></div></div>`,{wide:true});
+  const portAt=(r,c)=>{const o=[];if(P.src.r===r-1&&r>=1&&c===0)o.push({i:L.k==='d'?'🕳️':'🔵',n:K[3],src:1});P.fx.forEach((f,j)=>{const[,dr,dc]=PSIDE[f.s];if(f.r+dr+1===r&&f.c+dc+1===c)o.push({i:PFX[f.t][0],n:PFX[f.t][1],j});});return o;};
+  const draw=()=>{const fl=pipeFlow(P),k=(r,c)=>r+','+c;let h=`<div class="pp-grid" style="grid-template-columns:repeat(${N+2},${sz}px);grid-auto-rows:${sz}px">`;
+    for(let R=0;R<N+2;R++)for(let C=0;C<N+2;C++){const r=R-1,c=C-1;
+      if(r<0||c<0||r>=N||c>=N){const po=portAt(R,C);h+=`<div class="pp-port">${po.map(p=>`<span title="${p.n}" class="${p.j!=null?(fl.got[p.j]===2?'on':fl.got[p.j]===1?'warm':''):'on'}">${p.i}</span>`).join('')}</div>`;continue;}
+      const kk=k(r,c);if(P.blk.has(kk)){h+=`<div class="pp-blk">🧱</div>`;continue;}
+      const st=fl.w.has(kk)?(fl.hotS.has(kk)&&P.boiler?'h':L.k==='d'?'d':'w'):'',lb=fl.leaks.filter(x=>x[0]===r&&x[1]===c).map(x=>x[2]);
+      const isB=P.boiler&&P.boiler[0]===r&&P.boiler[1]===c,trap=L.k==='d'&&P.fx.some(f=>f.r===r&&f.c===c);
+      h+=`<svg class="pp-t ${isB?'fix':''}" data-r="${r}" data-c="${c}" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">${pipeTile(P.G[r][c],st,sz,L.nl?lb:[],isB?`<text x="${sz/2}" y="${sz/2+sz*.14}" font-size="${sz*.42}" text-anchor="middle">🔥</text>`:trap?`<text x="${sz*.8}" y="${sz*.28}" font-size="${sz*.24}" text-anchor="middle" font-weight="900" fill="#6d4c41">U</text>`:'')}</svg>`;}
+    h+='</div>';$('#pp').innerHTML=h;
+    $('#pp-lk').innerHTML=L.nl?`<span style="color:${fl.leaks.length?'#e53935':'#2e7d32'}">💧 새는 곳 <b>${fl.leaks.length}</b></span>`:'';
+    $('#pp-goal').innerHTML=P.fx.map((f,j)=>`<span class="pp-g ${fl.got[j]===2?'ok':fl.got[j]===1?'warm':''}">${PFX[f.t][0]}${fl.got[j]===1?' 찬물':''}</span>`).join('');
+    $$('#pp .pp-t').forEach(t=>t.onclick=()=>{if(done)return;const r=+t.dataset.r,c=+t.dataset.c;if(P.fixed.has(r+','+c)){toast('🔥 보일러는 고정이에요. 주변 파이프를 돌려요!');return;}P.G[r][c]=pRot(P.G[r][c]);moves++;$('#pp-m').textContent=moves;draw();});
+    if(fl.ok&&!done)finish(true);};
+  const finish=win=>{done=true;clearInterval(timer);if(!win){$('#pp-res').innerHTML=`<div class="g3-win lose"><h3>⏰ 시간 끝!</h3><p>조금만 더 빨리! 물이 새는 곳(💧)부터 막아 봐요.</p><div class="m-actions"><button class="btn" id="pp-again">다시 도전</button><button class="btn ghost" onclick="closeModal();go('play')">오락실로</button></div></div>`;$('#pp-again').onclick=()=>pipeGame(lv);return;}
+    const st=left>=L.t*.5?3:left>=L.t*.2?2:1,earn=playGive(2+st*2+Math.floor(lv/2)),nb=g3Best('pipe',lv);
+    const tip={w:'💡 수돗물은 수도 계량기를 지나 집 안 급수관으로 들어와요. 누수가 생기면 계량기 옆 메인 밸브부터 잠가요!',d:'💡 세면대·싱크대 아래 U자 트랩에는 물이 고여 있어서 하수구 냄새와 벌레가 올라오지 못해요.',h:'💡 보일러가 물을 데워 온수관으로 보내요. 같은 보일러로 바닥 난방(온돌)도 해요.'}[L.k];
+    $('#pp-res').innerHTML=`<div class="g3-win"><h3>🎉 ${L.k==='d'?'쓴 물이 하수관으로 쏙!':L.k==='h'?'따뜻한 물이 콸콸!':'물이 콸콸!'} 배관 완성</h3><p>${'⭐'.repeat(st)}${'☆'.repeat(3-st)} · 남은 시간 ${left}초 · 돌린 횟수 ${moves}번${earn?` · 💰 +${earn}`:''}${nb?' · 🏆 새 기록!':''}</p><p class="hint">${tip}</p>
+      <div id="g3-rk2"></div><div class="m-actions">${lv<PIPE_LV.length?`<button class="btn" id="pp-next">다음 단계 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pp-again">다시 하기</button><button class="btn ghost" onclick="closeModal();go('play')">오락실로</button></div></div>`;
+    const nx=$('#pp-next');if(nx)nx.onclick=()=>pipeGame(lv+1);$('#pp-again').onclick=()=>pipeGame(lv);g3Rank('pi',v=>'Lv.'+v+(v>=PIPE_LV.length?' 👑':''),'#g3-rk2');};
+  draw();timer=setInterval(()=>{if(!document.getElementById('pp')||window._ppTok!==tok){clearInterval(timer);return;}if(done)return;left--;const t=$('#pp-t');if(t){t.textContent=left;t.parentNode.style.color=left<=10?'#e53935':'';}if(left<=0)finish(false);},1000);}
 
 /* ---------- 🔍 숨은 위험 찾기 ---------- */
 const HZ_SC=[
@@ -6793,7 +6853,7 @@ function hazardPick(){const B=(S.playBest||{}).hz||0;
     <p class="hint" style="text-align:center">한 판에 🎟 1장 · 45초 · 틀린 곳을 누르면 3초 줄어요 · 최고 점수 ${B}</p><div id="g3-rk"></div><div class="m-actions"><button class="btn ghost" onclick="closeModal()">닫기</button></div></div>`,{wide:true});
   $$('[data-hz]').forEach(b=>b.onclick=()=>hazardGame(+b.dataset.hz));g3Rank('hz',v=>v+'점','#g3-rk');}
 function hazardGame(i){tkUse(()=>hazardRun(i));}
-function hazardRun(si){const sc=HZ_SC[si],H=sc.it.filter(x=>x.h).length;let left=45,found=new Set(),timer=null,over=false;
+function hazardRun(si){const tok=window._hzTok=(window._hzTok||0)+1;const sc=HZ_SC[si],H=sc.it.filter(x=>x.h).length;let left=45,found=new Set(),timer=null,over=false;
   modal(`<div class="note ac">${G3H(`🔍 숨은 위험 찾기 · ${sc.n}`,`위험한 곳 ${H}개를 찾아 눌러요!`)}<div class="pp-top"><span>⏱ <b id="hz-t">45</b>초</span><span>찾음 <b id="hz-f">0</b> / ${H}</span></div>
     <div class="hz-scene" id="hz" style="background:linear-gradient(${sc.wall} 0 32%,${sc.bg} 32%)">${sc.it.map((x,k)=>`<button class="hz-i" data-k="${k}" style="left:${x.x}%;top:${x.y}%;font-size:${(x.s||1)*34}px">${x.e}</button>`).join('')}</div>
     <div id="hz-log" class="hz-log"></div><div id="hz-res"></div></div>`,{wide:true});
@@ -6806,7 +6866,7 @@ function hazardRun(si){const sc=HZ_SC[si],H=sc.it.filter(x=>x.h).length;let left
   $$('#hz .hz-i').forEach(b=>b.onclick=()=>{if(over)return;const k=+b.dataset.k,x=sc.it[k];
     if(x.h){if(found.has(k))return;found.add(k);b.classList.add('ok');$('#hz-f').textContent=found.size;$('#hz-log').insertAdjacentHTML('afterbegin',`<div>✅ ${x.e} ${esc(x.w)}</div>`);if(found.size===H)end();}
     else{left=Math.max(0,left-3);$('#hz-t').textContent=left;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');if(!left)end();}});
-  timer=setInterval(()=>{if(!document.getElementById('hz')){clearInterval(timer);return;}left--;$('#hz-t').textContent=Math.max(0,left);if(left<=0)end();},1000);}
+  timer=setInterval(()=>{if(!document.getElementById('hz')||window._hzTok!==tok){clearInterval(timer);return;}left--;$('#hz-t').textContent=Math.max(0,left);if(left<=0)end();},1000);}
 
 
 /* 🧪 제조 기술 · 재료 단원 연결: 가구의 주재료와 특징 */
