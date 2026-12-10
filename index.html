@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796865662">
+<meta name="dodam-build" content="1796865848">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1593,7 +1593,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796865662;
+const BUILD_ID=1796865848;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6670,7 +6670,8 @@ function api(body){const p=isDemo()?demoApi(body):dodamApi(body);
   if(body&&(body.action==='login'||body.action==='peers'))p.then(r=>{if(r&&r.ok){const td=r.room?r.room.tdodam:r.tdodam;if(td!==undefined){TDODAM=td||null;try{localStorage.setItem('dodam-v2-td',JSON.stringify(TDODAM));}catch(e){}}}}).catch(()=>{});
   return p;}
 /* 지도에 선생님 도담이 (선생님이 정해 둔 계정) */
-function teacherDodamHTML(){if(!TDODAM||!isOnline())return '';
+function teacherDodamHTML(){return ''; /* 학생 홈에는 선생님 도담이를 띄우지 않아요 (선생님 예시 방은 친구들 방에서 봐요) */
+  if(!TDODAM||!isOnline())return '';
   return `<button class="t-dodam" id="t-dodam" title="선생님 도담이 · 눌러서 편지 보내기">${dodamSVG(84,TDODAM.avatar||{})}<b>👩‍🏫 ${esc(TDODAM.nick||'선생님')}</b></button>`;}
 function setSync(st,msg){syncState=st;const el=$('#sync');if(!el)return;el.className='sync '+st;el.title=msg||'';
   el.textContent=st==='ok'?'☁️ 저장됨':st==='pending'?'✏️ 곧 저장돼요':st==='saving'?'⏳ 저장 중':st==='err'?'⚠️ 저장 실패(다시 시도 중)':st==='local'?'💾 이 노트북에만 저장 중':st==='demo'?'👀 체험 중 · 저장 안 돼요':'';}
