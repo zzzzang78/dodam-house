@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796869215">
+<meta name="dodam-build" content="1796876806">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1602,7 +1602,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796869215;
+const BUILD_ID=1796876806;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6550,9 +6550,9 @@ function finishNav(id){const idx=STAGES.findIndex(s=>s.id===id),next=STAGES[idx+
 function gkHash(s){let h1=0x811c9dc5,h2=0x1234567;for(const ch of s){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2^c,2246822519)>>>0;h2=(h2<<13|h2>>>19)>>>0;}const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='',x=(h1^h2)>>>0,y=h2;for(let i=0;i<6;i++){if(i<3){o+=A[x%32];x=Math.floor(x/32);}else{o+=A[y%32];y=Math.floor(y/32);}}return o;}
 function gkCode(sid,st){return 'GK'+st+'-'+gkHash(String(sid).replace(/\s/g,'')+'|'+st+'|kong-dodam-2026');}
 /* 🕵️ 기가콩 클리어 코드 → 도담이 코인 (별 1개 400 · 2개 700 · 3개 1000) */
-const GK_PAY={1:400,2:700,3:1000};
+const GK_PAY={1:400,2:700,3:1000},GK_TK=5; /* 기가콩 처음 클리어: 🎟 이용권 5장 */
 function gkMenu(){const got=S.gk&&S.gk.st;
-  modal(`<h2 style="margin:0 0 6px">🕵️ 기가콩의 용돈 실종 사건</h2><p class="hint" style="margin:0 0 10px">소비생활 탐정 게임이에요. 끝까지 풀고 <b>사건 해결 보고서</b>에서 받은 코드를 여기에 넣으면 도담이 코인을 받아요!<br>⭐ 1개 400 · ⭐⭐ 2개 700 · ⭐⭐⭐ 3개 <b>1000코인</b></p>
+  modal(`<h2 style="margin:0 0 6px">🕵️ 기가콩의 용돈 실종 사건</h2><p class="hint" style="margin:0 0 10px">소비생활 탐정 게임이에요. 끝까지 풀고 <b>사건 해결 보고서</b>에서 받은 코드를 여기에 넣으면 도담이 코인을 받아요!<br>⭐ 1개 400 · ⭐⭐ 2개 700 · ⭐⭐⭐ 3개 <b>1000코인</b> + 처음 클리어하면 <b>🎟 오락실 이용권 5장</b></p>
    <button class="btn" id="gk-open" style="display:block;width:100%;margin-bottom:12px">▶ 기가콩 게임 열기 (새 창)</button>
    <label class="hint">🎁 클리어 코드</label><input id="gk-in" placeholder="예) GK3-ABC123" maxlength="12" autocomplete="off" style="width:100%;padding:9px;font-size:18px;border:2px solid var(--line);border-radius:10px;text-transform:uppercase;letter-spacing:1px">
    <p id="gk-msg" class="hint" style="min-height:20px;margin:6px 0">${got?`지금까지 받은 보상: 별 ${got}개 (💰 ${GK_PAY[got]})${got<3?' · 별을 더 받으면 차이만큼 더 줘요!':' · 최고 보상을 받았어요!'}`:''}</p>
@@ -6562,7 +6562,7 @@ function gkMenu(){const got=S.gk&&S.gk.st;
     if(!k){m.innerHTML='❌ 코드 모양이 달라요. GK로 시작하는 코드를 그대로 써 주세요.';return;}
     const st=+k[1];if(gkCode(SESSION.sid,st)!=='GK'+st+'-'+k[2]){m.innerHTML='❌ 내 학번으로 만든 코드가 아니에요. 기가콩 보고서에서 <b>도담이 학번</b>을 정확히 넣었는지 확인해요.';return;}
     const old=(S.gk&&S.gk.st)||0;if(st<=old){m.innerHTML=`이미 받았어요! (별 ${old}개 보상)`;return;}
-    const add=GK_PAY[st]-(GK_PAY[old]||0);if(window.eggCoinGrace)eggCoinGrace();S.gk={st,ts:Date.now()};S.coins=(S.coins||0)+add;save();
+    const add=GK_PAY[st]-(GK_PAY[old]||0),tkNew=!(S.gk&&S.gk.tk);if(window.eggCoinGrace)eggCoinGrace();S.gk={st,ts:Date.now(),tk:1};S.coins=(S.coins||0)+add;if(tkNew){tkInit();S.tickets=(S.tickets||0)+GK_TK;setTimeout(()=>toast(`🎟 기가콩 클리어 선물! 오락실 이용권 +${GK_TK}장`,'good'),900);}save();
     m.innerHTML=`🎉 기가콩 사건 해결! 💰 <b>+${add}코인</b>을 받았어요.`;toast(`🕵️ 기가콩 클리어 보상 💰 +${add}`,'good');try{confetti();}catch(e){}};
   $('#gk-open').onclick=()=>{const o=()=>window.open('https://zzzzang78.github.io/gigakong-money/','_blank','noopener');if(typeof playGate==='function')playGate(o);else o();};
   $('#gk-ok').onclick=go;$('#gk-in').onkeydown=e=>{if(e.key==='Enter')go();};}
@@ -6573,25 +6573,24 @@ function playGive(n){const p=playToday(),g=Math.max(0,Math.min(n,PLAY_CAP-p.c));
 /* 놀이터 문: 선생님이 정한 대로 (기본: 6단계를 마치면 열려요) */
 async function playGate(ok){if(S.teacher||isDemo()||!isOnline()){ok();return;}
   let m='auto';try{const r=await api({action:'playState',code:SESSION.room});if(r&&r.ok)m=r.play;}catch(e){}
-  if(m==='open'||(m==='auto'&&(S.stars||{}).s6>0&&exAllDone())){ok();return;}
-  if(m==='auto'&&(S.stars||{}).s6>0){const n=exDoneN(),T=EXPLORE.length;modal(`<div style="text-align:center"><div style="font-size:52px">🗺️</div><h2 style="margin:4px 0">탐험을 모두 끝내면 열려요!</h2><p style="font-size:17px">「도담이 오락실」과 「기가콩의 용돈 실종 사건」은<br><b>건설 기술 탐험 + 알아두면 좋은 집 지식</b>을 모두 끝내면 열려요.<br>지금 <b>${n} / ${T}</b>개 완료! 카드 하나마다 🎟 이용권 2장도 받아요.</p><div class="m-actions" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">닫기</button><button class="btn" onclick="closeModal();go('explore')">🏗️ 건설 기술 탐험</button><button class="btn purple" onclick="closeModal();go('know')">📌 집 지식</button></div></div>`);return;}
+  if(m==='open'||(m==='auto'&&(S.stars||{}).s6>0)){ok();return;}
   modal(`<div style="text-align:center"><div style="font-size:52px">${m==='closed'?'🔒':'🌱'}</div><h2 style="margin:4px 0">${m==='closed'?'지금은 「도담이 오락실」가 닫혀 있어요':'「도담이 오락실」는 조금 이따가!'}</h2><p style="font-size:17px">${m==='closed'?'선생님이 수업 시간 동안 「도담이 오락실」를 닫아 두었어요.<br>수업 활동을 먼저 해 볼까요?':'<b>6단계 「내 방에게 묻다」</b>를 마치면 「도담이 오락실」가 열려요.<br>조금만 더 힘내요! 💪'}</p><div class="m-actions" style="justify-content:center"><button class="btn" onclick="closeModal()">알겠어요</button></div></div>`);}
 /* 🔓 오락실·기가콩은 탐험(건설 기술 + 집 지식)을 모두 끝내면 열려요 */
 function exDoneN(){return typeof EXPLORE==='undefined'?0:EXPLORE.filter(t=>S.explore&&S.explore[t.id]).length;}
 function exAllDone(){return typeof EXPLORE==='undefined'||exDoneN()>=EXPLORE.length;}
-function PLAY_UNLOCK(){return !!(S.teacher||window.IS_T||(typeof isDemo==='function'&&isDemo())||exAllDone());}
+function PLAY_UNLOCK(){return true;}
 /* 🎟 오락실 이용권: 탐험 카드 하나 = 2장 · 테트리스/정리왕 한 판 = 1장 */
 const TK_BASE=3;
 function tkInit(){if(S.tkInit)return;S.tkInit=1;const done=typeof EXPLORE!=='undefined'?EXPLORE.filter(t=>S.explore&&S.explore[t.id]).length:0;S.tickets=(S.tickets||0)+TK_BASE+done*(typeof EX_TK!=='undefined'?EX_TK:2);save();}
-const tkFree=()=>S.teacher||window.IS_T||(typeof isDemo==='function'&&isDemo())||(typeof isOnline==='function'&&!isOnline());
+const tkFree=()=>S.teacher||window.IS_T||(typeof isDemo==='function'&&isDemo())||(typeof isOnline==='function'&&!isOnline())||exAllDone(); /* 탐험을 모두 끝내면 오락실 무제한 */
 function tkUse(then){if(tkFree()){then();return;}tkInit();
   if((S.tickets||0)>0){S.tickets--;save();toast(`🎟 이용권 1장 사용 · 남은 이용권 ${S.tickets}장`);then();return;}
   const left=typeof EXPLORE!=='undefined'?EXPLORE.filter(t=>!(S.explore&&S.explore[t.id])):[];
-  modal(`<div style="text-align:center"><div style="font-size:52px">🎟</div><h2 style="margin:4px 0">오락실 이용권이 없어요</h2><p style="font-size:17px">탐험 카드를 하나 끝낼 때마다 <b>이용권 2장</b>과 <b>💰 50코인</b>을 받아요!<br>${left.length?`아직 안 한 탐험 카드가 <b>${left.length}개</b> 있어요.`:'탐험 카드를 모두 끝냈어요! 선생님께 여쭤 보세요.'}</p>
+  modal(`<div style="text-align:center"><div style="font-size:52px">🎟</div><h2 style="margin:4px 0">오락실 이용권이 없어요</h2><p style="font-size:17px">탐험 카드 하나 = <b>🎟 2장</b> · 기가콩 클리어 = <b>🎟 5장</b><br>탐험(건설 기술 + 집 지식)을 <b>모두</b> 끝내면 오락실을 <b>무제한</b>으로 즐길 수 있어요!<br>${left.length?`아직 안 한 탐험 카드가 <b>${left.length}개</b> 있어요.`:'탐험 카드를 모두 끝냈어요! 선생님께 여쭤 보세요.'}</p>
     <div class="m-actions" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">닫기</button><button class="btn" onclick="closeModal();go('explore')">🏗️ 건설 기술 탐험</button><button class="btn purple" onclick="closeModal();go('know')">📌 집 지식</button></div></div>`);}
 function renderPlay(){const p=playToday(),best=S.playBest||{};
-  $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>🕹️ 도담이 오락실</h2><span class="tk-badge">🎟 이용권 <b>${tkFree()?'∞':(tkInit(),S.tickets||0)}</b>장</span><span class="hint">오늘 받은 코인 💰 ${p.c}/${PLAY_CAP}</span><button class="btn ghost small" onclick="go('map')">← 지도</button></div>
-  <div class="bubble big" style="margin:8px 0 14px">${dodamSVG(36,S.avatar)} 테트리스·정리왕은 한 판에 <b>🎟 이용권 1장</b>! 이용권은 <b>탐험 카드</b>(건설 기술 탐험·집 지식)를 하나 끝낼 때마다 <b>2장</b>씩 받아요. 여기서 받는 코인은 <b>하루 ${PLAY_CAP}개</b>까지예요.</div>
+  $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>🕹️ 도담이 오락실</h2><span class="tk-badge">🎟 이용권 <b>${tkFree()?'무제한 ∞':(tkInit(),(S.tickets||0)+'장')}</b></span><span class="hint">오늘 받은 코인 💰 ${p.c}/${PLAY_CAP}</span><button class="btn ghost small" onclick="go('map')">← 지도</button></div>
+  <div class="bubble big" style="margin:8px 0 14px">${dodamSVG(36,S.avatar)} 테트리스·정리왕은 한 판에 <b>🎟 이용권 1장</b>! 이용권은 <b>탐험 카드 하나에 2장</b>, <b>기가콩 클리어에 5장</b>! 탐험을 <b>모두</b> 끝내면 <b>무제한</b>이에요. 여기서 받는 코인은 <b>하루 ${PLAY_CAP}개</b>까지예요.</div>
   <div class="play-grid">
     <button class="play-card" data-pg="pack" style="--pc:#ffe0b2"><span class="pi">🚚</span><b>이삿짐 트럭 테트리스</b><small>가구를 트럭에 빈틈없이 실어요 · 공간 활용</small><i>최고 기록 Lv.${best.pack||0}</i></button>
     <button class="play-card" data-pg="sort" style="--pc:#d1f2eb"><span class="pi">⚡</span><b>5초 제자리 정리왕</b><small>물건을 알맞은 자리에 쏙! · 5단계 복습</small><i>최고 점수 ${best.sort||0}</i></button>
