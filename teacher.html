@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796780443">
+<meta name="dodam-build" content="1796863686">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -525,19 +525,21 @@ function doorDraw1(room,floorC){const d=room.door,t=d.type||'swing',w=d.width,wi
     const lp=d.pos+(sp-d.pos)*.55;s+=`<line x1="${at(lp,6)[0]}" y1="${at(lp,6)[1]}" x2="${at(lp+w,6)[0]}" y2="${at(lp+w,6)[1]}" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>`;
     const m=at(d.pos+w/2,20);s+=`<text x="${m[0]}" y="${m[1]+4}" font-size="13" text-anchor="middle" fill="#8d6e63">↔</text>`;}
   return s;}
+function partRects(it,r){const f=FURN[it.type];if(!f||!f.gapW)return[r];const g=f.gapW;if(r.w>=r.h){const s=(r.w-g)/2;return[{x:r.x,y:r.y,w:s,h:r.h},{x:r.x+s+g,y:r.y,w:s,h:r.h}];}const s=(r.h-g)/2;return[{x:r.x,y:r.y,w:r.w,h:s},{x:r.x,y:r.y+s+g,w:r.w,h:s}];}
+function interP(a,ra,b,rb){const A=partRects(a,ra),B=partRects(b,rb);return A.some(p=>B.some(q=>inter(p,q)));}
 function analyze(room,items){
   const W=[];const solid=items.filter(i=>!FURN[i.type].rug&&!FURN[i.type].float&&!(FURN[i.type].top&&baseOf(i,items)>0));
   const R=new Map(items.map(i=>[i.id,hitRect(i)]));
   const nm=i=>shortName(i.type);
   for(let a=0;a<solid.length;a++)for(let b=a+1;b<solid.length;b++){
-    if(!tuckPair(solid[a],solid[b])&&inter(R.get(solid[a].id),R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
+    if(!tuckPair(solid[a],solid[b])&&interP(solid[a],R.get(solid[a].id),solid[b],R.get(solid[b].id)))W.push({k:'overlap',ids:[solid[a].id,solid[b].id],msg:`${josa(nm(solid[a]),'과/와')} ${josa(nm(solid[b]),'이/가')} 겹쳐 있어요.`});
   }
   const dz=wallStrip(room,room.door.wall,room.door.pos,room.door.width,room.door.width);
   items.forEach(i=>{const v=i.v||{};
     if(room.floor==='tile'&&v.mat==='ply')W.push({k:'humid',ids:[i.id],msg:`합판 ${nm(i)}은(는) 습기가 많은 곳에서 상하기 쉬워요.`});
     if(room.kids&&v.edge==='sharp')W.push({k:'sharp',ids:[i.id],msg:`각진 ${nm(i)} 모서리에 어린 동생·반려동물이 다칠 수 있어요.`});
     if(ELEC.includes(i.type)&&room.outlets.length){const r=R.get(i.id),cx=r.x+r.w/2,cy=r.y+r.h/2;const dmin=Math.min(...room.outlets.map(o=>{const q=outletPt(room,o);return Math.hypot(q[0]-cx,q[1]-cy);}));if(dmin>260)W.push({k:'plug',ids:[i.id],msg:`${josa(nm(i),'은/는')} 콘센트와 멀어요. 연장선이 길어지면 위험할 수 있어요.`});}});
-  doorZones(room).forEach(o=>solid.forEach(i=>{if(inter(R.get(i.id),o.z)&&!W.some(x=>x.k==='door'&&x.ids[0]===i.id))W.push({k:'door',ids:[i.id],msg:`${josa(nm(i),'이/가')} ${o.msg}`,zone:o.z});}));
+  doorZones(room).forEach(o=>solid.forEach(i=>{if(partRects(i,R.get(i.id)).some(p=>inter(p,o.z))&&!W.some(x=>x.k==='door'&&x.ids[0]===i.id))W.push({k:'door',ids:[i.id],msg:`${josa(nm(i),'이/가')} ${o.msg}`,zone:o.z});}));
   room.windows.forEach(w=>{const z=wallStrip(room,w.wall,w.pos,w.width,25);solid.forEach(i=>{if(FURN[i.type].tall&&inter(R.get(i.id),z))W.push({k:'window',ids:[i.id],msg:`키 큰 ${josa(nm(i),'이/가')} 창을 가려 햇빛과 바람을 막아요.`,zone:z});});});
   [...room.outlets.map(o=>({...o,label:'콘센트'})),...room.switches.map(o=>({...o,label:'스위치'}))].forEach(o=>{
     const z=wallStrip(room,o.wall,o.pos-8,16,20);
@@ -556,7 +558,7 @@ function analyze(room,items){
 }
 function reach(room,solid,R,targets){
   const G=10,nx=Math.ceil(room.W/G),ny=Math.ceil(room.H/G),M=20;
-  const obs=solid.filter(i=>!isChairT(i.type)).map(i=>R.get(i.id));
+  const obs=solid.filter(i=>!isChairT(i.type)).flatMap(i=>partRects(i,R.get(i.id)));
   const bl=new Uint8Array(nx*ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const cx=i*G+G/2,cy=j*G+G/2;let b=cx<15||cy<15||cx>room.W-15||cy>room.H-15;
@@ -723,7 +725,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796780443;
+const BUILD_ID=1796863686;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1629,7 +1631,7 @@ const fbCleanTxt=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/
 /* 친구들 방 게시물: 방 여러 개(집 전체)까지 담아요 */
 const fbWorkN=w=>(w.rooms||[]).reduce((a,r)=>a+((r&&r.items)||[]).length,0);
 function fbWork(w){if(!w)return null;const t=(x,n)=>String(x||'').slice(0,n);
-  const rooms=(w.rooms&&w.rooms.length?w.rooms:[{name:w.space,room:w.room,items:w.items}]).filter(r=>r&&r.room).slice(0,8).map(r=>({name:t(r.name,20),room:r.room,items:(r.items||[]).slice(0,80)}));
+  const rooms=(w.rooms&&w.rooms.length?w.rooms:[{name:w.space,room:w.room,items:w.items}]).filter(r=>r&&r.room).slice(0,12).map(r=>({name:t(r.name,20),room:r.room,items:(r.items||[]).slice(0,80)}));
   const pet=w.pet&&w.pet.e?{e:t(w.pet.e,4),n:t(w.pet.n,8),lv:Math.max(1,Math.min(10,+w.pet.lv||1))}:null;
   const vers=Array.isArray(w.vers)&&!w._v?w.vers.slice(0,5).map(v=>{const n=fbWork(Object.assign({},v,{vers:null,pet:null,_v:1}));return{v:t(v.v,2),label:t(v.label,10),final:!!v.final,rooms:n.rooms,plan:n.plan,roomName:n.roomName,roomMeaning:n.roomMeaning,memo:{g:t((v.memo||{}).g,80),b:t((v.memo||{}).b,80)}};}).filter(v=>v.rooms.length):null;
   return{vers:vers&&vers.length>1?vers:null,rooms,plan:Array.isArray(w.plan)&&w.plan.length===rooms.length?w.plan:null,roomName:t(w.roomName,30),roomMeaning:t(w.roomMeaning,60),space:t(w.space,30),ts:+w.ts||0,pet};}
