@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796864999">
+<meta name="dodam-build" content="1796865301">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -911,6 +911,12 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .peer-room.t-ex{border:3px solid #b39ddb;background:linear-gradient(180deg,#f6f0ff,#fff)}.top3.tex{background:#7e57c2;color:#fff}
 .cmt-del{border:none;background:none;cursor:pointer;font-size:13px;margin-left:6px;opacity:.6;font-family:inherit}.cmt-del:hover{opacity:1}.cmt-del[data-sure='1']{color:#e53935;opacity:1;font-weight:700}
 .tb.lt-tg.dark{background:#283056;color:#ffe08a;border-color:#1b2140}
+.ed-style .sb-x{float:right;border:2px solid #e0d6c8;background:#fff;border-radius:10px;padding:2px 9px;font:inherit;font-size:12.5px;font-weight:800;color:#8d6e63;cursor:pointer;margin-left:6px}.ed-style .sb-x:hover{background:#ffe9e0;color:#d84315}
+/* 🕹️ 오락실 표지판: 내 정보 바로 옆 (돈·레벨을 가리지 않게) */
+.town.village .sign4,.town .sign4{left:216px!important;right:auto!important;top:16px!important;bottom:auto!important;width:150px!important;z-index:4}
+@media (max-width:1180px){.town.village .sign4,.town .sign4{left:174px!important;width:118px!important}}
+@media (min-width:961px){.town .win-t{left:378px;right:242px;width:auto;transform:none;max-width:none}}
+@media (min-width:961px) and (max-width:1180px){.town .win-t{left:304px;right:202px}}
 </style>
 </head>
 <body>
@@ -1581,7 +1587,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796864999;
+const BUILD_ID=1796865301;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -4170,11 +4176,11 @@ function createEditor(host,opts){
     Object.entries(v).forEach(([ax,k])=>{const o=VAXES[ax]&&VAXES[ax].o[k];if(o)h+=`<br>${o[0]}: <span class="pro">＋ ${o[1]}</span> <span class="con">－ ${o[2]}</span>`;});return h;};
   /* 꾸미기 줄: 색 · 무늬(러그) · 크기 */
   let _sbKey='',_more=false,_lastTip='',_lastId='';
-  function styleBar(){const bar=$('.ed-style',host)||(opts.styleHost&&$('.ed-style',opts.styleHost)),it=selItem();if(!bar)return;
+  function styleBar(){const bar=$('.ed-style',host)||(opts.styleHost&&$('.ed-style',opts.styleHost)),it=selItem();if(!bar)return;if(!bar._x){bar._x=1;bar.addEventListener('click',e=>{if(e.target.closest('[data-sbx]')){e.stopPropagation();select(null);}});}
     if(!it||E.locked){bar.hidden=true;_sbKey='';return;}
     if(it.id!==_lastId){_lastId=it.id;_lastTip='';if(opts.styleHost){bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash');try{bar.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}}const f=FURN[it.type],key=[it.id,it.type,it.x,it.y,it.col||'',it.pat||'',it.sz||1,(it.rot||0)*90+(it.ang||0),JSON.stringify(it.v||{}),it.spec||'',it.sty||'',it.tex||'',E.room.kids?1:0,_more?1:0,_lastTip].join('|');if(key===_sbKey)return;_sbKey=key;bar.hidden=false;
     const steps=f.rug?SZ_RUG:SZ_STEPS,sz=szOf(it),idx=Math.max(0,steps.indexOf(sz));
-    bar.innerHTML=`<span class="sb-t">🎨 ${opts.styleHost?esc(FURN[it.type].name)+' 꾸미기':'꾸미기'}</span><span class="sb-sw">${SWATCH.map(c=>`<button class="sw ${it.col===c?'on':''}" data-col="${c}" style="background:${c}" title="${c}"></button>`).join('')}<button class="sw rs ${it.col?'':'on'}" data-col="" title="원래 색">↺</button></span>
+    bar.innerHTML=`<button class="sb-x" data-sbx="1" title="선택 풀기 (Esc · 빈 바닥 클릭)">✕ 닫기</button><span class="sb-t">🎨 ${opts.styleHost?esc(FURN[it.type].name)+' 꾸미기':'꾸미기'}</span><span class="sb-sw">${SWATCH.map(c=>`<button class="sw ${it.col===c?'on':''}" data-col="${c}" style="background:${c}" title="${c}"></button>`).join('')}<button class="sw rs ${it.col?'':'on'}" data-col="" title="원래 색">↺</button></span>
     ${f.rug?`<span class="sb-pt">${Object.entries(RUGPAT).map(([k,n])=>`<button class="tb pt ${(it.pat||'plain')===k?'on':''}" data-pat="${k}">${n}</button>`).join('')}</span>`:''}
     ${opts.pet?`<span class="sb-ang"><button class="tb" data-ang="-15" title="왼쪽으로 15° (Q)">⟲</button><b>방향 ${(((it.rot||0)*90+(it.ang||0))%360+360)%360}°</b><button class="tb" data-ang="15" title="오른쪽으로 15° (E)">⟳</button></span>`:''}    <span class="sb-sz"><button class="tb" data-sz="-1" ${idx<=0?'disabled':''}>－</button><b>크기 ${sz===1?'보통':sz<1?'작게 ×'+sz:'크게 ×'+sz}</b><button class="tb" data-sz="1" ${idx>=steps.length-1?'disabled':''}>＋</button></span>${isChairT(it.type)?`<button class="tb tuck ${deskOf(it)?'on':''}" data-tuck="1">${deskOf(it)?'🪑 책상에서 빼기':'🪑 책상 아래로 넣기'}</button>`:''}
     ${typeof SPECS!=='undefined'&&(SPECS[it.type]||STYLES[it.type]||texSet(it.type))?`<span class="sb-opt">${SPECS[it.type]?`<label>📐 규격 <select data-opt="spec">${SPECS[it.type].map(q=>`<option value="${q[0]}" ${(it.spec||specDefault(it.type))===q[0]?'selected':''}>${q[1]} (${q[2]}×${q[3]})</option>`).join('')}</select></label>`:''}${STYLES[it.type]?`<label>✨ 디자인 <select data-opt="sty">${STYLES[it.type].map(q=>`<option value="${q[0]}" ${(it.sty||'')===q[0]?'selected':''}>${q[1]}</option>`).join('')}</select></label>`:''}${texSet(it.type)?`<label>🧵 재질 <select data-opt="tex"><option value="">기본</option>${Object.entries(texSet(it.type)).map(([k,q])=>`<option value="${k}" ${it.tex===k?'selected':''}>${q[0]}</option>`).join('')}</select></label>`:''}</span>`:''}
@@ -4231,7 +4237,7 @@ function createEditor(host,opts){
   document.addEventListener('keydown',onKey);
   const onResize=()=>{if(E.view==='3d')draw3D();};window.addEventListener('resize',onResize);window.addEventListener('three-ready',onResize);
   render();
-  return{E,render,addItem,setView,
+  return{E,render,addItem,setView,deselect(){if(E.sel){select(null);}},
     get items(){return E.items;},
     setRoom(room){E.room=room;E.items.forEach(clampIt);ltUI();render();},
     setItems(arr){pushUndo();E.items.length=0;arr.forEach(a=>E.items.push({...a}));E.sel=null;commit();},
@@ -4764,7 +4770,7 @@ RENDER.s6=(body)=>{
         $$('.cat-item').forEach(el=>{const k=el.dataset.f,f=FURN[k];if(f.prem&&!owns('f:'+k)){el.classList.add('locked');el.querySelector('.pr').textContent=`🔒 💰${f.prem}`;el.onclick=()=>buyPrompt('f:'+k,f.prem,`${f.icon} ${f.name}`,cat);return;}
           makeDrag(el,{onClick:()=>{ed.addItem(k);pushRecent(k);setTimeout(cat,0);},onDrop:(t,ev)=>{if(t&&t.dataset.editor&&ed.E.view==='2d'){ed.addItem(k,ed.clientToRoom(ev.clientX,ev.clientY));}else if(t&&t.dataset.editor)ed.addItem(k);pushRecent(k);setTimeout(cat,0);}});});};
       const cq=$('#cat-q');if(cq)cq.oninput=()=>{catQ=cq.value;cat();};
-      {const cs=$('#cat-sel');if(cs)cs.onchange=()=>{const b=$(`[data-cat="${cs.value}"]`);if(b)b.click();};}$$('[data-cat]').forEach(b=>b.onclick=()=>{d.cat=b.dataset.cat;catMore=false;$$('[data-cat]').forEach(x=>x.classList.toggle('on',x===b));cat();});
+      {const q=$('#cat-q');if(q)q.addEventListener('focus',()=>{try{ed&&ed.deselect&&ed.deselect();}catch(e){}});}{const cs=$('#cat-sel');if(cs)cs.onchange=()=>{const b=$(`[data-cat="${cs.value}"]`);if(b)b.click();};}$$('[data-cat]').forEach(b=>b.onclick=()=>{d.cat=b.dataset.cat;try{ed&&ed.deselect&&ed.deselect();}catch(e){}catMore=false;$$('[data-cat]').forEach(x=>x.classList.toggle('on',x===b));cat();});
       $$('[data-wall]').forEach(s=>s.onclick=()=>{if(s.dataset.prem&&!owns('wall:'+s.dataset.wall)){buyPrompt('wall:'+s.dataset.wall,+s.dataset.prem,'✨ '+s.dataset.pn+' 벽지',()=>STEP[4]());return;}d.room.wall=s.dataset.wall;$$('[data-wall]').forEach(x=>x.classList.toggle('on',x===s));ed.render();save();});
       $$('[data-floor]').forEach(s=>s.onclick=()=>{const fk=s.dataset.floor;if(FLOORS[fk].prem&&!owns('floor:'+fk)){buyPrompt('floor:'+fk,FLOORS[fk].prem,'✨ '+FLOORS[fk].name+' 바닥',()=>STEP[4]());return;}d.room.floor=s.dataset.floor;$$('[data-floor]').forEach(x=>x.classList.toggle('on',x===s));ed.render();save();});
       $$('[data-wpat]').forEach(s=>s.onclick=()=>{const k=s.dataset.wpat,p=WPATS[k][1];if(p&&!owns('wpat:'+k)){buyPrompt('wpat:'+k,p,'🧱 '+WPATS[k][0]+' 벽 무늬',()=>STEP[4]());return;}d.room.wpat=k;STEP[4]();ed.render();save();});
