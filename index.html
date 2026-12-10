@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796865475">
+<meta name="dodam-build" content="1796865662">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -922,6 +922,7 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 @media (max-width:1180px){.sky-signs{left:176px;right:198px;gap:8px}.sky-signs .sign{flex-basis:124px}}
 @media (max-width:960px){.sky-signs{left:8px;right:8px}}
 @media (max-width:700px){.sky-signs{position:static;flex-wrap:wrap;padding:8px}}
+.tk-badge{background:#fff3cd;border:2px solid #ffc94d;border-radius:99px;padding:3px 12px;font-weight:800;color:#8a5a00;margin-right:8px}
 </style>
 </head>
 <body>
@@ -1592,7 +1593,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796865475;
+const BUILD_ID=1796865662;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -3318,7 +3319,7 @@ function renderMap(){
    <div class="win win-l"><h4>내 정보</h4><div class="bd">${dodamSVG(96,S.avatar)}<div style="font-size:19px">${esc(S.nick||'도담이')}</div><div style="font-size:14px;color:#9a8aa8">${isOnline()?esc(SESSION.cls)+'반 '+esc(SESSION.sid):'연습 모드'}</div>
      <div style="margin-top:6px"><span class="lv">Lv.${lv}</span></div>
      <div class="stat"><span>⭐ 별 <b>${total}</b>개</span><span>✨ <b>${xp}</b> XP</span><span>💰 <b>${fmtC(S.coins)}</b></span></div></div></div>
-   <div class="win win-r"><h4>지금 할 일</h4><div class="bd">${next?`<div style="font-size:30px">${next.icon}</div><div style="font-size:18px;margin:2px 0">${next.title}</div><div style="font-size:14px;color:#9a8aa8;margin-bottom:8px">${next.sub}</div><button class="btn small" data-go="${next.id}">▶ 시작하기</button>`:`<div style="font-size:30px">🎉</div><div style="font-size:18px;margin:4px 0">모든 방에 불이 켜졌어요!</div>`}<div style="margin-top:10px;font-size:14px;color:#7a9a82">진행 ${doneN} / ${STAGES.length} 완료</div></div></div>
+   <div class="win win-r"><h4>지금 할 일</h4><div class="bd">${next?`<div style="font-size:30px">${next.icon}</div><div style="font-size:18px;margin:2px 0">${next.title}</div><div style="font-size:14px;color:#9a8aa8;margin-bottom:8px">${next.sub}</div><button class="btn small" data-go="${next.id}">▶ 시작하기</button>`:(()=>{const ex=typeof EXPLORE!=='undefined'?EXPLORE.find(t=>!(S.explore&&S.explore[t.id])):null;return ex?`<div style="font-size:30px">${ex.icon}</div><div style="font-size:16px;margin:2px 0">${esc(ex.title)}</div><div style="font-size:13px;color:#9a8aa8;margin-bottom:6px">${EXG[ex.grp].ico} ${EXG[ex.grp].name} · 🎟 2장 · 💰 50</div><button class="btn small" data-go="${EXG[ex.grp].route}">▶ 탐험하기</button>`:`<div style="font-size:30px">🎉</div><div style="font-size:18px;margin:4px 0">모든 방에 불이 켜졌어요!</div>`;})()}<div style="margin-top:10px;font-size:14px;color:#7a9a82">진행 ${doneN} / ${STAGES.length} 완료</div></div></div>
    <div class="house"><div class="roof"><svg viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><rect x="735" y="18" width="62" height="70" rx="14" fill="#b6e1fa" stroke="#b6e1fa" stroke-width="14"/><rect x="722" y="8" width="88" height="26" rx="13" fill="#6fb8f0"/><polygon points="500,26 960,128 40,128" fill="#8fcff5" stroke="#8fcff5" stroke-width="44"/></g></svg><div class="roof-title">나를 성장시키는 공간, 집</div></div>
     <div class="floors">${STAGES.map(s=>`<button class="room-card ${lit(s.id)?'lit':''}" data-go="${s.id}"><div class="rc-win">${lit(s.id)?'💡':'🌙'}</div><div class="rc-no">${stLabel(s)}</div><div class="rc-title">${s.icon} ${s.title}</div><div class="rc-stars">${[1,2,3].map(i=>`<span class="${i<=(S.stars[s.id]||0)?'on':''}">★</span>`).join('')}</div></button>`).join('')}
      <div class="door-cell"><b>🚪</b>현관<br>${total===0?'처음이면 열기부터!':`별 ${total}개 모았어요`}</div></div></div>
@@ -6250,7 +6251,7 @@ const EXPLORE=[
    {q:'건설 현장에서 드론이 주로 하는 일은?',o:['벽돌을 굽는다','하늘에서 찍어 지도를 만들고 공사 진행을 확인한다','시멘트를 섞는다','페인트를 칠한다'],a:1,w:'넓은 현장을 빠르게 촬영·측량해요.'},
    {q:'건설 로봇을 쓰는 가장 큰 까닭으로 알맞은 것은?',o:['사람이 아예 필요 없어서','위험하고 힘든 일을 맡아 안전하고 정확하게 짓기 위해','소리가 예뻐서','건물을 작게 만들려고'],a:1,w:'안전과 정확성을 높이고, 사람은 설계·조종·점검을 맡아요.'}]},
 ];
-const EX_COIN=20,EX_ALL=20;
+const EX_COIN=20,EX_ALL=200,EX_FIRST=50,EX_TK=2; /* 첫 완료: 💰50 + 🎟이용권 2장 · 묶음 모두 완료 보너스 💰200 */
 function exDone(id){return !!(S.explore&&S.explore[id]);}
 const exStars=id=>Math.max(0,Math.min(3,Number((S.explore||{})[id])||0));
 const exStarHTML=n=>'<span class="ex-st">'+'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i></span>';
@@ -6269,7 +6270,7 @@ function renderExplore(grp){
   const n=LIST.filter(t=>exDone(t.id)).length;
   $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>${G.ico} ${G.name} <span class="hint">· ${G.tag}</span></h2><button class="btn ghost small" id="ex-back">← 지도</button></div>
   <div class="bubble big" style="margin:8px 0 12px">${dodamSVG(36,S.avatar)} ${G.desc} 처음 끝내면 난이도에 따라 💰 20~50 코인, 틀린 횟수에 따라 <b>별 1~3개</b>(별 하나에 경험치 ${EX_XP})를 받아요. 다시 하면 하루 3번까지 💰 5~${REPLAY_COIN}! <b>(${n}/${LIST.length}개 완료 · ⭐ ${LIST.reduce((a,t)=>a+exStars(t.id),0)}/${LIST.length*3})</b></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">${LIST.map(t=>`<button class="room-card lit ex-card" data-ex="${t.id}" style="background:${t.color}"><div class="rc-win">${exDone(t.id)?'✅':'📖'}</div>${exDone(t.id)?'<span class="ex-done">완료</span>':''}<div class="rc-title">${t.icon} ${t.title}</div>${exDone(t.id)?exStarHTML(exStars(t.id)):''}<div class="rc-sub">${t.sub}</div><div class="rc-no" style="margin-top:6px">${exDone(t.id)?(exStars(t.id)<3?'완료! 다시 하면 별을 더 받을 수 있어요':'별 3개 완벽! 다시 볼 수 있어요'):'카드 '+t.pages.length+'장 + '+(t.act?'직접 해 보기':'퀴즈 '+t.quiz.length+'문제')+' · 💰 '+(t.coin||EX_COIN)+' · 난이도 '+'★'.repeat(Math.round(((t.coin||20)-10)/10))}</div></button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">${LIST.map(t=>`<button class="room-card lit ex-card" data-ex="${t.id}" style="background:${t.color}"><div class="rc-win">${exDone(t.id)?'✅':'📖'}</div>${exDone(t.id)?'<span class="ex-done">완료</span>':''}<div class="rc-title">${t.icon} ${t.title}</div>${exDone(t.id)?exStarHTML(exStars(t.id)):''}<div class="rc-sub">${t.sub}</div><div class="rc-no" style="margin-top:6px">${exDone(t.id)?(exStars(t.id)<3?'완료! 다시 하면 별을 더 받을 수 있어요':'별 3개 완벽! 다시 볼 수 있어요'):'카드 '+t.pages.length+'장 + '+(t.act?'직접 해 보기':'퀴즈 '+t.quiz.length+'문제')+' · 💰 '+Math.max(EX_FIRST,t.coin||0)+' · 🎟 '+EX_TK+'장'+' · 난이도 '+'★'.repeat(Math.round(((t.coin||20)-10)/10))}</div></button>`).join('')}</div>
   ${n===LIST.length?`<p class="hint" style="text-align:center;margin-top:14px">🎉 ${G.name}을 모두 마쳤어요!</p>`:''}</div>`;
   $('#ex-back').onclick=()=>go('map');
   $$('[data-ex]').forEach(b=>b.onclick=()=>exTopic(EXPLORE.find(t=>t.id===b.dataset.ex)));
@@ -6301,13 +6302,13 @@ function exFinish(t,wrong){
   const first=!S.explore[t.id],prev=exStars(t.id),st=wrong===0?3:wrong<=2?2:1,xp0=xpOf(S);
   if(!tm){
     if(st>prev)S.explore[t.id]=st;
-    if(first){coins=t.coin||EX_COIN;
+    if(first){coins=Math.max(EX_FIRST,t.coin||0);if(typeof tkInit==='function')tkInit();S.tickets=(S.tickets||0)+EX_TK;
       if(EXPLORE.filter(x=>x.grp===t.grp).every(x=>S.explore[x.id])){coins+=EX_ALL;extra=`<div class="f-badge"><span>${EXG[t.grp].ico}</span> ${EXG[t.grp].name} <b>모두 완료!</b> 보너스 💰 ${EX_ALL}</div>`;}}
     else if(replayCoinOK('ex_'+t.id))coins=replayAmt('ex_'+t.id,t);
     S.coins=(S.coins||0)+coins;save();}
   renderHeader();const dxp=xpOf(S)-xp0;
   modal(`<div class="finish"><h2>${t.icon} 탐험 완료!</h2><div style="font-size:40px;letter-spacing:4px;color:#ffb300">${'★'.repeat(st)}<span style="color:#ddd">${'★'.repeat(3-st)}</span></div>
-    <div class="f-reward">${coins?`<span>💰 +${coins} 코인${first?'':` (다시 하기 · 오늘 ${replayLeft('ex_'+t.id)}번 남음)`}</span>`:'<span>오늘은 다시 하기 코인을 3번 다 받았어요 (하루 3번)</span>'}${dxp?`<span>⭐ +${dxp} 경험치</span>`:''}</div>${extra}
+    <div class="f-reward">${first&&!tm?`<span>🎟 오락실 이용권 +${EX_TK}장</span>`:''}${coins?`<span>💰 +${coins} 코인${first?'':` (다시 하기 · 오늘 ${replayLeft('ex_'+t.id)}번 남음)`}</span>`:'<span>오늘은 다시 하기 코인을 3번 다 받았어요 (하루 3번)</span>'}${dxp?`<span>⭐ +${dxp} 경험치</span>`:''}</div>${extra}
     <div class="f-sum">💡 틀린 횟수: <b>${wrong}번</b> — ${st===3?'완벽해요!':st===2?'아주 잘했어요! 하나도 안 틀리면 별 3개':'끝까지 해결했어요! 다시 하면 별을 더 받을 수 있어요'}${prev&&st<=prev?` · 내 최고 기록 ${'★'.repeat(prev)} 유지`:''}</div>
     ${tm?'<div class="f-tip">👩‍🏫 선생님 모드에서는 별과 코인이 기록되지 않아요.</div>':''}
     <div class="m-actions"><button class="btn ghost" id="f-list">📚 목록으로</button><button class="btn" id="f-map">🗺 지도로</button></div></div>`);
@@ -6521,9 +6522,18 @@ async function playGate(ok){if(S.teacher||isDemo()||!isOnline()){ok();return;}
   let m='auto';try{const r=await api({action:'playState',code:SESSION.room});if(r&&r.ok)m=r.play;}catch(e){}
   if(m==='open'||(m==='auto'&&(S.stars||{}).s6>0)){ok();return;}
   modal(`<div style="text-align:center"><div style="font-size:52px">${m==='closed'?'🔒':'🌱'}</div><h2 style="margin:4px 0">${m==='closed'?'지금은 「도담이 오락실」가 닫혀 있어요':'「도담이 오락실」는 조금 이따가!'}</h2><p style="font-size:17px">${m==='closed'?'선생님이 수업 시간 동안 「도담이 오락실」를 닫아 두었어요.<br>수업 활동을 먼저 해 볼까요?':'<b>6단계 「내 방에게 묻다」</b>를 마치면 「도담이 오락실」가 열려요.<br>조금만 더 힘내요! 💪'}</p><div class="m-actions" style="justify-content:center"><button class="btn" onclick="closeModal()">알겠어요</button></div></div>`);}
+/* 🎟 오락실 이용권: 탐험 카드 하나 = 2장 · 테트리스/정리왕 한 판 = 1장 */
+const TK_BASE=3;
+function tkInit(){if(S.tkInit)return;S.tkInit=1;const done=typeof EXPLORE!=='undefined'?EXPLORE.filter(t=>S.explore&&S.explore[t.id]).length:0;S.tickets=(S.tickets||0)+TK_BASE+done*(typeof EX_TK!=='undefined'?EX_TK:2);save();}
+const tkFree=()=>S.teacher||window.IS_T||(typeof isDemo==='function'&&isDemo())||(typeof isOnline==='function'&&!isOnline());
+function tkUse(then){if(tkFree()){then();return;}tkInit();
+  if((S.tickets||0)>0){S.tickets--;save();toast(`🎟 이용권 1장 사용 · 남은 이용권 ${S.tickets}장`);then();return;}
+  const left=typeof EXPLORE!=='undefined'?EXPLORE.filter(t=>!(S.explore&&S.explore[t.id])):[];
+  modal(`<div style="text-align:center"><div style="font-size:52px">🎟</div><h2 style="margin:4px 0">오락실 이용권이 없어요</h2><p style="font-size:17px">탐험 카드를 하나 끝낼 때마다 <b>이용권 2장</b>과 <b>💰 50코인</b>을 받아요!<br>${left.length?`아직 안 한 탐험 카드가 <b>${left.length}개</b> 있어요.`:'탐험 카드를 모두 끝냈어요! 선생님께 여쭤 보세요.'}</p>
+    <div class="m-actions" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">닫기</button><button class="btn" onclick="closeModal();go('explore')">🏗️ 건설 기술 탐험</button><button class="btn purple" onclick="closeModal();go('know')">📌 집 지식</button></div></div>`);}
 function renderPlay(){const p=playToday(),best=S.playBest||{};
-  $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>🕹️ 도담이 오락실</h2><span class="hint">오늘 받은 코인 💰 ${p.c}/${PLAY_CAP}</span><button class="btn ghost small" onclick="go('map')">← 지도</button></div>
-  <div class="bubble big" style="margin:8px 0 14px">${dodamSVG(36,S.avatar)} 본 활동을 다 했다면 더 알아보며 놀아 봐요! 여기서 받는 코인은 <b>하루 ${PLAY_CAP}개</b>까지 모을 수 있어요.</div>
+  $('#screen').innerHTML=`<div class="board"><div class="board-head"><h2>🕹️ 도담이 오락실</h2><span class="tk-badge">🎟 이용권 <b>${tkFree()?'∞':(tkInit(),S.tickets||0)}</b>장</span><span class="hint">오늘 받은 코인 💰 ${p.c}/${PLAY_CAP}</span><button class="btn ghost small" onclick="go('map')">← 지도</button></div>
+  <div class="bubble big" style="margin:8px 0 14px">${dodamSVG(36,S.avatar)} 테트리스·정리왕은 한 판에 <b>🎟 이용권 1장</b>! 이용권은 <b>탐험 카드</b>(건설 기술 탐험·집 지식)를 하나 끝낼 때마다 <b>2장</b>씩 받아요. 여기서 받는 코인은 <b>하루 ${PLAY_CAP}개</b>까지예요.</div>
   <div class="play-grid">
     <button class="play-card" data-pg="pack" style="--pc:#ffe0b2"><span class="pi">🚚</span><b>이삿짐 트럭 테트리스</b><small>가구를 트럭에 빈틈없이 실어요 · 공간 활용</small><i>최고 기록 Lv.${best.pack||0}</i></button>
     <button class="play-card" data-pg="sort" style="--pc:#d1f2eb"><span class="pi">⚡</span><b>5초 제자리 정리왕</b><small>물건을 알맞은 자리에 쏙! · 5단계 복습</small><i>최고 점수 ${best.sort||0}</i></button>
@@ -6617,6 +6627,9 @@ function sortGame2(){const Q=SORT_ITEMS.slice().sort(()=>Math.random()-.5).slice
   const miss=m=>{if(lock)return;lock=true;combo=0;const q=Q[i];$('#so-msg').innerHTML=`<span class="bad">${m}</span> ${q[0]} ${q[1]}의 제자리는 <b>${SORT_BINS[q[2]][0]} ${SORT_BINS[q[2]][1]}</b>${q[3]?' — '+q[3]:''}`;$$('.so-bin')[q[2]].classList.add('right');i++;setTimeout(show,1500);};
   const pick=k=>{if(lock||!$('.so-bin'))return;const q=Q[i];if(k!==q[2]){$$('.so-bin')[k].classList.add('wrong');miss('❌ 아쉬워요!');return;}lock=true;clearInterval(timer);combo++;best=Math.max(best,combo);const fast=Math.max(0,5000-(Date.now()-t0));const pts=10+Math.round(fast/250)+Math.min(10,(combo-1)*2);score+=pts;$$('.so-bin')[k].classList.add('right');$('#so-msg').innerHTML=`<span class="ok">⭕ +${pts}</span>${q[3]?' '+q[3]:''}`;i++;setTimeout(show,q[3]?1200:450);};
   show();}
+
+/* 이용권을 쓰고 시작 */
+{const _pg=packGame;packGame=function(lv,mode){tkUse(()=>_pg(lv,mode));};const _sg=sortGame2;sortGame2=function(...a){tkUse(()=>_sg(...a));};}
 
 /* ===================== 접속 · 저장 · 코인 · 상점 · 반 대항전 ===================== */
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
