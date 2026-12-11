@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796877963">
+<meta name="dodam-build" content="1796951873">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1615,7 +1615,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796877963;
+const BUILD_ID=1796951873;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -5061,10 +5061,8 @@ function deskF(w,d,h,c,o={}){
   if(o.drawers){g.add(rb(w*.3,h-.04,d-.08,.03,PAL.wood,w/2-w*.15-.02,0,0));for(let i=0;i<3;i++){g.add(rb(w*.26,.14,.012,.01,PAL.cream,w/2-w*.15-.02,.06+i*.2,d/2-.03),knob(w/2-w*.15-.02,.13+i*.2,d/2-.02));}
     g.add(rb(.04,h-.04,d-.1,.02,PAL.wood,-w/2+.04,0,0));}
   else g.add(legs(w,d,h-.04,PAL.wood,.05,.05,.026));
-  if(o.monitor){g.add(rb(.5,.3,.02,.01,PAL.black,0,h+.12,-d*.25),rb(.04,.14,.04,.01,PAL.gray,0,h,-d*.25),rb(.2,.015,.12,.007,PAL.gray,0,h,-d*.25),rb(.36,.015,.12,.007,PAL.white,0,h,.1));
-    if(o.gaming)g.add(at3(new T3.Mesh(new T3.BoxGeometry(.5,.012,.012),glow(0xc08bff,1)),0,h+.1,-d*.25+.012),at3(new T3.Mesh(new T3.BoxGeometry(.012,.012,.3),glow(0x6fd0ff,1)),w/2-.03,h+.025,0));}
-  else if(o.laptop!==false&&!o.mirror){g.add(rb(.32,.015,.22,.01,PAL.gray,-w*.2,h,.02));const s=rb(.32,.21,.01,.008,PAL.gray,-w*.2,h+.005,-.1);s.rotation.x=-.22;g.add(s);}
-  g.add(cy(.04,.035,.09,PAL.white,w*.28,h,.1,20));
+  /* 책상 위는 비워 둬요 (컴퓨터·노트북·모니터는 따로 골라 올려요) */
+  if(o.gaming)g.add(at3(new T3.Mesh(new T3.BoxGeometry(.012,.012,d*.8),glow(0x6fd0ff,1)),w/2-.03,h-.02,0),at3(new T3.Mesh(new T3.BoxGeometry(w*.9,.012,.012),glow(0xc08bff,1)),0,h-.02,d/2-.01));
   if(o.shelf){g.add(rb(w,.03,.2,.01,PAL.wood,0,h+.38,-d/2+.1),rb(.03,.4,.2,.01,PAL.wood,-w/2+.015,h,-d/2+.1),rb(.03,.4,.2,.01,PAL.wood,w/2-.015,h,-d/2+.1),books(-w/2+.05,0,h,.15,.28).map(m=>{m.position.z=-d/2+.12;return m;}),sp(.05,PAL.leaf1,w*.3,h+.46,-d/2+.1,1,1.2,1),cy(.04,.035,.07,PAL.pink,w*.3,h+.4,-d/2+.1,18));}
   if(o.mirror){g.add(rb(w*.7,.5,.025,.02,PAL.wood,0,h+.02,-d/2+.02),rb(w*.62,.42,.01,.015,0xdce9ef,0,h+.06,-d/2+.035,{roughness:.2,emissive:0xcfe3ec,emissiveIntensity:.5}));g.add(rb(.14,.1,.1,.03,PAL.pink,w*.28,h,.0),cy(.03,.03,.1,PAL.white,-w*.3,h,.05,16));}
   if(o.slope){g.children[0].rotation.x=-.18;}
@@ -5622,7 +5620,7 @@ function wboardF(w,d,h,c){const g=G3();for(const s of[-1,1]){g.add(cy(.014,.014,
 function twinbunkF(w,d,h,c){const bd=d*.8,sd=d-bd,b=bunkF(w,bd,h,c);b.position.z=-sd/2;const G=G3(b);
   for(let i=0;i<4;i++){const sh=.28*(i+1);G.add(rb(w*.5,sh,sd/4-.005,.02,i%2?PAL.wood2:PAL.wood,w*.25,0,d/2-sd*(i+.5)/4));G.add(rb(w*.36,.06,.01,.01,PAL.cream,w*.25,sh*.45,d/2-sd*i/4+.0));}
   G.add(rb(.03,.5,.03,.01,PAL.woodD,w*.5-.015,1.1,-sd/2+bd/2-.02));return G;}
-function twindeskF(w,d,h,c){const g=deskF(w,d,h,c,{laptop:false});g.add(rb(.04,.3,d-.06,.01,PAL.wood,0,h,0));for(const s of[-1,1]){g.add(rb(.32,.015,.22,.01,PAL.gray,s*w*.25,h,.02));const sc=rb(.32,.21,.01,.008,PAL.gray,s*w*.25,h+.005,-.1);sc.rotation.x=-.22;g.add(sc);g.add(cy(.035,.03,.08,s<0?PAL.pink:PAL.blue,s*w*.42,h,-.1,16));}return g;}
+function twindeskF(w,d,h,c){const g=deskF(w,d,h,c,{laptop:false});g.add(rb(.04,.3,d-.06,.01,PAL.wood,0,h,0));return g;}
 function divshelfF(w,d,h,c){const g=G3(rb(.035,h,d,.012,PAL.wood,-w/2+.0175,0,0),rb(.035,h,d,.012,PAL.wood,w/2-.0175,0,0),rb(.02,h,d,.008,PAL.wood,0,0,0));const n=4;for(let i=0;i<=n;i++)g.add(rb(w,.03,d,.01,PAL.wood,0,Math.min(h-.03,i*(h-.03)/n),0));
   for(let i=0;i<n;i++){const y=i*(h-.03)/n+.03,hh=(h-.03)/n-.05;g.add(books(-w/2+.05,-.03,y,d*.45,hh,i).map(m=>{m.position.z=d*.18;return m;}));if(i%2)g.add(books(.03,w/2-.05,y,d*.45,hh,i+4).map(m=>{m.position.z=-d*.18;return m;}));else g.add(cy(.05,.04,.1,PAL.pink,w*.25,y,-d*.15,16),sp(.07,PAL.leaf1,w*.25,y+.15,-d*.15,1,1.2,1));}return g;}
 function lockerF(w,d,h,c){const g=G3(rb(w,h,d,.02,0xe8edf0,0,0,0));const cols=2,rows=3,cw=w/cols,ch=(h-.06)/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=-w/2+cw*(i+.5),y=.04+ch*j;g.add(rb(cw-.02,ch-.02,.012,.01,[c.acc,c.accL][(i+j)%2],x,y+.01,d/2+.002),rb(.05,.015,.012,.005,_chrome,x+cw*.28,y+ch*.55,d/2+.012),rb(cw*.35,.04,.004,.003,PAL.white,x-cw*.15,y+ch-.08,d/2+.01));
@@ -5754,7 +5752,7 @@ const ST_BED=[['','기본 (헤드보드)',null,1,'가장 흔한 모양'],['stora
   ['canopy','캐노피',_bedS({canopy:true}),1.4,'천을 드리운 공주 침대']];
 const _desk=o=>(w,d,h,c)=>deskF(w,d,h,c,o);
 const ST_DESK=[['','기본 (서랍)',null,1,'서랍이 달린 학생 책상'],['simple','심플 다리형',_desk({}),.85,'가볍고 깔끔해요'],['shelf','책꽂이 위칸',_desk({shelf:true}),1.2,'책상 위에 책을 꽂아요'],
-  ['gaming','게이밍',_desk({monitor:true,gaming:true}),1.4,'모니터와 LED 조명'],['vanity','화장대형',_desk({mirror:true,laptop:false}),1.15,'거울이 달려 있어요']];
+  ['gaming','게이밍',_desk({monitor:true,gaming:true}),1.4,'LED 조명이 달린 책상'],['vanity','화장대형',_desk({mirror:true,laptop:false}),1.15,'거울이 달려 있어요']];
 const _ch=o=>(w,d,h,c)=>chairF(w,d,h,c,o);
 const ST_CHAIR=[['','기본',null,1,''],['wood','나무 의자',_ch({}),1,'단단한 기본 의자'],['office','바퀴 의자',_ch({office:true}),2,'높이를 조절하고 굴러가요'],['gaming','게이밍 의자',_ch({office:true,gaming:true}),3,'등받이가 높아요'],
   ['stool','둥근 스툴',_ch({stool:true}),.6,'등받이 없이 가벼워요'],['bar','바 의자',_ch({bar:true}),1.2,'높은 테이블용']];
