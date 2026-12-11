@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1796951873">
+<meta name="dodam-build" content="1796952278">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -1615,7 +1615,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796951873;
+const BUILD_ID=1796952278;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -6643,7 +6643,7 @@ function packPick(mode){mode=PACK_MODES[mode]?mode:(PACK_MODES[S.packMode]?S.pac
     <div class="pkx-sub"><b style="color:${M.c}">${M.i} ${M.n}</b> 단계 고르기 <span class="hint">· 깬 단계 다음까지 열려요</span></div>
     <div class="pkx-lvs" style="--mc:${M.c};--mb:${M.bg}">${PACK_LV.map((L,i)=>{const n=i+1,open=n<=best+1||all,done=n<=best;const cells=L.p.reduce((a,q)=>a+q[2]*q[3],0),full=cells===L.W*L.H;
       return `<button class="pkx-lv ${done?'done':''} ${open?'':'lock'}" data-lv="${n}" ${open?'':'disabled'}><span class="pkx-n">${open?n:'🔒'}</span><span class="pkx-mini" style="aspect-ratio:${L.W}/${L.H}"></span><small>${L.W}×${L.H} · ${L.p.length}개${full?' · 꽉!':''}</small>${done?'<i>✔</i>':''}</button>`;}).join('')}</div>
-    <div class="pkx-rank" style="--mc:${M.c};--mb:${M.bg}"><div class="pkx-rh">🏆 ${M.i} ${M.n} 랭킹 <small>TOP 5</small></div><div id="pkx-rl" class="hint">불러오는 중…</div></div>
+    <div class="pkx-rank" style="--mc:${M.c};--mb:${M.bg}"><div class="pkx-rh">🏆 ${M.i} ${M.n} 랭킹 <small>TOP 5</small></div><div class="hint" style="margin:2px 0 4px">🏅 Lv.10을 깨고 TOP 5에 들면 순위 상금 (1위 💰500 · 2위 300 · 3위 200 · 4~5위 100)</div><div id="pkx-rl" class="hint">불러오는 중…</div></div>
     <div class="m-actions"><button class="btn ghost" id="pk-back">← 놀이 목록</button></div></div>`,{wide:true});
   $$('[data-md]').forEach(b=>b.onclick=()=>{S.packMode=b.dataset.md;save();packPick(b.dataset.md);});
   $$('[data-lv]').forEach(b=>b.onclick=()=>packGame(+b.dataset.lv,mode));$('#pk-back').onclick=()=>{closeModal();renderPlay();};
@@ -6680,6 +6680,7 @@ function packGame(lv,mode){mode=PACK_MODES[mode]?mode:'normal';const M=PACK_MODE
     if(k==='Backspace'||k==='z'||k==='Z'){e.preventDefault();const last=order.pop();if(last!=null&&pieces[last].at){pieces[last].at=null;sel=last;draw();}}};
   const finish=ok=>{done=true;clearInterval(timer);const used=pieces.filter(p=>p.at).reduce((a,p)=>a+p.w*p.h,0),pct=Math.round(used/(L.W*L.H)*100);
     const earn=ok?playGive(Math.max(1,Math.round((5+lv*2+Math.floor(left/15))*M.k))):0;if(ok){S.playBest=S.playBest||{};const bk=mode==='normal'?'pack':'pack_'+mode;if(lv>(S.playBest[bk]||0)){S.playBest[bk]=lv;S.playBest['pkt_'+mode]=Date.now();try{if(typeof lastSig!=='undefined')lastSig='force';}catch(e){}}save();}
+    if(ok&&lv===PACK_LV.length&&typeof rankPrize==='function')setTimeout(()=>rankPrize('pack_'+mode,'이삿짐 테트리스('+PACK_MODES[mode].n+')',()=>api({action:'pkRank',code:SESSION.room,sid:SESSION.sid,m:mode[0]})),1500);
     $('.pk-wrap').insertAdjacentHTML('beforeend',`<div class="pk-over ${ok?'win':'lose'}"><div class="pk-card"><h3>${ok?'🎉 이삿짐을 다 실었어요!':'⏰ 시간 끝!'}</h3><p>트럭 공간 활용 <b>${pct}%</b>${ok?` · 남은 시간 ${left}초`:` · 못 실은 가구 ${pieces.filter(p=>!p.at).length}개`}</p><p>${earn?`💰 +${earn} 코인`:ok?'오늘 받을 수 있는 코인을 다 받았어요 (하루 '+PLAY_CAP+')':''}</p>${ok&&lv<PACK_LV.length?'<p class="pk-auto">⏎ <b>Enter</b>를 누르면 다음 단계로!</p>':''}<p class="hint">💡 큰 가구부터 구석에 넣고, 작은 물건으로 빈틈을 채우면 공간을 알뜰하게 쓸 수 있어요. 수납도 마찬가지!</p>
       <div class="m-actions" style="justify-content:center"><button class="btn ghost" id="pk-again">🔁 다시</button>${ok&&lv<PACK_LV.length?`<button class="btn" id="pk-next">다음 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pk-out">단계 고르기</button></div></div></div>`);
     const off=()=>document.removeEventListener('keydown',key);$('#pk-again').onclick=()=>{off();packGame(lv,mode);};if($('#pk-next'))$('#pk-next').onclick=()=>{off();packGame(lv+1,mode);};$('#pk-out').onclick=()=>{off();packPick(mode);};if(ok)confetti();};
@@ -6712,6 +6713,13 @@ function sortGame2(){const Q=SORT_ITEMS.slice().sort(()=>Math.random()-.5).slice
 /* 🕹️ 도담이 오락실 새 게임 3종: 배관 연결 퍼즐 · 숨은 위험 찾기 · 가구 가격 업다운 */
 const G3H=(t,sub)=>`<div class="c-head">${dodamSVG(48,S.avatar)}<div><div class="c-kicker">🕹️ 도담이 오락실</div><h2>${t}</h2>${sub?`<div class="hint">${sub}</div>`:''}</div></div>`;
 const g3Best=(k,v)=>{S.playBest=S.playBest||{};if(v!=null&&v>(S.playBest[k]||0)){S.playBest[k]=v;S.playBest['t_'+k]=Date.now();save();return true;}return false;};
+/* 🏅 마지막 단계를 깨고 학교 TOP 5에 들면 순위 상금 (게임·모드마다 한 번) */
+const RANK_PRIZE=[500,300,200,100,100];
+async function rankPrize(key,label,ask){if(typeof tkFree==='function'&&(S.teacher||window.IS_T))return;if(!SESSION||typeof isOnline==='function'&&!isOnline())return;
+  S.rankPay=S.rankPay||{};if(S.rankPay[key])return;
+  try{if(typeof syncNow==='function')await syncNow();const r=await ask();if(!r||!r.ok||!r.myRank||r.myRank>5||S.rankPay[key])return;
+    const c=RANK_PRIZE[r.myRank-1];if(window.eggCoinGrace)eggCoinGrace();S.rankPay[key]={r:r.myRank,c,ts:Date.now()};S.coins=(S.coins||0)+c;save();
+    modal(`<div style="text-align:center"><div style="font-size:60px">${['🥇','🥈','🥉','🏅','🏅'][r.myRank-1]}</div><h2 style="margin:4px 0">${esc(label)} 마지막 단계 학교 ${r.myRank}위!</h2><p style="font-size:18px">순위 상금 <b>💰 ${c} 코인</b>을 받았어요!</p><p class="hint">순위 상금은 게임·모드마다 한 번만 받아요 · 1위 500 · 2위 300 · 3위 200 · 4~5위 100</p><div class="m-actions" style="justify-content:center"><button class="btn" onclick="closeModal()">야호!</button></div></div>`);}catch(e){}}
 /* 🏆 반 전체 TOP 5 (테트리스처럼) */
 function g3Rank(g,unit,host){const el=typeof host==='string'?$(host):host;if(!el)return;if(!SESSION||typeof isOnline==='function'&&!isOnline()){el.innerHTML='<p class="hint">온라인에서 랭킹이 보여요.</p>';return;}
   el.innerHTML='<p class="hint">🏆 랭킹 불러오는 중…</p>';
@@ -6794,7 +6802,7 @@ function pipeTile(m,st,sz,leakB,extra){const c=sz/2,col=st==='h'?'#ff7043':st===
 function pipePick(){const best=(S.playBest||{}).pipe||0;
   modal(`<div class="note ac">${G3H('🔧 배관 연결 퍼즐','파이프를 돌려 물길을 이어요 · 급수 → 배수(트랩) → 온수(보일러) → 우리 집 전체 배관')}
     <div class="pk-lvs">${PIPE_LV.map((L,i)=>`<button class="pk-lv ${i<=best?'':'lock'}" data-pl="${i+1}" ${i<=best?'':'disabled'}><b>Lv.${i+1}</b><small>${PKIND[L.k][0]}${L.full?' 전체':''} · ${L.N}×${L.N}</small>${i<best?'<i>✅</i>':i>best?'<i>🔒</i>':''}</button>`).join('')}</div>
-    <p class="hint" style="text-align:center">한 판에 🎟 1장 · 3단계부터는 <b>새는 곳(열린 끝)이 하나도 없어야</b> 깨요 · 🧱는 벽, 🔥보일러는 못 돌려요</p><div id="g3-rk"></div><div class="m-actions"><button class="btn ghost" onclick="closeModal()">닫기</button></div></div>`,{wide:true});
+    <p class="hint" style="text-align:center">🏅 Lv.10을 깨고 학교 TOP 5에 들면 순위 상금(1위 💰500)! · 한 판에 🎟 1장 · 3단계부터는 <b>새는 곳(열린 끝)이 하나도 없어야</b> 깨요 · 🧱는 벽, 🔥보일러는 못 돌려요</p><div id="g3-rk"></div><div class="m-actions"><button class="btn ghost" onclick="closeModal()">닫기</button></div></div>`,{wide:true});
   $$('[data-pl]').forEach(b=>b.onclick=()=>pipeGame(+b.dataset.pl));g3Rank('pi',v=>'Lv.'+v+(v>=PIPE_LV.length?' 👑':''),'#g3-rk');}
 function pipeGame(lv){tkUse(()=>pipeRun(lv));}
 function pipeRun(lv){const tok=window._ppTok=(window._ppTok||0)+1;const L=PIPE_LV[lv-1]||PIPE_LV[PIPE_LV.length-1],P=pipeMake(L);window._PP=P;const N=P.N,K=PKIND[L.k];let moves=0,done=false,left=L.t,timer=null;const sz=Math.min(58,Math.floor(470/(N+2)));
@@ -6815,6 +6823,7 @@ function pipeRun(lv){const tok=window._ppTok=(window._ppTok||0)+1;const L=PIPE_L
     if(fl.ok&&!done)finish(true);};
   const finish=win=>{done=true;clearInterval(timer);if(!win){$('#pp-res').innerHTML=`<div class="g3-win lose"><h3>⏰ 시간 끝!</h3><p>조금만 더 빨리! 물이 새는 곳(💧)부터 막아 봐요.</p><div class="m-actions"><button class="btn" id="pp-again">다시 도전</button><button class="btn ghost" onclick="closeModal();go('play')">오락실로</button></div></div>`;$('#pp-again').onclick=()=>pipeGame(lv);return;}
     const st=left>=L.t*.5?3:left>=L.t*.2?2:1,earn=playGive(2+st*2+Math.floor(lv/2)),nb=g3Best('pipe',lv);
+    if(lv===PIPE_LV.length)setTimeout(()=>rankPrize('pipe','배관 연결 퍼즐',()=>api({action:'gRank',code:SESSION.room,sid:SESSION.sid,g:'pi'})),1500);
     const tip={w:'💡 수돗물은 수도 계량기를 지나 집 안 급수관으로 들어와요. 누수가 생기면 계량기 옆 메인 밸브부터 잠가요!',d:'💡 세면대·싱크대 아래 U자 트랩에는 물이 고여 있어서 하수구 냄새와 벌레가 올라오지 못해요.',h:'💡 보일러가 물을 데워 온수관으로 보내요. 같은 보일러로 바닥 난방(온돌)도 해요.'}[L.k];
     $('#pp-res').innerHTML=`<div class="g3-win"><h3>🎉 ${L.k==='d'?'쓴 물이 하수관으로 쏙!':L.k==='h'?'따뜻한 물이 콸콸!':'물이 콸콸!'} 배관 완성</h3><p>${'⭐'.repeat(st)}${'☆'.repeat(3-st)} · 남은 시간 ${left}초 · 돌린 횟수 ${moves}번${earn?` · 💰 +${earn}`:''}${nb?' · 🏆 새 기록!':''}</p><p class="hint">${tip}</p>
       <div id="g3-rk2"></div><div class="m-actions">${lv<PIPE_LV.length?`<button class="btn" id="pp-next">다음 단계 Lv.${lv+1} ▶</button>`:''}<button class="btn ghost" id="pp-again">다시 하기</button><button class="btn ghost" onclick="closeModal();go('play')">오락실로</button></div></div>`;
