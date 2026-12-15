@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquareRound@1.0/nanumsquareround.css" rel="stylesheet">
-<meta name="dodam-build" content="1797293087">
+<meta name="dodam-build" content="1797293438">
 <title>도담이네 집 짓기 · 주거 공간 구성 시뮬레이터</title>
 <style>
 :root{--bg:#fdf8f1;--panel:#fff;--ink:#3b3433;--sub:#7a6f6b;--line:#eadfd3;--accent:#ff8a65;--accent2:#5c9ded;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e;--r:14px}
@@ -946,6 +946,36 @@ body.egg-shake{animation:eggShake .6s cubic-bezier(.36,.07,.19,.97) 2}
 .pp-blk{display:flex;align-items:center;justify-content:center;font-size:24px;background:#d7ccc8;border-radius:7px}.pp-t.fix{cursor:not-allowed}.pp-drip{animation:ppDrip 1s infinite}@keyframes ppDrip{0%,100%{opacity:1}50%{opacity:.3}}
 .pp-g{background:#eee;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:15px}.pp-g.ok{background:#c8e6c9}.pp-g.warm{background:#ffe0b2}.g3-win.lose{border-color:#ef9a9a;background:#fff5f5}
 .bd-bp{display:block;font-size:11px;color:#8d7b6d;margin-top:2px}.bd-rule{margin:10px auto;max-width:760px;background:#fffaf0;border:2px solid #ffd54f;border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:14px}.bd-rule b{width:100%;text-align:center}.bd-rule small{width:100%;text-align:center;color:#8d7b6d}
+
+/* ⛶ 작은 노트북 화면용: 넓게 보기 + 낮은 화면 자동 압축 */
+body.s6-full:has(.s6-wide) header,body.s6-full:has(.s6-wide) #hud{display:none!important}
+body.s6-full:has(.s6-wide) .stage-head{padding:2px 10px;min-height:0}
+body.s6-full:has(.s6-wide) .stage-head .guide-row svg{width:26px;height:26px}
+body.s6-full:has(.s6-wide) .stage-head .guide-row .bubble{font-size:12.5px;padding:3px 8px;line-height:1.3}
+body.s6-full:has(.s6-wide) .stage-body{padding-top:6px!important;padding-bottom:6px!important}
+.wide-tg{font-weight:800}.wide-tg.on{background:#ffe9c7!important;border-color:#f0b860!important;color:#8a5a2b!important}
+@media (max-height:820px){
+ header:has(~#screen .s6-wide){padding:3px 14px}
+ .stage-head:has(~.stage-body .s6-wide){padding:3px 12px}
+ .stage-head:has(~.stage-body .s6-wide) .st-title{font-size:15px}
+ .s6-wide .sel-hint{display:none}
+ .s6-wide .step-tabs{margin-bottom:4px}
+ .s6-wide .steps .stab{flex-direction:row;justify-content:center;gap:4px;padding:3px 0;font-size:12.5px}
+ .s6-wide .steps .stab i{font-style:normal;font-size:14px}
+ .s6-wide .s6-top{margin-bottom:4px}
+ .s6-wide .s6-quick .btn{padding-top:4px;padding-bottom:4px;min-height:0}
+ .s6-wide .cat-row select,.s6-wide .cat-row input{padding-top:4px!important;padding-bottom:4px!important;height:auto}
+ .s6-wide .catalog{grid-template-columns:repeat(4,1fr);gap:4px}
+ .s6-wide .cat-item{padding:4px 2px 3px;font-size:11.5px;line-height:1.15}
+ .s6-wide .cat-item .ci{font-size:21px;line-height:1.1}
+ .s6-wide .cat-item small{font-size:10px}.s6-wide .cat-item .pr{font-size:10.5px}
+ .s6-wide .cat-item .ci3d{font-size:10px;padding:0 2px}
+ .s6-wide .cat-rt{margin:4px 0 2px;font-size:12px}
+ .s6-wide .panel.steps{padding:8px 10px}
+}
+@media (max-width:1100px){.studio.s6-wide{grid-template-columns:300px 1fr 190px}}
+@media (max-width:1150px),(max-height:700px){.s6-wide .tb{padding:3px 6px!important;font-size:12.5px!important}.s6-wide #rtabs button{padding-top:3px;padding-bottom:3px}}
+@media (max-height:820px){.s6-wide .step-nav .btn{padding-top:3px;padding-bottom:3px;min-height:0;font-size:13px}.s6-wide .step-nav{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -1616,7 +1646,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1797293087;
+const BUILD_ID=1797293438;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -4666,6 +4696,7 @@ RENDER.s6=(body)=>{
     <div class="step-nav"><button class="btn ghost small" id="st-prev">◀ 이전</button><button class="btn small" id="st-next">다음 ▶</button></div></div>
     <div class="center" style="display:flex;flex-direction:column;min-height:0"><div id="rtabs"></div><div id="ed-host" style="display:flex;flex-direction:column;min-height:0;flex:1"></div></div><div class="panel" id="s6r"></div></div>`;
   ed=window.S6ED=createEditor($('#ed-host'),{pet:true,styleHost:$('#sel-host'),room:d.room,items:d.items,onCommit:it=>{d.items=it;save();try{rtabs();}catch(e){}const eh=$('#ed-host');if(eh){eh.classList.remove('popd');void eh.offsetWidth;eh.classList.add('popd');}},onChange:an=>{try{petBox(an);}catch(e){}const box=$('#s6r');if(!box)return;box.innerHTML=warnPanelHTML(an,d.room,d.items,true).replace('⚠️ 배치 점검','💡 배치 도우미 <small style="font-weight:500;color:var(--muted)">참고만 · 별 감점 없음</small>')+`<p class="hint" style="margin:4px 0 0">내 방은 내 마음대로! 책장으로 공간을 나눠도 괜찮아요. 도우미 의견은 참고만 해요.</p><details class="tips rk-fold" style="margin-top:10px" ${window.TIP_OPEN?'open':''} ontoggle="window.TIP_OPEN=this.open"><summary><b>🌟 나의 주거 공간 구성 꿀팁</b></summary>· 비워요: 쓸모없는 물건 비우기<br>· 조명을 활용해요: 분위기 만들기<br>· 공간을 구분해요: 커튼·가구로 구분<br>· 위치를 바꿔요: 나만의 공간 만들기<br>· 소품을 활용해요: 좋아하는 물건으로</details>`;if(ed)bindWarnClicks(box,an,ed);}});
+  {const vt=$('.vt',$('#ed-host'));if(vt&&!$('.wide-tg',vt)){const b=document.createElement('button');b.className='tb wide-tg';b.title='위쪽 제목·아래 메뉴를 숨겨 편집 화면을 크게 써요 (Esc로 돌아오기)';const ui=()=>{const on=document.body.classList.contains('s6-full');b.textContent=on?'↙ 작게 보기':'⛶ 넓게 보기';b.classList.toggle('on',on);};const set=on=>{document.body.classList.toggle('s6-full',on);try{localStorage.setItem('s6full',on?'1':'');}catch(e){}ui();setTimeout(()=>window.dispatchEvent(new Event('resize')),30);};b.onclick=()=>set(!document.body.classList.contains('s6-full'));vt.insertBefore(b,vt.firstChild);let pref=false;try{pref=localStorage.getItem('s6full')==='1';}catch(e){}if(!pref&&window.innerHeight<720)pref=true;document.body.classList.toggle('s6-full',pref);ui();if(pref)setTimeout(()=>window.dispatchEvent(new Event('resize')),30);if(!window._s6esc){window._s6esc=1;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('s6-full')&&$('.s6-wide')&&!$('.ed-style:not([hidden])')&&!$('.modal,.mask')){const t=$('.wide-tg');if(t)t.click();}});}}}
   {const sbar=$('.ed-style',$('#ed-host')),sh=$('#sel-host');if(sbar&&sh){sh.appendChild(sbar);sh.insertAdjacentHTML('beforeend','<div class="sel-hint">👆 방에 놓은 가구를 누르면 여기에서 <b>색·크기·디자인</b>을 바꿀 수 있어요</div>');}}
   d.items=ed.items;
   const setStep=n=>{if(n<=3)n=1;d.step=n;save();$$('.stab').forEach(b=>{b.classList.toggle('on',+b.dataset.step===n);});$('#st-prev').disabled=n===1;T$('#st-next',n===5?'🎴 결과 카드':'다음 ▶');{const st=$('.studio');if(st)st.classList.toggle('s6-wide',n===4);}if(n===1)PREP();else STEP[n]();};
