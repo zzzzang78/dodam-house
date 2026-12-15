@@ -4,7 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="dodam-build" content="1796952278">
+<meta name="dodam-build" content="1797293087">
 <title>도담이네 집 짓기 · 교사용</title>
 <style>
 :root{--bg:#f6f4fb;--ink:#2f2b3a;--sub:#6f6a7d;--line:#e3dff0;--accent:#7e57c2;--accent2:#ff8a65;--ok:#3fae7a;--warn:#e8554e;--gold:#f5b82e}
@@ -728,7 +728,7 @@ function demoRoom(){const room=makeRoom(600,450,'bottom','top');room.door={wall:
 
 </script>
 <script>
-const BUILD_ID=1796952278;
+const BUILD_ID=1797293087;
 /* ===================== 공용 그리기 도구 (학생·교사 공용) ===================== */
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
   const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`;}
@@ -1453,6 +1453,19 @@ rareAuraShape=function(t,bs){if(t<500)return _rareAuraShape10(t,bs);
 const _dodamSVG11=dodamSVG;
 dodamSVG=function(size=52,av){let s=_dodamSVG11(size,av);if(av&&(av.aura==='rainbow'||av.aura==='gold')&&s.indexOf('overflow:visible')<0)s=s.replace('style="flex:0 0 auto','style="overflow:visible;flex:0 0 auto');return s;};
 
+/* 🍮 푸딩 모자 (학생 요청) */
+HATS.pudding=['푸딩 모자',100];
+{const _hsP=hatSVG;hatSVG=function(k){if(k!=='pudding')return _hsP(k);
+  return `<g transform="translate(32 10) scale(1.3) translate(-32 -10)"><ellipse cx="32" cy="10" rx="14" ry="3" fill="#fff" stroke="#d9cfc4" stroke-width="1"/>
+  <path d="M22 9.5 L24.5 -3 Q32 -5 39.5 -3 L42 9.5 Q32 12 22 9.5 Z" fill="#ffe082" stroke="#e0a83a" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M24.5 -3 Q32 -5.5 39.5 -3 L39.8 -1.2 Q38.6 1.8 37.6 -0.6 Q36.4 2.8 35 -0.4 Q33.4 2.2 32 -0.5 Q30.4 3 29 -0.3 Q27.6 1.6 26.4 -0.6 Q25.2 1.2 24.2 -1.2 Z" fill="#a0522d" stroke="#7b3f1d" stroke-width=".7" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="-3.6" rx="7.5" ry="1.6" fill="#8b4513" opacity=".55"/>
+  <path d="M29 -4.8 Q32 -9 35 -4.8 Q32 -3.6 29 -4.8 Z" fill="#fffdf7" stroke="#eee3d6" stroke-width=".6"/>
+  <circle cx="32" cy="-8.6" r="2.2" fill="#e53935"/><circle cx="31.3" cy="-9.2" r=".6" fill="#fff" opacity=".8"/><path d="M32 -10.6 Q33.6 -13 35.4 -13.2" stroke="#5d8a3a" stroke-width=".8" fill="none"/>
+  <ellipse cx="26.2" cy="4" rx="1.1" ry="2.6" fill="#fff" opacity=".55"/>
+  <circle cx="29.2" cy="5.2" r=".9" fill="#5d4037"/><circle cx="34.8" cy="5.2" r=".9" fill="#5d4037"/><path d="M31 6.6 Q32 7.6 33 6.6" stroke="#5d4037" stroke-width=".7" fill="none" stroke-linecap="round"/>
+  <circle cx="27.6" cy="6.6" r="1.1" fill="#ff8a80" opacity=".6"/><circle cx="36.4" cy="6.6" r="1.1" fill="#ff8a80" opacity=".6"/></g>`;};}
+
 /* ===================== 가구 추가: 돌봄·아기 / 재택·유튜버 / 형제 방 / 기타 ===================== */
 FCAT.care={name:'돌봄·아기',icon:'🤝'};
 Object.assign(FURN,{
@@ -1813,29 +1826,33 @@ const FB_API={
     const stars=FB_STAGES.map(id=>Math.max(0,Math.min(3,Number((st.stars||{})[id])||0)));
     const nick=String(st.nick||ex.nick).slice(0,10),xp=fbXp(st),coins=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Number(st.coins)||0)),now=Date.now(),bonus=Number(ex.bonus)||0;
     await a.update(path,sus?{nick,last:now,state:json,sus:now,susN:(Number(ex.susN)||0)+1}:{nick,last:now,state:json});
-    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,avs:JSON.stringify(st.avatar||{}),hasPin:true,...(sus?{sus:now}:{}),ml:fbRecentMail(st),exs:Object.values(st.explore||{}).slice(0,40).reduce((q,v)=>q+Math.max(0,Math.min(3,Number(v)||0)),0),exn:Object.keys(st.explore||{}).length,pet:st.pet&&st.pet.kind?{k:String(st.pet.kind).slice(0,8),n:String(st.pet.name||'').slice(0,8),lv:Math.min(10,1+Math.floor((Number(st.pet.aff)||0)/100)),hap:Math.max(0,Math.min(100,Number(st.pet.hap)||0))}:null,pubv:st.s6&&st.s6.pubTs?(Number(st.s6.pubN)||1):0,play:st.playBest?{p:Number(st.playBest.pack)||0,s:Number(st.playBest.sort)||0,pe:Number(st.playBest.pack_easy)||0,ph:Number(st.playBest.pack_hard)||0,tn:Number(st.playBest.pkt_normal)||0,te:Number(st.playBest.pkt_easy)||0,th:Number(st.playBest.pkt_hard)||0,pi:Number(st.playBest.pipe)||0,hz:Number(st.playBest.hz)||0,pr:Number(st.playBest.price)||0,tpi:Number(st.playBest.t_pipe)||0,thz:Number(st.playBest.t_hz)||0,tpr:Number(st.playBest.t_price)||0}:null}}},true);
+    await a.set('rooms/'+r.code+'/board/main',{m:{[sid]:{cls:String(ex.cls),nick,xp,coins,stars,badges:(st.badges||[]).length,last:now,bonus,avatar:st.avatar||null,avs:JSON.stringify(st.avatar||{}),hasPin:true,...(sus?{sus:now}:{}),ml:fbRecentMail(st),exs:Object.values(st.explore||{}).slice(0,40).reduce((q,v)=>q+Math.max(0,Math.min(3,Number(v)||0)),0),exn:Object.keys(st.explore||{}).length,pet:st.pet&&st.pet.kind?{k:String(st.pet.kind).slice(0,8),n:String(st.pet.name||'').slice(0,8),lv:Math.min(10,1+Math.floor((Number(st.pet.aff)||0)/100)),hap:Math.max(0,Math.min(100,Number(st.pet.hap)||0))}:null,pubv:st.s6&&st.s6.pubTs?(Number(st.s6.pubN)||1):0,play:st.playBest?{p:Number(st.playBest.pack)||0,s:Number(st.playBest.sort)||0,pe:Number(st.playBest.pack_easy)||0,ph:Number(st.playBest.pack_hard)||0,tn:Number(st.playBest.pkt_normal)||0,te:Number(st.playBest.pkt_easy)||0,th:Number(st.playBest.pkt_hard)||0,pi:Number(st.playBest.pipe)||0,spi:Number(st.playBest.pipe_s)||0,sn:Number(st.playBest.pks_normal)||0,se:Number(st.playBest.pks_easy)||0,sh:Number(st.playBest.pks_hard)||0,hz:Number(st.playBest.hz)||0,pr:Number(st.playBest.price)||0,tpi:Number(st.playBest.t_pipe)||0,thz:Number(st.playBest.t_hz)||0,tpr:Number(st.playBest.t_price)||0}:null}}},true);
     return{ok:true,bonus,noteWait:r.noteWait,dev:r.dev,isT:r.tsid===sid,replies:ex.replies||{},fixCoins:sus?st.coins:undefined};
   },
   gRank:async(b,a)=>{ // 오락실 새 게임 랭킹 (배관 pi · 위험 찾기 hz · 가격 업다운 pr): 기록 → 먼저 세운 순서, 상위 5명
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const m=await fbBoardMap(a,r.code),g=['pi','hz','pr'].includes(b.g)?b.g:'pi',me=String(b.sid||''),L=[];
-    Object.keys(m).forEach(k=>{if(k===r.tsid)return;const e=m[k]||{},p=e.play||{};const v=Number(p[g])||0;if(v<=0)return;L.push({nick:String(e.nick||'').slice(0,12),cls:String(e.cls||''),v,t:Number(p['t'+g])||9e15,me:k===me});});
-    L.sort((x,y)=>y.v-x.v||x.t-y.t);
-    return{ok:true,top:L.slice(0,5).map(x=>({nick:x.nick,cls:x.cls,v:x.v,me:x.me})),myRank:L.findIndex(x=>x.me)+1,total:L.length};
+    Object.keys(m).forEach(k=>{if(k===r.tsid)return;const e=m[k]||{},p=e.play||{};const v=Number(p[g])||0;if(v<=0)return;L.push({nick:String(e.nick||'').slice(0,12),cls:String(e.cls||''),v,s:Number(p['s'+g])||0,t:Number(p['t'+g])||9e15,me:k===me});});
+    L.sort((x,y)=>y.v-x.v||y.s-x.s||x.t-y.t);
+    return{ok:true,top:L.slice(0,5).map(x=>({nick:x.nick,cls:x.cls,v:x.v,s:x.s,me:x.me})),myRank:L.findIndex(x=>x.me)+1,total:L.length};
   },
   pkRank:async(b,a)=>{ // 이삿짐 테트리스 랭킹: 모드별 깬 단계 → 먼저 깬 순서, 상위 5명
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
     const m=await fbBoardMap(a,r.code),md=['e','n','h'].includes(b.m)?b.m:'n',me=String(b.sid||''),L=[];
-    Object.keys(m).forEach(k=>{if(k===r.tsid)return;const e=m[k]||{},p=e.play||{};const lv=Math.min(10,Number(md==='n'?p.p:p['p'+md])||0);if(lv<=0)return;L.push({nick:String(e.nick||'').slice(0,12),cls:String(e.cls||''),lv,t:Number(p['t'+md])||9e15,me:k===me});});
-    L.sort((x,y)=>y.lv-x.lv||x.t-y.t);
-    return{ok:true,top:L.slice(0,5).map(x=>({nick:x.nick,cls:x.cls,lv:x.lv,me:x.me})),myRank:L.findIndex(x=>x.me)+1,total:L.length};
+    Object.keys(m).forEach(k=>{if(k===r.tsid)return;const e=m[k]||{},p=e.play||{};const lv=Math.min(10,Number(md==='n'?p.p:p['p'+md])||0);if(lv<=0)return;L.push({nick:String(e.nick||'').slice(0,12),cls:String(e.cls||''),lv,s:Number(p['s'+md])||0,t:Number(p['t'+md])||9e15,me:k===me});});
+    L.sort((x,y)=>y.lv-x.lv||y.s-x.s||x.t-y.t); /* 깬 단계 → 남은 시간 → 먼저 세운 기록 */
+    return{ok:true,top:L.slice(0,5).map(x=>({nick:x.nick,cls:x.cls,lv:x.lv,s:x.s,me:x.me})),myRank:L.findIndex(x=>x.me)+1,total:L.length};
   },
   board:async(b,a)=>{
     const r=await fbRoom(a,b.code);if(!r)throw new Error('방 코드를 찾을 수 없어요.');
-    const m=await fbBoardMap(a,r.code);const list=Object.keys(m).filter(k=>k!==r.tsid).map(k=>fbPub(k,m[k]));
-    const classes=r.classes.map(c=>{const mm=list.filter(s=>s.cls===c);const sum=mm.reduce((x,s)=>x+s.xp,0);
-      return{cls:c,count:mm.length,avgXp:mm.length?Math.round(sum/mm.length):0,stars:mm.reduce((x,s)=>x+s.stars.reduce((p,q)=>p+q,0),0)};});
-    const top=list.slice().sort((x,y)=>y.xp-x.xp).slice(0,10).map(s=>({nick:s.nick,cls:s.cls,xp:s.xp,avatar:s.avatar}));
+    const bd=await a.get('rooms/'+r.code+'/board/main')||{},m=bd.m||{},HH=bd.h||{},CC=bd.cc||{};const list=Object.keys(m).filter(k=>k!==r.tsid).map(k=>fbPub(k,m[k]));
+    /* 🏆 대항전 점수 = 경험치 + 받은 하트×30 + 탐험 카드×40 + 남긴 칭찬×10(최대 20개) + 작품 게시 50 */
+    const given={};Object.keys(CC).forEach(t=>{const o=CC[t]||{};Object.keys(o).forEach(f=>{if(o[f]===1)given[f]=(given[f]||0)+1;});});
+    await Promise.all(list.map(async s=>{const hid=await fbHid(r.code,s.sid);let h=0;Object.keys(HH).forEach(key=>{if(key===hid||key.indexOf(hid+'v')===0){const o=HH[key]||{};h+=Object.keys(o).filter(x=>o[x]===true).length;}});
+      s.hearts=h;s.cmt=Math.min(20,given[hid]||0);s.bp={xp:s.xp,ht:h*30,ex:s.exn*40,cm:s.cmt*10,pub:s.pubv>0?50:0};s.score=s.bp.xp+s.bp.ht+s.bp.ex+s.bp.cm+s.bp.pub;}));
+    const classes=r.classes.map(c=>{const mm=list.filter(s=>s.cls===c),n=mm.length,av=k=>n?Math.round(mm.reduce((x,s)=>x+s.bp[k],0)/n):0;const sum=mm.reduce((x,s)=>x+s.score,0);
+      return{cls:c,count:n,avgXp:n?Math.round(sum/n):0,score:n?Math.round(sum/n):0,bp:{xp:av('xp'),ht:av('ht'),ex:av('ex'),cm:av('cm'),pub:av('pub')},hearts:mm.reduce((x,s)=>x+s.hearts,0),stars:mm.reduce((x,s)=>x+s.stars.reduce((p,q)=>p+q,0),0)};});
+    const top=list.slice().sort((x,y)=>y.score-x.score).slice(0,10).map(s=>({nick:s.nick,cls:s.cls,xp:s.score,avatar:s.avatar}));
     const now=Date.now();
     return{ok:true,room:{code:r.code,name:r.name},classes,top,online:list.filter(s=>now-s.last<5*60*1000).length,total:list.length};
   },
@@ -2192,8 +2209,8 @@ async function board(){
   const draw=async()=>{
     try{const r=await api({action:'board',code:T.room});if(!r.ok)throw new Error(r.err);
       const cl=r.classes.slice().sort((a,b)=>b.avgXp-a.avgXp);const max=Math.max(1,...cl.map(c=>c.avgXp));
-      $('#bw').innerHTML=`<h2 style="text-align:center;font-size:30px;margin:6px 0 4px">🏆 ${esc(r.room.name)} 반 대항전</h2><p class="hint" style="text-align:center">참여 ${r.total}명 · 지금 접속 ${r.online}명 · 반 점수 = 반 평균 경험치 · 평균 250 XP마다 집이 한 층씩!</p>
-       <div class="board-grid"><div class="bd">${cl.map((c,i)=>{const fl=Math.min(8,1+Math.floor(c.avgXp/250));return`<div class="hcol"><div class="medal">${['🥇','🥈','🥉'][i]||(i+1)+'위'}</div>${houseSVG(fl)}<b>${esc(c.cls)}반</b><span style="font-weight:800">${c.avgXp} XP</span><small>${c.count}명 · ★${c.stars}</small><div class="hbar2"><i style="width:${c.avgXp/max*100}%"></i></div></div>`;}).join('')}</div>
+      $('#bw').innerHTML=`<h2 style="text-align:center;font-size:30px;margin:6px 0 4px">🏆 ${esc(r.room.name)} 반 대항전</h2><p class="hint" style="text-align:center">참여 ${r.total}명 · 지금 접속 ${r.online}명 · 반 점수 = 평균(경험치 + 하트×30 + 탐험×40 + 칭찬×10 + 게시 50) · 평균 250 XP마다 집이 한 층씩!</p>
+       <div class="board-grid"><div class="bd">${cl.map((c,i)=>{const fl=Math.min(10,1+Math.floor(c.avgXp/350));return`<div class="hcol"><div class="medal">${['🥇','🥈','🥉'][i]||(i+1)+'위'}</div>${houseSVG(fl)}<b>${esc(c.cls)}반</b><span style="font-weight:800">${c.avgXp}점</span><small>${c.count}명 · ★${c.stars}</small><div class="hbar2"><i style="width:${c.avgXp/max*100}%"></i></div></div>`;}).join('')}</div>
        <div class="card"><h3>🌟 개인 TOP 10</h3>${r.top.map((t,i)=>`<div class="trow"><span class="rk">${i+1}</span>${dodamSVG(36,t.avatar)}<b>${esc(t.nick)}</b><small>${esc(t.cls)}반</small><span class="x">${t.xp}</span></div>`).join('')||'<p class="hint">아직 기록이 없어요.</p>'}</div></div>`;setConn(true);
     }catch(e){$('#bw').innerHTML=`<div class="card bad">❌ ${esc(e.message)}</div>`;setConn(false,'연결 실패');}
   };
